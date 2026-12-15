@@ -47,7 +47,8 @@ const TrafficLights: React.FC<{ className?: string }> = ({ className = "" }) => 
 interface AwardVideo {
   id: string;
   filename: string;
-  videoUrl: string;
+  videoUrl?: string;
+  imageUrl?: string;
   badge: string;
   tagLabel: string;
   tagColor: string;
@@ -60,9 +61,9 @@ interface AwardVideo {
 
 const AWARD_VIDEOS: AwardVideo[] = [
   {
-    id: "senas-promo",
-    filename: "senas-research.mov",
-    videoUrl: "/assets/videos/projects/senas-promo.MP4",
+    id: "sikaptala2026-entry",
+    filename: "sikaptala2026-entry.png",
+    imageUrl: "/assets/videos/achievements/SikapTala-presentation.png",
     badge: "NATIONAL RESEARCH PRESENTATION",
     tagLabel: "SiKAPTala 2026",
     tagColor: "text-pink-300",
@@ -88,18 +89,32 @@ const AWARD_VIDEOS: AwardVideo[] = [
     speed: -0.05,
   },
   {
-    id: "self-pitch",
-    filename: "technopreneur-pitch.mov",
-    videoUrl: "/assets/videos/achievements/self-pitch.mp4",
-    badge: "TECHNOPRENEURSHIP SPOTLIGHT",
-    tagLabel: "Tech Pitch 2025",
+    id: "technofair-2026",
+    filename: "technofair-2026.jpg",
+    imageUrl: "/assets/videos/achievements/technofair2026.jpg",
+    badge: "BEST TEAM COLLABORATION // TECHNO FAIR 2026",
+    tagLabel: "Techno Fair 2026",
     tagColor: "text-sky-300",
-    title: "Technopreneurship Self-Pitch",
-    organization: "Technopreneurship Program",
-    year: "2025",
+    title: "LAZULI Smart Tumbler Pitch",
+    organization: "Techno Fair 2026",
+    year: "2026",
     description:
-      "Personal technical pitch articulating my journey in engineering, technical problem-solving capabilities, and vision for applied AI in accessibility and tech ventures.",
+      "Awarded Best Team Collaboration at Techno Fair 2026 for pitching the LAZULI Smart Tumbler, presenting our business model, market validation, and prototype.",
     speed: 0.09,
+  },
+  {
+    id: "lex-2026",
+    filename: "lex-2026.jpeg",
+    imageUrl: "/assets/videos/achievements/lex2026.jpeg",
+    badge: "SOCIAL INNOVATION // SINGAPORE POLYTECHNIC",
+    tagLabel: "LEX 2026",
+    tagColor: "text-emerald-300",
+    title: "Learning Express Programme (LEX 2026)",
+    organization: "Singapore Polytechnic & BatStateU",
+    year: "Apr 2026",
+    description:
+      "Created solutions for community-based problems in partnership with Singapore Polytechnic students, interviewing a sugarcane cooperative to understand and address their cooperative management challenges.",
+    speed: -0.06,
   },
 ];
 
@@ -112,6 +127,17 @@ export const AchievementTheater: React.FC = () => {
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(false);
+  const [showHoverHint, setShowHoverHint] = useState(false);
+
+  // Show animated cursor hint after 2.5s of inactivity when nothing is hovered
+  useEffect(() => {
+    if (hoveredId !== null) {
+      setShowHoverHint(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowHoverHint(true), 2500);
+    return () => clearTimeout(timer);
+  }, [hoveredId]);
   const [mutedStates, setMutedStates] = useState<Record<string, boolean>>({
     "senas-promo": true,
     "advocacy-video": true,
@@ -277,21 +303,14 @@ export const AchievementTheater: React.FC = () => {
           >
             ¯\_(ツ)_/¯
           </div>
-          <div
-            data-speed="0.08"
-            className="pointer-events-none absolute left-[50%] -bottom-2 -translate-x-1/2 hidden md:block"
-          >
-            <SpinningBeachball />
-          </div>
 
-          {/* 3 Balanced Landscape Windows — Perfectly Spaced */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-7 items-center max-w-5xl mx-auto">
+          {/* 4 Balanced Landscape Windows — Perfectly Spaced */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-center max-w-6xl mx-auto">
             {AWARD_VIDEOS.map((v, idx) => {
               const isHovered = hoveredId === v.id;
               const isOtherHovered = hoveredId !== null && !isHovered;
 
-              // Subtle rotation offset for playfulness: left -1deg, center 0deg, right 1deg
-              const tiltClass = idx === 0 ? "md:-rotate-1" : idx === 2 ? "md:rotate-1" : "";
+              const tiltClass = idx % 2 === 0 ? "md:-rotate-1" : "md:rotate-1";
 
               return (
                 <div
@@ -300,16 +319,34 @@ export const AchievementTheater: React.FC = () => {
                   onMouseEnter={() => {
                     playUiClick(true);
                     setHoveredId(v.id);
+                    if (v.videoUrl) {
+                      const vid = videoRefs.current[v.id];
+                      vid?.play().catch(() => {});
+                    }
                   }}
-                  onMouseLeave={() => setHoveredId(null)}
-                  className={`qt-win relative w-full max-w-[320px] mx-auto rounded-xl overflow-hidden cursor-pointer ${tiltClass} ${
-                    isHovered
-                      ? "z-30 scale-105 shadow-2xl ring-2 ring-pink-400 md:rotate-0"
-                      : isOtherHovered
-                      ? "z-10 opacity-55 blur-[0.4px] scale-98"
-                      : "z-20 hover:scale-102 hover:md:rotate-0"
+                  onMouseLeave={() => {
+                    setHoveredId(null);
+                    if (v.videoUrl) {
+                      const vid = videoRefs.current[v.id];
+                      if (vid) {
+                        vid.pause();
+                        vid.currentTime = 19;
+                      }
+                    }
+                  }}
+                  className={`relative w-full max-w-[320px] mx-auto cursor-pointer ${
+                    isHovered ? "z-30" : isOtherHovered ? "z-10" : "z-20"
                   }`}
                 >
+                  <div
+                    className={`qt-win rounded-xl overflow-hidden transition-all duration-300 ${tiltClass} ${
+                      isHovered
+                        ? "scale-110 md:scale-135 shadow-2xl ring-2 ring-pink-400 md:rotate-0"
+                        : isOtherHovered
+                        ? "opacity-55 blur-[0.4px] scale-95"
+                        : "hover:scale-105 hover:md:rotate-0"
+                    }`}
+                  >
                   {/* macOS Window Header */}
                   <div className="flex items-center justify-between px-3 py-1.5 bg-slate-100/90 border-b border-slate-200/60">
                     <TrafficLights />
@@ -319,35 +356,50 @@ export const AchievementTheater: React.FC = () => {
                     <span className="text-[10px] text-slate-400">×</span>
                   </div>
 
-                  {/* Video Canvas (16:10 Landscape) */}
+                  {/* Media Canvas (16:10 Landscape) */}
                   <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden group">
-                    <video
-                      ref={(el) => {
-                        videoRefs.current[v.id] = el;
-                      }}
-                      src={v.videoUrl}
-                      preload="metadata"
-                      loop
-                      muted={mutedStates[v.id]}
-                      playsInline
-                      className="w-full h-full object-cover"
-                    />
+                    {v.videoUrl ? (
+                      <>
+                        <video
+                          ref={(el) => {
+                            videoRefs.current[v.id] = el;
+                          }}
+                          src={v.videoUrl}
+                          preload="metadata"
+                          loop
+                          muted={mutedStates[v.id]}
+                          playsInline
+                          onLoadedMetadata={(e) => {
+                            if (hoveredId !== v.id) {
+                              e.currentTarget.currentTime = 19;
+                            }
+                          }}
+                          className="w-full h-full object-cover"
+                        />
 
-                    {/* Mute Button */}
-                    <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        onClick={(e) => toggleMute(v.id, e)}
-                        className="qt-ctl"
-                        title={mutedStates[v.id] ? "Unmute" : "Mute"}
-                      >
-                        {mutedStates[v.id] ? (
-                          <VolumeX className="w-3 h-3" />
-                        ) : (
-                          <Volume2 className="w-3 h-3" />
-                        )}
-                      </button>
-                    </div>
+                        {/* Mute Button */}
+                        <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button
+                            type="button"
+                            onClick={(e) => toggleMute(v.id, e)}
+                            className="qt-ctl"
+                            title={mutedStates[v.id] ? "Unmute" : "Mute"}
+                          >
+                            {mutedStates[v.id] ? (
+                              <VolumeX className="w-3 h-3" />
+                            ) : (
+                              <Volume2 className="w-3 h-3" />
+                            )}
+                          </button>
+                        </div>
+                      </>
+                    ) : v.imageUrl ? (
+                      <img
+                        src={v.imageUrl}
+                        alt={v.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : null}
 
                     {/* Accolade Tag */}
                     <div className="absolute top-2 left-2 pointer-events-none">
@@ -362,6 +414,7 @@ export const AchievementTheater: React.FC = () => {
                     <div className="text-[10px] font-mono font-semibold text-slate-700 truncate">
                       {v.filename}
                     </div>
+                  </div>
                   </div>
                 </div>
               );
@@ -394,10 +447,40 @@ export const AchievementTheater: React.FC = () => {
               </p>
             </div>
           ) : (
-            /* Default Idle Subtitle with Soft Keyframe Fade */
-            <div key="idle" className="aw-fade flex items-center justify-center gap-1.5 text-xs text-slate-400">
-              <Sparkles className="w-3.5 h-3.5 text-pink-400 shrink-0" />
-              <span>Hover over any recording above to inspect the accolade</span>
+            /* Default Idle Subtitle + Animated Cursor Hint */
+            <div key="idle" className="aw-fade relative flex items-center justify-center gap-3 text-xs text-slate-400">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                <span>Hover over any card above to inspect the accolade</span>
+              </div>
+
+              <div
+                className={`pointer-events-none hidden sm:flex flex-col items-start transition-all duration-300 ${
+                  showHoverHint && hoveredId === null
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-1"
+                }`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5 -mb-1 -ml-1.5 drop-shadow-md animate-bounce"
+                  aria-hidden
+                >
+                  <path
+                    d="M4 2l16 9.5-7 2.2-3.5 6.8L4 2z"
+                    fill="#0d0d10"
+                    stroke="#ffffff"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <div className="rounded-2xl bg-[#0d0d10]/95 px-3 py-1.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
+                  <div className="text-[10px] font-semibold text-pink-400">Mica</div>
+                  <div className="text-[11px] font-medium text-white leading-snug">
+                    Hover to see more details!
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>

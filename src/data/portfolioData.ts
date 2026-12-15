@@ -11,6 +11,9 @@ export interface Project {
   metrics?: { label: string; value: string }[];
   tags: string[];
   videoUrl?: string;
+  imageUrl?: string;
+  mobileVideoUrl?: string;
+  qrCodeUrl?: string;
   liveUrl?: string;
   githubUrls?: { label: string; url: string }[];
   colorTheme: {
@@ -50,6 +53,9 @@ export interface Achievement {
   year: string;
   description: string;
   videoUrl?: string;
+  imageUrl?: string;
+  mobileVideoUrl?: string;
+  qrCodeUrl?: string;
   badgeColor?: string;
 }
 
@@ -268,8 +274,40 @@ export const PORTFOLIO_DATA = {
       },
     },
     {
-      id: "secret-garden",
+      id: "lazuli",
       projectNumber: "PROJECT 05",
+      title: "Lazuli",
+      subtitle: "Smart Tumbler Companion App (Prototype)",
+      badge: "Best Team Collaboration · Techno Fair 2026",
+      period: "2026",
+      role: "CEO & Lead Application Developer",
+      description:
+        "A mobile companion prototype for the Lazuli Smart Tumbler, designed to make daily hydration effortless, measurable, and consistent. Built with React Native, with a downloadable Android APK via Expo EAS Build and Xcode used for iOS development (hardware IoT integration pending).",
+      bullets: [
+        "Developed the cross-platform mobile prototype using Expo, React Native, TypeScript, and Shopify React Native Skia for fluid visualizations.",
+        "Implemented hydration tracking, tumbler status & Bluetooth pairing UI, analytics, target customization, smart notifications, and home screen widgets.",
+        "Led Team Orbyte as CEO & Lead Developer, winning Best Team Collaboration at Techno Fair 2026.",
+      ],
+      metrics: [
+        { label: "Award", value: "Best Team Collaboration" },
+        { label: "Event", value: "Techno Fair 2026" },
+      ],
+      tags: ["React Native", "Expo", "TypeScript", "Skia", "Reanimated", "AsyncStorage"],
+      mobileVideoUrl: "/assets/images/projects/lazuli_demo.mp4",
+      qrCodeUrl: "/assets/images/projects/lazuli_android_qr.png",
+      githubUrls: [
+        { label: "Project Repository", url: "https://github.com/danahparis21" },
+      ],
+      colorTheme: {
+        tabBg: "bg-sky-500",
+        cardBg: "bg-[#f0f9ff]",
+        textColor: "text-slate-900",
+        accentColor: "text-sky-600",
+      },
+    },
+    {
+      id: "secret-garden",
+      projectNumber: "PROJECT 06",
       title: "Secret Garden",
       subtitle: "Interactive Botanical Drawing Canvas & Community Meadow",
       badge: "Creative Tech & Meadow",
@@ -330,6 +368,18 @@ export const PORTFOLIO_DATA = {
 
   // Pantone-Style Swatch Certificates (Image 4 Inspiration!)
   pantoneCertificates: [
+    {
+      id: "cert-technofair-2026",
+      pantoneCode: "PANTONE 2728 U",
+      pantoneName: "Lazuli Cobalt",
+      title: "Best Team Collaboration – Techno Fair 2026",
+      issuer: "Techno Fair 2026",
+      date: "2026",
+      pdfPath: "/assets/images/certificates/image_ver/technofair2026.JPEG",
+      cmyk: "C:85 M:65 Y:0 K:0",
+      rgb: "R:37 G:99 B:235",
+      colorBars: ["#cbd5e1", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8", "#2563eb", "#7dd3fc", "#e0f2fe"],
+    },
     {
       id: "cert-data-analytics",
       pantoneCode: "PANTONE 2925 U",

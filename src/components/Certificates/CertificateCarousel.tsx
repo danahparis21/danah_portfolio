@@ -33,6 +33,17 @@ interface Cert {
 
 const CERTS: Cert[] = [
   {
+    id: "techno-fair-2026",
+    tab: "techno fair 2026",
+    title: "Best Team Collaboration – Techno Fair 2026",
+    issuer: "Techno Fair 2026",
+    date: "2026",
+    img: IMG + "technofair2026.JPEG",
+    pdf: IMG + "technofair2026.JPEG",
+    skills: ["Team Collaboration", "Startup Pitching", "Mobile Prototyping"],
+    stickerAt: 22,
+  },
+  {
     id: "data-analytics",
     tab: "data analytics",
     title: "IT Specialist – Data Analytics",

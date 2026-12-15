@@ -903,27 +903,86 @@ export const ProjectsScrollStory: React.FC = () => {
 
                       {/* Device Stage — Centered & Balanced */}
                       <div className="mt-5 flex flex-col items-center justify-center gap-6 lg:flex-row lg:items-center lg:gap-8">
-                        {metrics.length > 0 && (
-                          <div className="order-2 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 lg:order-1 lg:w-[210px] xl:w-[220px] lg:shrink-0 lg:grid-cols-2">
+                        {(metrics.length > 0 || currentProject.qrCodeUrl) && (
+                          <div
+                            className={`order-2 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 lg:order-1 lg:shrink-0 lg:grid-cols-2 ${
+                              currentProject.qrCodeUrl
+                                ? "lg:w-[270px] xl:w-[290px]"
+                                : "lg:w-[210px] xl:w-[220px]"
+                            }`}
+                          >
                             {metrics.map((m, i) => (
                               <div
                                 key={m.label}
-                                className={`pj-tile flex flex-col justify-center ${metrics.length === 3 && i === 2 ? "col-span-2 lg:col-span-2" : ""
-                                  }`}
+                                className={`pj-tile flex flex-col justify-center ${
+                                  currentProject.qrCodeUrl || (metrics.length === 3 && i === 2)
+                                    ? "col-span-2 lg:col-span-2"
+                                    : ""
+                                }`}
                                 style={{ "--i": i } as React.CSSProperties}
                               >
                                 <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
                                   {m.label}
                                 </div>
-                                <div className="mt-0.5 text-[12.5px] sm:text-[13.5px] font-bold tracking-tight text-slate-800 leading-snug break-words">
+                                <div className="mt-0.5 text-[12.5px] sm:text-[13.5px] font-bold tracking-tight text-slate-800 leading-snug">
                                   {m.value}
                                 </div>
                               </div>
                             ))}
+
+                            {currentProject.qrCodeUrl && (
+                              <div
+                                className="pj-tile col-span-2 flex items-center gap-3.5"
+                                style={{ "--i": metrics.length } as React.CSSProperties}
+                              >
+                                <img
+                                  src={currentProject.qrCodeUrl}
+                                  alt={`${currentProject.title} Android APK QR code`}
+                                  className="h-16 w-16 shrink-0 rounded-lg border border-slate-200/80 bg-white p-1 object-contain"
+                                />
+                                <div className="min-w-0">
+                                  <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+                                    Android APK
+                                  </div>
+                                  <div className="mt-0.5 text-[12.5px] font-bold tracking-tight text-slate-800 leading-snug">
+                                    Scan to download
+                                  </div>
+                                  <div className="text-[11px] text-slate-500">
+                                    Expo EAS Build
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         )}
 
-                        {/* Centered Laptop Device */}
+                        {/* Centered Device: Mobile-only frame for mobile video/image prototypes, Laptop (+ optional Phone) for web/video projects */}
+                        {!currentProject.videoUrl && (currentProject.mobileVideoUrl || currentProject.imageUrl) ? (
+                          <div className="relative order-1 flex w-full max-w-[430px] shrink-0 justify-center lg:order-2">
+                            <div className="w-[180px] sm:w-[200px] rounded-[2.2rem] bg-[#0d0d10] p-[6px] shadow-[0_26px_46px_-16px_rgba(15,23,42,.55)] ring-1 ring-white/20">
+                              <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.85rem] bg-slate-950">
+                                <span className="absolute left-1/2 top-[6px] z-10 h-[8px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
+                                {currentProject.mobileVideoUrl ? (
+                                  <video
+                                    ref={phoneRef}
+                                    src={currentProject.mobileVideoUrl}
+                                    preload="metadata"
+                                    loop
+                                    muted
+                                    playsInline
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <img
+                                    src={currentProject.imageUrl}
+                                    alt={`${currentProject.title} mobile preview`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
                         <div className="relative order-1 w-full max-w-[430px] shrink-0 lg:order-2">
                           <div className="pj-laptop group relative">
                             <div className="rounded-[16px] bg-[#16161a] p-[8px] sm:p-[9px] shadow-[0_26px_46px_-18px_rgba(15,23,42,.55)] ring-1 ring-black/40">
@@ -959,6 +1018,12 @@ export const ProjectsScrollStory: React.FC = () => {
                                       </button>
                                     </div>
                                   </>
+                                ) : currentProject.imageUrl ? (
+                                  <img
+                                    src={currentProject.imageUrl}
+                                    alt={`${currentProject.title} preview`}
+                                    className="h-full w-full object-contain bg-slate-950"
+                                  />
                                 ) : (
                                   <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-50 via-white to-violet-50 p-5 text-center">
                                     <div className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
@@ -1009,6 +1074,7 @@ export const ProjectsScrollStory: React.FC = () => {
                             </div>
                           )}
                         </div>
+                        )}
                       </div>
 
                       {/* Description + Tech Stack */}

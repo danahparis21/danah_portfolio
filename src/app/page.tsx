@@ -85,13 +85,16 @@ export default function Home() {
             onFolderClick={scrollToSection}
           />
 
-          {/* Chapter 2: Scroll-Driven Stacking Projects in Shades of Pink (MacBook Windows) */}
+          {/* Chapter 2: Warm, Reflective Human About Me */}
+          <HumanAbout section="about" />
+
+          {/* Chapter 3: Scroll-Driven Stacking Projects in Shades of Pink (MacBook Windows) */}
           <div className="bg-pink-50/30 border-y border-pink-100/80">
             <ProjectsScrollStory />
           </div>
 
-          {/* Chapter 3: Warm, Reflective Human About Me (Picasso Quote + Resume Skills) */}
-          <HumanAbout />
+          {/* Chapter 4: Tech Stack */}
+          <HumanAbout section="tech-stack" />
 
           {/* Chapter 4: Official Certificates Navigable Accordion Deck */}
           <CertificateCarousel />

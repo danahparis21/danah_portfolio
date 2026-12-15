@@ -10,6 +10,7 @@ import {
   Pencil,
   Compass,
   ArrowRight,
+  MousePointer2,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import { BLOG_POSTS } from "@/data/blogsData";
@@ -18,6 +19,8 @@ import { playUiClick } from "@/utils/sound";
 interface HumanAboutProps {
   /** Called with a folder id (e.g. "projects"). Falls back to scrolling to #id. */
   onFolderClick?: (id: string) => void;
+  /** Which part to render: "about", "tech-stack", or "all" (default). */
+  section?: "about" | "tech-stack" | "all";
 }
 
 /* ------------------------------------------------------------------ */
@@ -124,12 +127,25 @@ const Headline: React.FC<{ words: string[]; accentFrom: number }> = ({
   </h2>
 );
 
-export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick }) => {
+export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section = "all" }) => {
   const rootRef = useRef<HTMLElement>(null);
   const profile = PORTFOLIO_DATA.profile;
   const [activeBlogIdx, setActiveBlogIdx] = useState(0);
   const [cardTab, setCardTab] = useState<"stories" | "hobbies">("stories");
   const [isHovered, setIsHovered] = useState(false);
+  const [isPitchHovered, setIsPitchHovered] = useState(false);
+  const [showPitchHint, setShowPitchHint] = useState(false);
+  const pitchVideoRef = useRef<HTMLVideoElement>(null);
+
+  // Show the cursor hint after 2.5s of inactivity when not hovering the video
+  useEffect(() => {
+    if (isPitchHovered) {
+      setShowPitchHint(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowPitchHint(true), 2500);
+    return () => clearTimeout(timer);
+  }, [isPitchHovered]);
   const touchStartX = useRef<number | null>(null);
   const isMouseDown = useRef(false);
   const mouseStartX = useRef<number | null>(null);
@@ -363,58 +379,122 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick }) => {
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-16 sm:pt-20">
         {/* ------------------------- Chapter 1: about me ------------------------- */}
+        {section !== "tech-stack" && (
+        <>
         <div className="space-y-4">
           <span data-reveal className="ha-pill" style={v(0)}>
             <span className="h-2 w-2 rounded-full bg-pink-400" />
             <span>About me</span>
           </span>
           <Headline words={["Hi,", "I'm", "Danah."]} accentFrom={2} />
-          <p data-reveal className="max-w-md text-lg text-slate-500" style={v(450)}>
-            I build AI-powered apps that feel human to use.
+          <p data-reveal className="max-w-xl text-lg text-slate-500" style={v(450)}>
+            I enjoy building software, exploring new technologies, and bringing ideas to life.
           </p>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-4 md:auto-rows-[200px] md:grid-cols-4">
-          {/* photo */}
-          <div data-reveal className="ha-tile min-h-[420px] overflow-hidden md:col-span-2 md:row-span-2" style={v(0, "-40px")}>
+          {/* video pitch (plays only on hover, resets to 0:00 thumbnail on leave) */}
+          <div
+            data-reveal
+            onMouseEnter={() => {
+              setIsPitchHovered(true);
+              const v = pitchVideoRef.current;
+              if (v) {
+                v.muted = false;
+                v.play().catch(() => {
+                  v.muted = true;
+                  v.play().catch(() => {});
+                });
+              }
+            }}
+            onMouseLeave={() => {
+              setIsPitchHovered(false);
+              const v = pitchVideoRef.current;
+              if (v) {
+                v.muted = true;
+                v.pause();
+                v.currentTime = 0;
+              }
+            }}
+            className="ha-tile group min-h-[420px] overflow-hidden md:col-span-2 md:row-span-2 cursor-pointer"
+            style={v(0, "-40px")}
+          >
             <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
               <div data-speed="0.07" data-scale="1.16" className="absolute inset-0 will-change-transform">
-                <Image
-                  src={profile.avatar}
-                  alt={profile.name}
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover object-top"
+                <video
+                  ref={pitchVideoRef}
+                  src="/assets/videos/achievements/self-pitch.mp4"
+                  preload="metadata"
+                  loop
+                  muted
+                  playsInline
+                  className="h-full w-full object-cover object-[65%_25%] scale-110"
                 />
               </div>
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/30 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 to-transparent" />
             <span className="ha-pill ha-pill-pink absolute left-5 top-5"><span>Me</span></span>
-            <span className="ha-pill absolute bottom-5 left-5">
-              <MapPin className="h-3.5 w-3.5 text-pink-500" />
-              <span>Batangas, Philippines</span>
-            </span>
+
+            {/* Animated macOS-style cursor + speech bubble hint (shows after 2.5s inactivity) */}
+            <div
+              className={`pointer-events-none absolute bottom-5 right-5 flex flex-col items-start transition-all duration-300 ${
+                showPitchHint && !isPitchHovered
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-2"
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-6 w-6 -mb-1 -ml-2 drop-shadow-md animate-bounce"
+                aria-hidden
+              >
+                <path
+                  d="M4 2l16 9.5-7 2.2-3.5 6.8L4 2z"
+                  fill="#0d0d10"
+                  stroke="#ffffff"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <div className="rounded-2xl bg-[#0d0d10]/95 px-3.5 py-2.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
+                <div className="text-[11px] font-semibold text-pink-400">Mica</div>
+                <div className="text-xs font-medium text-white leading-snug">
+                  Hover here to know more about me!
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* bio */}
           <div data-reveal className="ha-tile flex flex-col justify-center p-7 md:col-span-2" style={v(120, "40px")}>
             <p className="text-xl font-semibold leading-snug tracking-tight text-slate-900 sm:text-2xl">
-              Building intuitive applications with technology and people in mind.
+              I love seeing an idea become something real.
             </p>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-500">
-              I enjoy exploring new technologies, solving problems, and developing applications that are functional, intuitive, and thoughtfully designed.
+            <p className="mt-2.5 text-[14.5px] leading-relaxed text-slate-500">
+              I enjoy developing software and applications, experimenting with different technologies, and figuring out how to turn an idea into something functional. There&apos;s always something new to learn, and that&apos;s what keeps me interested.
             </p>
           </div>
 
-          {/* AI as a tool */}
+          {/* What I enjoy & Currently */}
           <div data-reveal className="ha-tile flex h-full min-h-[200px] flex-col justify-between p-5 sm:p-6" style={v(240)}>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-pink-400" />
-              <span className="text-sm font-semibold text-slate-900">AI as a tool</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-pink-400" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-900">What I enjoy</span>
+              </div>
+              <p className="mt-1 text-[13px] leading-snug text-slate-600">
+                Building applications, solving problems, and bringing ideas to life.
+              </p>
             </div>
-            <p className="text-[13.5px] sm:text-[14px] leading-relaxed text-slate-600">
-              Using AI to explore possibilities and bring ideas to life. I like experimenting, asking questions, and finding the cleanest solution for real users.
-            </p>
+            <div className="border-t border-slate-100 pt-2.5">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-900">Currently</span>
+              </div>
+              <p className="mt-1 text-[13px] leading-snug text-slate-600">
+                BSIT student exploring software engineering and new technologies.
+              </p>
+            </div>
           </div>
 
           {/* Stories & Hobbies Card (Full-bleed Background Image with Mouse/Touch Swipe & Infinite Auto-swipe) */}
@@ -567,6 +647,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick }) => {
         </div>
 
         {/* strap that grows as you scroll to the next chapter */}
+        {section === "all" && (
         <div className="mx-auto my-6 flex h-28 w-[22px] flex-col items-center sm:my-8">
           <div
             data-grow
@@ -579,8 +660,13 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick }) => {
             }}
           />
         </div>
+        )}
+        </>
+        )}
 
         {/* ------------------------- Chapter 2: tech stack ------------------------- */}
+        {section !== "about" && (
+        <>
         <div id="tech-stack" className="scroll-mt-16 space-y-4">
           <span data-reveal className="ha-pill" style={v(0)}>
             <span className="h-2 w-2 rounded-full bg-pink-400" />
@@ -619,6 +705,8 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick }) => {
             </div>
           ))}
         </div>
+        </>
+        )}
       </div>
     </section>
   );

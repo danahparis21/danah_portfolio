@@ -111,7 +111,7 @@ export default function BlogsPage() {
         {/* 2-Column Editorial Layout (Articles Index on Left, Active Story Reader on Right) */}
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Column: List of Blog Articles (Google News Style Cards) */}
-          <section className="space-y-4 lg:col-span-5">
+          <section className="space-y-4 lg:col-span-5 lg:sticky lg:top-20 lg:self-start">
             <div className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
               Articles ({filteredPosts.length})
             </div>
@@ -231,6 +231,19 @@ export default function BlogsPage() {
                     <p key={idx}>{paragraph}</p>
                   ))}
                 </div>
+
+                {/* Secondary Story Image (when available) */}
+                {activePost.secondaryImage && (
+                  <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden mt-6 border border-slate-200/80 shadow-2xs bg-slate-100">
+                    <Image
+                      src={activePost.secondaryImage}
+                      alt={`${activePost.title} — gallery`}
+                      fill
+                      sizes="(min-width: 1024px) 60vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
 
                 {/* Takeaways Card */}
                 {activePost.takeaways && activePost.takeaways.length > 0 && (
