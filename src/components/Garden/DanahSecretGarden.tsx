@@ -135,6 +135,31 @@ const paintStrokes = (ctx: CanvasRenderingContext2D, strokes: Stroke[], k: numbe
   ctx.globalAlpha = 1;
 };
 
+/* soft paper grain, only where something is already painted */
+const addGrain = (c: HTMLCanvasElement, amount: number) => {
+  const ctx = c.getContext("2d")!;
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  const rand = mulberry(99);
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const n = (rand() - 0.5) * amount;
+    d[i] += n;
+    d[i + 1] += n;
+    d[i + 2] += n;
+  }
+  ctx.putImageData(img, 0, 0);
+};
+
+/* deeper shade of each paint, used as a fine edge so petals read against the grass */
+const DEEP: Record<string, string> = {
+  [BLUSH]: "#d9638a",
+  [ROSE]: "#b83f70",
+  [SKY]: "#4f8fc4",
+  [CREAM]: "#d29a2e",
+  [LEAF]: "#3f7f58",
+};
+
 /* ───────────────────────── starter flowers ───────────────────────── */
 
 const rot = (x: number, y: number, a: number): [number, number] => [
@@ -296,7 +321,10 @@ const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
     g.addColorStop(0, topCol);
     g.addColorStop(1, botCol);
     ctx.fillStyle = g;
+    ctx.shadowColor = topCol;
+    ctx.shadowBlur = 22 * dpr;
     ctx.fill();
+    ctx.shadowBlur = 0;
 
     /* individual grass blades */
     for (let i = 0; i < bladeCnt; i++) {
@@ -318,13 +346,13 @@ const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
   /* 3 grass layers, back → front (darkest → brightest) */
   if (compact) {
     /* in the Projects window: deeper greens, shorter blades, layers spread over the full height */
-    paintLayer(h * 0.1, "#bcdcb9", "#a3cfa9", "#74b48b", 300, 26, 7.1);
-    paintLayer(h * 0.36, "#a8d3aa", "#8fc59b", "#5fa67c", 280, 22, 13.3);
-    paintLayer(h * 0.62, "#93c99a", "#7bb98a", "#4f9a70", 260, 18, 19.7);
+    paintLayer(h * 0.1, "#dbeac4", "#c3dca8", "#9cc088", 300, 26, 7.1);
+    paintLayer(h * 0.36, "#c6deaa", "#adcf93", "#86b073", 280, 22, 13.3);
+    paintLayer(h * 0.62, "#b0d095", "#93bd7f", "#739f62", 260, 18, 19.7);
   } else {
-    paintLayer(h - 155, "#dcefd9", "#c7e4cc", "#9bcfae", 360, 52, 7.1);
-    paintLayer(h - 105, "#c9e6cb", "#b2dcba", "#86c49f", 330, 42, 13.3);
-    paintLayer(h - 58, "#b6dfbf", "#9ccfaa", "#74b890", 290, 32, 19.7);
+    paintLayer(h - 155, "#e6f0d2", "#d3e6ba", "#aecb98", 360, 52, 7.1);
+    paintLayer(h - 105, "#d3e7b9", "#bfdba2", "#98bd83", 330, 42, 13.3);
+    paintLayer(h - 58, "#c0dca4", "#a5ca8c", "#83ad70", 290, 32, 19.7);
   }
 
   /* scattered leaf clusters */
@@ -333,7 +361,7 @@ const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
     const x = lr() * w;
     const y = compact ? h - 10 - lr() * h * 0.7 : h - 12 - lr() * 125;
     ctx.fillStyle = compact
-      ? `rgba(70, 140, 100, ${0.18 + lr() * 0.22})`
+      ? `rgba(70, 140, 100, ${0.08 + lr() * 0.1})`
       : `rgba(110, 180, 140, ${0.18 + lr() * 0.22})`;
     for (let j = 0; j < 3; j++) {
       ctx.beginPath();
@@ -343,13 +371,13 @@ const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
   }
 
   /* small decorative wildflowers baked into the static grass */
-  const petalCols = [BLUSH, CREAM, "#ffffff", "#f7d3df", "#cfe5f7"];
+  const petalCols = ["#d9c6ea", "#c6dcf2", "#f3dbe6", "#ffffff"];
   for (let i = 0; i < (compact ? 9 : 14); i++) {
     const x = 30 + lr() * (w - 60);
     const y = compact ? h * 0.86 - lr() * h * 0.6 : h - 35 - lr() * 105;
     const pc = petalCols[Math.floor(lr() * petalCols.length)];
     const petals = 4 + Math.floor(lr() * 3);
-    ctx.globalAlpha = 0.55 + lr() * 0.35;
+    ctx.globalAlpha = 0.4 + lr() * 0.25;
     for (let p = 0; p < petals; p++) {
       const a = (p / petals) * Math.PI * 2 + lr() * 0.4;
       const pr = 3 + lr() * 4;
@@ -364,6 +392,7 @@ const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+  addGrain(c, 26);
 
   return c;
 };
@@ -503,8 +532,8 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           ctx.quadraticCurveTo(b.x + w * b.h * 0.25, b.y - b.h * 0.6, b.x + w * b.h * 0.9, b.y - b.h * (1 - Math.abs(w) * 0.12));
         }
         ctx.strokeStyle = inWindow
-          ? dark ? "rgba(74,150,106,0.85)" : "rgba(120,188,142,0.85)"
-          : dark ? "rgba(112,184,144,0.8)" : "rgba(168,220,186,0.85)";
+          ? dark ? "rgba(110,150,92,0.5)" : "rgba(232,244,205,0.7)"
+          : dark ? "rgba(135,173,112,0.55)" : "rgba(235,246,210,0.75)";
         ctx.lineWidth = inWindow ? (dark ? 1.2 : 1) : dark ? 1.6 : 1.3;
         ctx.stroke();
       }
@@ -555,7 +584,21 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
         c = document.createElement("canvas");
         c.width = S;
         c.height = S;
-        paintStrokes(c.getContext("2d")!, f.strokes, S / 100, 1.1 * dpr);
+        const art = document.createElement("canvas");
+        art.width = art.height = S;
+        const a = art.getContext("2d")!;
+        a.translate(S * 0.06, S * 0.115); // leaves room for the glow, keeps the stem planted
+        const k = (S / 100) * 0.88;
+        const edge = f.strokes.map((st) => ({ ...st, c: DEEP[tone(st.c)] ?? tone(st.c), w: st.w * 1.9 }));
+        paintStrokes(a, edge, k, 2.4 * dpr);
+        paintStrokes(a, f.strokes, k, 1.4 * dpr);
+        paintStrokes(a, f.strokes, k, 1.4 * dpr); // second coat makes petals solid
+        addGrain(art, 34);
+        const sc = c.getContext("2d")!;
+        sc.shadowColor = "rgba(255,255,255,0.95)";
+        sc.shadowBlur = S * 0.07;
+        sc.drawImage(art, 0, 0);
+        sc.drawImage(art, 0, 0); // stacked glow, like soft white fur
         spriteCache.current.set(key, c);
       }
       return c;
@@ -583,7 +626,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           const depth = (f.v + 1) / 2; // 0 = back, 1 = front
           return {
             f,
-            px: unitH * (inWindow ? 0.3 : 0.22) * (0.5 + 0.5 * depth),
+            px: unitH * (inWindow ? 0.36 : 0.27) * (0.6 + 0.4 * depth),
             x: size.w * 0.5 + f.u * size.w * 0.44,
             y: meadowTop + depth * (meadowBot - meadowTop),
           };
@@ -891,7 +934,11 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
         {/* Milky wash overlay */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-1 bg-gradient-to-b from-white/40 via-[#e8f2fb]/45 to-[#f9e8ef]/35"
+          className="pointer-events-none absolute inset-0 z-1"
+          style={{
+            background:
+              "radial-gradient(120% 80% at 8% 0%, rgba(255,253,236,0.95), rgba(255,253,236,0) 55%), linear-gradient(180deg, rgba(206,232,250,0.6), rgba(255,255,255,0.35) 45%, rgba(236,246,214,0.3))",
+          }}
         />
 
         {/* Header + compact drawing easel */}

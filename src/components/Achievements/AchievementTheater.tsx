@@ -305,7 +305,35 @@ export const AchievementTheater: React.FC = () => {
           </div>
 
           {/* 4 Balanced Landscape Windows — Perfectly Spaced */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-center max-w-6xl mx-auto">
+          <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-center max-w-6xl mx-auto">
+            {/* Animated Cursor Hint positioned directly over the windows */}
+            <div
+              className={`pointer-events-none hidden lg:flex flex-col items-start absolute right-[24%] -bottom-5 z-40 transition-all duration-300 ${
+                showHoverHint && hoveredId === null
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-1"
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5 -mb-1 -ml-1.5 drop-shadow-md animate-bounce"
+                aria-hidden
+              >
+                <path
+                  d="M4 2l16 9.5-7 2.2-3.5 6.8L4 2z"
+                  fill="#0d0d10"
+                  stroke="#ffffff"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <div className="rounded-2xl bg-[#0d0d10]/95 px-3 py-1.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
+                <div className="text-[10px] font-semibold text-pink-400">Mica</div>
+                <div className="text-[11px] font-medium text-white leading-snug">
+                  Hover to see more details!
+                </div>
+              </div>
+            </div>
             {AWARD_VIDEOS.map((v, idx) => {
               const isHovered = hoveredId === v.id;
               const isOtherHovered = hoveredId !== null && !isHovered;
@@ -447,40 +475,10 @@ export const AchievementTheater: React.FC = () => {
               </p>
             </div>
           ) : (
-            /* Default Idle Subtitle + Animated Cursor Hint */
-            <div key="idle" className="aw-fade relative flex items-center justify-center gap-3 text-xs text-slate-400">
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-pink-400 shrink-0" />
-                <span>Hover over any card above to inspect the accolade</span>
-              </div>
-
-              <div
-                className={`pointer-events-none hidden sm:flex flex-col items-start transition-all duration-300 ${
-                  showHoverHint && hoveredId === null
-                    ? "opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-1"
-                }`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5 -mb-1 -ml-1.5 drop-shadow-md animate-bounce"
-                  aria-hidden
-                >
-                  <path
-                    d="M4 2l16 9.5-7 2.2-3.5 6.8L4 2z"
-                    fill="#0d0d10"
-                    stroke="#ffffff"
-                    strokeWidth="1.8"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <div className="rounded-2xl bg-[#0d0d10]/95 px-3 py-1.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
-                  <div className="text-[10px] font-semibold text-pink-400">Mica</div>
-                  <div className="text-[11px] font-medium text-white leading-snug">
-                    Hover to see more details!
-                  </div>
-                </div>
-              </div>
+            /* Default Idle Subtitle (Centered & Natural) */
+            <div key="idle" className="aw-fade flex items-center justify-center gap-1.5 text-xs text-slate-400">
+              <Sparkles className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+              <span>Hover over any card to read the story behind it.</span>
             </div>
           )}
         </div>

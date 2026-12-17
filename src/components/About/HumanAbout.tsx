@@ -674,7 +674,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
           </span>
           <Headline words={["What's", "in", "my", "toolbox"]} accentFrom={3} />
           <p data-reveal className="max-w-md text-lg text-slate-500" style={v(450)}>
-            The things I reach for most.
+            Tools I&apos;ve learned, used, and built with along the way.
           </p>
         </div>
 

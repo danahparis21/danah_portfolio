@@ -36,7 +36,7 @@ const CERTS: Cert[] = [
     id: "techno-fair-2026",
     tab: "techno fair 2026",
     title: "Best Team Collaboration – Techno Fair 2026",
-    issuer: "Techno Fair 2026",
+    issuer: "Batangas State University ARASOF-Nasugbu",
     date: "2026",
     img: IMG + "technofair2026.JPEG",
     pdf: IMG + "technofair2026.JPEG",
@@ -146,7 +146,7 @@ const Details: React.FC<{ cert: Cert; mobile?: boolean }> = ({ cert, mobile }) =
   const sm = mobile ? "cf-sm" : "";
   const icon = mobile ? "h-3 w-3" : "h-3.5 w-3.5";
   const chips = (
-    <div className={`flex flex-wrap ${mobile ? "gap-1" : "mt-2 gap-1.5"}`}>
+    <div className={`${mobile ? "hidden" : "flex flex-wrap mt-2 gap-1.5"}`}>
       {cert.skills.map((s) => (
         <span key={s} className={`cf-pill cf-chip ${sm}`}>
           <span>{s}</span>

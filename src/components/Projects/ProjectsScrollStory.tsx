@@ -902,7 +902,13 @@ export const ProjectsScrollStory: React.FC = () => {
                       </div>
 
                       {/* Device Stage — Centered & Balanced */}
-                      <div className="mt-5 flex flex-col items-center justify-center gap-6 lg:flex-row lg:items-center lg:gap-8">
+                      <div
+                        className={`flex flex-col items-center justify-center gap-6 lg:flex-row lg:items-center lg:gap-8 ${
+                          !currentProject.videoUrl && (currentProject.mobileVideoUrl || currentProject.imageUrl)
+                            ? "mt-2 lg:-mt-4"
+                            : "mt-5"
+                        }`}
+                      >
                         {(metrics.length > 0 || currentProject.qrCodeUrl) && (
                           <div
                             className={`order-2 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 lg:order-1 lg:shrink-0 lg:grid-cols-2 ${

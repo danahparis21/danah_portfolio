@@ -199,6 +199,7 @@ export const PORTFOLIO_DATA = {
         { label: "Feature", value: "Virtual Try-On" },
       ],
       tags: ["Python", "Random Forest", "Computer Vision", "Full Stack", "System Architecture", "QR System"],
+      videoUrl: "/assets/videos/projects/blessence.mp4",
       colorTheme: {
         tabBg: "bg-amber-400",
         cardBg: "bg-[#fef08a]",
@@ -262,6 +263,7 @@ export const PORTFOLIO_DATA = {
         { label: "Status", value: "Live Vercel" },
       ],
       tags: ["Google Gemini API", "Vercel Functions", "JavaScript", "Custom CSS", "Exam Engine", "JSON Data"],
+      videoUrl: "/assets/videos/projects/itpassport_reviewer.mp4",
       liveUrl: "https://itpassportreviewer.vercel.app/",
       githubUrls: [
         { label: "Project Repository", url: "https://github.com/danahparis21" },
