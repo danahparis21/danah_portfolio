@@ -259,6 +259,7 @@ export const PORTFOLIO_DATA = {
         { label: "Mapping", value: "Leaflet.js" },
       ],
       tags: ["PHP 8.2", "MySQL", "Docker", "Leaflet.js", "Tesseract OCR", "REST APIs", "Apache", "ImageMagick"],
+      videoUrl: "/assets/videos/projects/lakbay.mp4",
       githubUrls: [
         { label: "Project Repository", url: "https://github.com/danahparis21" },
       ],
