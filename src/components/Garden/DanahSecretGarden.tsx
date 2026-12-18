@@ -15,7 +15,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import { RotateCcw, Sprout, Undo2 } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Maximize2, RotateCcw, Sprout, Undo2, X } from "lucide-react";
 import { playPlantChime } from "@/utils/sound";
 
 /* ───────────────────────── types & palette ───────────────────────── */
@@ -414,6 +415,8 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
   const wrapRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLCanvasElement>(null);
   const padRef = useRef<HTMLCanvasElement>(null);
+  const bigRef = useRef<HTMLCanvasElement>(null); // enlarged pad inside the phone pop-up
+  const [expanded, setExpanded] = useState(false);
   const flowersRef = useRef<Flower[]>(flowers);
   const pointerRef = useRef<{ x: number; y: number; vx: number } | null>(null);
   const pushRef = useRef(new Map<string, { a: number; v: number }>());
@@ -707,14 +710,24 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
 
   /* drawing pad with 100% synchronized coordinates */
   const redrawPad = useCallback(() => {
-    const c = padRef.current;
-    if (!c) return;
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-    ctx.clearRect(0, 0, c.width, c.height);
     const all = curRef.current ? [...strokesRef.current, curRef.current] : strokesRef.current;
-    paintStrokes(ctx, all, c.width / 100, 1.2);
+    for (const c of [padRef.current, bigRef.current]) {
+      const ctx = c?.getContext("2d");
+      if (!c || !ctx) continue;
+      ctx.clearRect(0, 0, c.width, c.height);
+      paintStrokes(ctx, all, c.width / 100, 1.2);
+    }
   }, []);
+
+  /* the pop-up canvas is new each time it opens: size it and repaint the current drawing */
+  useEffect(() => {
+    const c = bigRef.current;
+    if (expanded && c) {
+      c.width = 520;
+      c.height = 520;
+      redrawPad();
+    }
+  }, [expanded, redrawPad]);
 
   useEffect(() => {
     const c = padRef.current;
@@ -726,7 +739,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
   }, [redrawPad]);
 
   const padPoint = (e: React.PointerEvent<HTMLCanvasElement>): [number, number] => {
-    const canvas = padRef.current || e.currentTarget;
+    const canvas = e.currentTarget;
     const r = canvas.getBoundingClientRect();
     return [
       r1(clamp(((e.clientX - r.left) / r.width) * 100, 0, 100)),
@@ -939,6 +952,85 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           }}
         />
 
+        {/* Enlarged drawing space (phones): a pop-up, so the page layout never grows */}
+        {expanded && typeof document !== "undefined" &&
+          createPortal(
+            <div
+              className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm sm:hidden"
+              onClick={() => setExpanded(false)}
+            >
+              <div
+                className="w-full max-w-[380px] rounded-3xl bg-white p-4 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <h4 className="text-[15px] font-semibold text-slate-800">Draw your flower</h4>
+                  <button
+                    type="button"
+                    onClick={() => setExpanded(false)}
+                    aria-label="Close"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="relative aspect-square w-full touch-none overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-inner">
+                  {strokeCount === 0 && (
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-[13px] font-medium text-slate-400">
+                      draw a flower, then a stem and a leaf
+                    </div>
+                  )}
+                  <canvas
+                    ref={bigRef}
+                    width={520}
+                    height={520}
+                    className="absolute inset-0 h-full w-full touch-none rounded-2xl"
+                    onPointerDown={onDown}
+                    onPointerMove={onMove}
+                    onPointerUp={onUp}
+                    onPointerCancel={onUp}
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    {PAINT.map((p) => (
+                      <button
+                        key={p.hex}
+                        type="button"
+                        aria-label={p.name}
+                        onClick={() => setColor(p.hex)}
+                        style={{ backgroundColor: p.hex }}
+                        className={`h-8 w-8 rounded-full border border-black/10 transition ${color === p.hex ? "scale-110 ring-2 ring-slate-800 ring-offset-1" : ""}`}
+                      />
+                    ))}
+                  </div>
+                  <button type="button" onClick={undo} disabled={strokeCount === 0} aria-label="Undo" className="p-2 text-slate-500 disabled:opacity-30">
+                    <Undo2 className="h-5 w-5" />
+                  </button>
+                  <button type="button" onClick={clearPad} disabled={strokeCount === 0} aria-label="Clear" className="p-2 text-slate-500 disabled:opacity-30">
+                    <RotateCcw className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => { handleSurprise(); setExpanded(false); }} className="rounded-full border border-pink-200 px-4 py-2.5 text-[13px] font-semibold text-pink-600">
+                    surprise me
+                  </button>
+                  <button
+                    type="button"
+                    disabled={strokeCount === 0 || validating}
+                    onClick={() => { validateAndPlant(); setExpanded(false); }}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#e0628f]/70 py-2.5 text-[14px] font-medium text-[#4a1230] disabled:opacity-40"
+                    style={{ background: "linear-gradient(180deg,#ffc9db 0%,#ff9bbd 48%,#fb7fa9 52%,#ffa8c6 100%)" }}
+                  >
+                    <Sprout className="h-4 w-4" />
+                    Plant Wildflower
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )}
+
         {/* Header + compact drawing easel */}
         <div className="relative z-10 w-full px-4 pt-3 sm:px-5">
           <div>
@@ -969,6 +1061,15 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                 onPointerUp={onUp}
                 onPointerCancel={onUp}
               />
+              <button
+                type="button"
+                onClick={() => setExpanded(true)}
+                aria-label="Enlarge drawing space"
+                className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-pink-600 shadow ring-1 ring-pink-200 sm:hidden"
+              >
+                <Maximize2 className="h-3 w-3" />
+                enlarge
+              </button>
             </div>
 
             <div className="flex min-w-0 flex-col justify-between">
@@ -977,7 +1078,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
               </h4>
 
               {/* palette */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center justify-between gap-1 sm:justify-start sm:gap-1.5">
                 {PAINT.map((p) => (
                   <button
                     key={p.hex}
@@ -986,7 +1087,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                     aria-label={p.name}
                     onClick={() => setColor(p.hex)}
                     style={{ backgroundColor: p.hex }}
-                    className={`h-5 w-5 rounded-full border border-black/10 transition ${color === p.hex
+                    className={`aspect-square h-[22px] w-[22px] shrink-0 rounded-full border border-black/10 sm:h-5 sm:w-5 transition ${color === p.hex
                       ? "scale-110 ring-2 ring-slate-800 ring-offset-1"
                       : "hover:scale-105"
                       }`}
@@ -1001,15 +1102,15 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                   onClick={undo}
                   disabled={strokeCount === 0}
                   aria-label="Undo"
-                  className="flex items-center gap-1 transition hover:text-slate-800 disabled:opacity-30"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-white/70 transition hover:text-slate-800 active:bg-pink-100 disabled:opacity-30 sm:h-auto sm:w-auto sm:bg-transparent"
                 >
-                  <Undo2 className="h-3 w-3" />
+                  <Undo2 className="h-4 w-4 sm:h-3 sm:w-3" />
                   <span className="hidden sm:inline">undo</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSurprise}
-                  className="font-semibold text-pink-600 transition hover:text-pink-700"
+                  className="whitespace-nowrap px-1 py-2 text-[11px] font-semibold text-pink-600 transition hover:text-pink-700"
                 >
                   surprise me
                 </button>
@@ -1018,9 +1119,9 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                   onClick={clearPad}
                   disabled={strokeCount === 0}
                   aria-label="Clear"
-                  className="flex items-center gap-1 transition hover:text-slate-800 disabled:opacity-30"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-white/70 transition hover:text-slate-800 active:bg-pink-100 disabled:opacity-30 sm:h-auto sm:w-auto sm:bg-transparent"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-4 w-4 sm:h-3 sm:w-3" />
                   <span className="hidden sm:inline">clear</span>
                 </button>
               </div>
@@ -1030,7 +1131,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                 type="button"
                 onClick={validateAndPlant}
                 disabled={strokeCount === 0 || validating}
-                className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 py-1.5 text-[12px] font-medium text-[#4a1230] transition active:translate-y-px disabled:opacity-40"
+                className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 whitespace-nowrap px-2 py-2 text-[11px] font-medium text-[#4a1230] sm:py-1.5 sm:text-[12px] transition active:translate-y-px disabled:opacity-40"
                 style={{
                   background: "linear-gradient(180deg,#ffc9db 0%,#ff9bbd 48%,#fb7fa9 52%,#ffa8c6 100%)",
                   boxShadow: "inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(190,40,100,.25), 0 6px 14px -5px rgba(244,114,182,.6)",
@@ -1048,7 +1149,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                   </>
                 ) : (
                   <>
-                    <Sprout className="relative h-3.5 w-3.5" />
+                    <Sprout className="relative h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                     <span className="relative">Plant Wildflower</span>
                   </>
                 )}
@@ -1221,7 +1322,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
               className="flex items-center gap-1 hover:text-slate-800 transition disabled:opacity-30"
             >
               <Undo2 className="h-3.5 w-3.5" />
-              <span>undo</span>
+              <span className="hidden sm:inline">undo</span>
             </button>
             <button
               type="button"
@@ -1237,7 +1338,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
               className="flex items-center gap-1 hover:text-slate-800 transition disabled:opacity-30"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>clear</span>
+              <span className="hidden sm:inline">clear</span>
             </button>
           </div>
 

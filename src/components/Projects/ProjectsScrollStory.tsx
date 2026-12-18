@@ -84,6 +84,7 @@ export const ProjectsScrollStory: React.FC = () => {
   const isInView = useRef(false);
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(true);
+  const [mediaLoaded, setMediaLoaded] = useState(false);
   const [tutorialEnabled, setTutorialEnabled] = useState(true);
 
   useEffect(() => {
@@ -990,15 +991,24 @@ export const ProjectsScrollStory: React.FC = () => {
                               <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.85rem] bg-slate-950">
                                 <span className="absolute left-1/2 top-[6px] z-10 h-[8px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
                                 {currentProject.mobileVideoUrl ? (
-                                  <video
-                                    ref={phoneRef}
-                                    src={currentProject.mobileVideoUrl}
-                                    preload="metadata"
-                                    loop
-                                    muted
-                                    playsInline
-                                    className="h-full w-full object-cover"
-                                  />
+                                  <>
+                                    {!mediaLoaded && (
+                                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 animate-pulse">
+                                        <div className="h-8 w-8 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin" />
+                                        <span className="mt-2.5 text-[10px] font-mono text-slate-400">Loading demo...</span>
+                                      </div>
+                                    )}
+                                    <video
+                                      ref={phoneRef}
+                                      src={currentProject.mobileVideoUrl}
+                                      preload="metadata"
+                                      loop
+                                      muted
+                                      playsInline
+                                      onLoadedData={() => setMediaLoaded(true)}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </>
                                 ) : (
                                   <img
                                     src={currentProject.imageUrl}
@@ -1017,6 +1027,12 @@ export const ProjectsScrollStory: React.FC = () => {
                                   <span className="absolute left-1/2 top-[5px] z-10 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-slate-700" />
                                   {currentProject.videoUrl ? (
                                     <>
+                                      {!mediaLoaded && (
+                                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 animate-pulse">
+                                          <div className="h-8 w-8 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin" />
+                                          <span className="mt-2.5 text-[11px] font-mono text-slate-400">Loading demo...</span>
+                                        </div>
+                                      )}
                                       <video
                                         ref={videoRef}
                                         src={currentProject.videoUrl}
@@ -1024,6 +1040,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                         loop
                                         muted={muted}
                                         playsInline
+                                        onLoadedData={() => setMediaLoaded(true)}
                                         className="h-full w-full object-cover"
                                       />
                                       <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/45 to-transparent p-2.5 opacity-0 transition-opacity group-hover:opacity-100">

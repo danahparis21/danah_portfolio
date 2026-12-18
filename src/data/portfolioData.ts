@@ -70,7 +70,7 @@ export const PORTFOLIO_DATA = {
     phone: "0945-8543-1364",
     linkedin: "https://www.linkedin.com/in/mica-danah-paris-374a10289/",
     github: "https://github.com/danahparis21",
-    resumePath: "/assets/documents/resume/MicaDanahParis_Resume.pdf",
+    resumePath: "/assets/documents/resume/Mica_Danah_Paris_Resume.pdf",
     avatar: "/assets/images/avatar/professional_image.JPEG",
     pixelAvatar: "/assets/images/avatar/pixel_version.png",
     education: {

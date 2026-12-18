@@ -16,7 +16,7 @@ export const PROFILE = {
   phone: "0945-8543-1364",
   linkedin: "https://www.linkedin.com/in/mica-danah-paris-374a10289/",
   github: "https://github.com/danahparis21",
-  resumePath: "/assets/documents/resume/MicaDanahParis_Resume.pdf",
+  resumePath: "/assets/documents/resume/Mica_Danah_Paris_Resume.pdf",
 };
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
@@ -26,7 +26,7 @@ export const CONTACT_KEYS: ContactKey[] = [
   { id: "email", label: "Email", glyph: "@", hint: PROFILE.email, href: `mailto:${PROFILE.email}`, tone: "cream" },
   { id: "linkedin", label: "LinkedIn", glyph: "in", hint: "Connect with me", href: PROFILE.linkedin, tone: "pink", external: true },
   { id: "github", label: "GitHub", glyph: "</>", hint: "danahparis21", href: PROFILE.github, tone: "glass", external: true },
-  { id: "resume", label: "Resume", glyph: "CV", hint: "Download PDF", href: PROFILE.resumePath, tone: "pink", download: "MicaDanahParis_Resume.pdf" },
+  { id: "resume", label: "Resume", glyph: "CV", hint: "Download PDF", href: PROFILE.resumePath, tone: "pink", download: "Mica_Danah_Paris_Resume.pdf" },
   { id: "phone", label: "Call", glyph: "TEL", hint: PROFILE.phone, href: telHref(PROFILE.phone), tone: "cream" },
   { id: "asmr", label: "ASMR", glyph: "✦", hint: "Tactile switch · Spam me!", tone: "pink" },
 ];

@@ -323,10 +323,10 @@ export function ContactNumpad() {
             <span>Get in Touch</span>
           </span>
           <h2 className="text-4xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight text-slate-900">
-            Press a <span className="ct-grad">key.</span>
+            Let&apos;s <span className="ct-grad">Connect!</span>
           </h2>
-          <p className="max-w-md text-base sm:text-lg text-slate-500">
-            Mechanical keycaps floating in space. Click or hover any key to connect.
+          <p className="max-w-lg text-base sm:text-lg text-slate-500">
+            I&apos;d love to hear from you and am excited to collaborate. Click a key to open my links, get my number, or send an email—or just hover around for some satisfying sounds!
           </p>
         </div>
 
