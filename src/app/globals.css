@@ -103,3 +103,231 @@ body {
 .perspective-container {
   perspective: 1200px;
 }
+
+
+/* =========================================================
+   Dark Mode Theme (html.dark)
+   ========================================================= */
+html.dark body {
+  color: #f8fafc;
+  background-color: #0a0a0f;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+}
+
+html.dark .notebook-ruled {
+  background-color: #0e0e15;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
+
+html.dark .glass-panel {
+  background: rgba(18, 18, 26, 0.85);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Darken light section & card backgrounds */
+html.dark .bg-white,
+html.dark .bg-\[\#ffffff\],
+html.dark .bg-\[\#fbfbfd\] {
+  background-color: #12121a !important;
+}
+
+html.dark .bg-\[\#f8f8fa\],
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-pink-50\/30 {
+  background-color: #0d0d14 !important;
+}
+
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/70,
+html.dark .bg-white\/60,
+html.dark .bg-white\/40 {
+  background-color: rgba(22, 22, 32, 0.82) !important;
+}
+
+html.dark .bg-slate-100\/90 {
+  background-color: rgba(30, 30, 42, 0.92) !important;
+}
+
+html.dark .ha-tile,
+html.dark .qt-win {
+  background: linear-gradient(180deg, rgba(24, 24, 34, 0.96), rgba(16, 16, 24, 0.92)) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.6) !important;
+}
+
+html.dark .ha-pill {
+  background: linear-gradient(180deg, #1e1e2a, #14141e) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .ha-pill-pink {
+  background: linear-gradient(180deg, #f472b6, #ec4899) !important;
+  border-color: rgba(244, 114, 182, 0.6) !important;
+  color: #ffffff !important;
+}
+
+/* Lighten dark text to white / crisp slate */
+html.dark .text-\[\#0a0a0a\],
+html.dark .text-slate-950,
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+/* Subtle dark borders */
+html.dark .border-slate-200,
+html.dark .border-slate-200\/60,
+html.dark .border-slate-100,
+html.dark .border-pink-100\/80 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Keep scrollbar visible in dark mode */
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* Additional dark mode fixes for Projects, Achievements, Contact pill, and Footer */
+html.dark .bg-white\/90,
+html.dark .bg-white\/95,
+html.dark .bg-\[\#f8f8fa\]\/80,
+html.dark .bg-\[\#f8f8fa\]\/90,
+html.dark footer {
+  background-color: rgba(18, 18, 26, 0.92) !important;
+}
+
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/90,
+html.dark .bg-slate-100\/80 {
+  background-color: rgba(26, 26, 38, 0.9) !important;
+}
+
+html.dark h1,
+html.dark h1 span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Projects Window & Headline in Dark Mode */
+html.dark .pj-grad {
+  background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 55%, #f472b6 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html.dark .pj-win {
+  background: linear-gradient(180deg, rgba(20, 20, 30, 0.94), rgba(14, 14, 22, 0.9)) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75) !important;
+}
+
+html.dark .pj-nav {
+  background: linear-gradient(180deg, rgba(30, 30, 44, 0.95), rgba(22, 22, 34, 0.85)) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .pj-tile {
+  background: linear-gradient(180deg, rgba(28, 28, 40, 0.92), rgba(20, 20, 30, 0.85)) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6) !important;
+}
+
+html.dark .pj-pill {
+  background: linear-gradient(180deg, #1e1e2a, #14141e) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Secret Garden Night Sky with Stars in Dark Mode */
+html.dark .sg-sky {
+  background:
+    radial-gradient(1.5px 1.5px at 20% 22%, #ffffff 85%, transparent),
+    radial-gradient(1px 1px at 45% 15%, #ffffff 85%, transparent),
+    radial-gradient(1.5px 1.5px at 72% 28%, #fbcfe8 85%, transparent),
+    radial-gradient(1px 1px at 85% 12%, #ffffff 85%, transparent),
+    radial-gradient(1.2px 1.2px at 12% 38%, #ffffff 85%, transparent),
+    radial-gradient(1px 1px at 60% 35%, #ffffff 85%, transparent),
+    radial-gradient(1.5px 1.5px at 33% 42%, #fbcfe8 85%, transparent),
+    radial-gradient(1px 1px at 90% 40%, #ffffff 85%, transparent),
+    linear-gradient(180deg, #090b16 0%, #13162b 55%, #1d1b33 100%) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Contact pill, One Page View cards, and Stories page in Dark Mode */
+html.dark .bg-white\/75,
+html.dark .bg-white\/65,
+html.dark .bg-\[\#fafafa\],
+html.dark .bg-\[\#fcfcfd\],
+html.dark .bg-\[\#fff\],
+html.dark .bg-slate-50\/50,
+html.dark .bg-pink-50\/50 {
+  background-color: #14141e !important;
+}
+
+html.dark .bg-\[\#fafafc\] {
+  background-color: #0a0a0f !important;
+}
+
+html.dark .ct-pill {
+  background: linear-gradient(180deg, #1e1e2a, #14141e) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Brighten gradient accent words (Danah., toolbox, Certificates, Connect!) in Dark Mode */
+html.dark .ha-grad,
+html.dark .ct-grad,
+html.dark .cc-grad,
+html.dark .cert-grad {
+  background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 55%, #f472b6 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Darken silver "See what I've built" button in Hero in Dark Mode */
+html.dark #hero button[type="button"] {
+  background: linear-gradient(180deg, #27273a 0%, #1a1a28 100%) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+
+/* Smooth, gentle theme transition between Light and Dark mode */
+body,
+section,
+header,
+footer,
+.ha-tile,
+.qt-win,
+.pj-win,
+.pj-tile,
+.pj-nav,
+.sg-sky,
+.glass-panel,
+.notebook-ruled {
+  transition:
+    background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}

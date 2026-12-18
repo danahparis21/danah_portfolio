@@ -26,8 +26,9 @@ import { getEffectiveVolume, isCursorTutorialEnabled } from "@/utils/sound";
 /** Projects that also have a phone version. When your mobile recording is ready,
  *  put its path here (e.g. "/videos/senas-mobile.mp4"). `null` shows a clean placeholder. */
 const MOBILE_DEMOS: Record<string, string | null> = {
-  senas: null,
-  "ai-reviewer": null,
+  senas: "/assets/videos/projects/senas_phone.mp4",
+  blessence: "/assets/videos/projects/blessence_phone.mp4",
+  "ai-reviewer": "/assets/videos/projects/itpassport_phone.mp4",
 };
 
 /* ------------------------------------------------------------------ */
@@ -85,6 +86,8 @@ export const ProjectsScrollStory: React.FC = () => {
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(true);
   const [mediaLoaded, setMediaLoaded] = useState(false);
+  const [phoneHovered, setPhoneHovered] = useState(false);
+  const [laptopHovered, setLaptopHovered] = useState(false);
   const [tutorialEnabled, setTutorialEnabled] = useState(true);
 
   useEffect(() => {
@@ -131,7 +134,8 @@ export const ProjectsScrollStory: React.FC = () => {
           if (p && !p.paused) p.pause();
         } else {
           if (v && v.paused && !userPaused.current) v.play().catch(() => { });
-          if (p && p.paused && !userPaused.current) p.play().catch(() => { });
+          // Only auto-play phoneRef if it's a single-device mobile project (no laptop video)
+          if (p && p.paused && !userPaused.current && !v) p.play().catch(() => { });
         }
       },
       { threshold: 0 }
@@ -156,7 +160,7 @@ export const ProjectsScrollStory: React.FC = () => {
     const phone = phoneRef.current;
     if (phone) {
       phone.currentTime = 0;
-      if (canPlay) phone.play().catch(() => { });
+      if (canPlay && !web) phone.play().catch(() => { });
       else phone.pause();
     }
   }, [activeIdx]);
@@ -712,7 +716,7 @@ export const ProjectsScrollStory: React.FC = () => {
           <article
             ref={articleRef}
             onPointerDownCapture={bump}
-            className="pj-win relative overflow-hidden rounded-[24px] lg:grid lg:grid-cols-[210px_1fr]"
+            className="pj-win relative overflow-hidden rounded-[24px] lg:grid lg:grid-cols-[235px_1fr]"
           >
 
             {/* ---------------- Sidebar (large screens) ---------------- */}
@@ -763,7 +767,7 @@ export const ProjectsScrollStory: React.FC = () => {
                   </div>
                   <div>
                     <dt className="text-slate-400 text-[11px]">Role</dt>
-                    <dd className="font-medium text-slate-700 truncate">{currentProject.role}</dd>
+                    <dd className="font-medium text-slate-700 leading-snug">{currentProject.role}</dd>
                   </div>
                 </dl>
               </div>
@@ -1021,7 +1025,21 @@ export const ProjectsScrollStory: React.FC = () => {
                           </div>
                         ) : (
                           <div className="relative order-1 w-full max-w-[430px] shrink-0 lg:order-2">
-                            <div className="pj-laptop group relative">
+                            <div
+                              onMouseEnter={() => { if (hasPhone) setLaptopHovered(true); }}
+                              onMouseLeave={() => { if (hasPhone) setLaptopHovered(false); }}
+                              className={`pj-laptop group relative transition-all duration-300 ${
+                                hasPhone && laptopHovered ? "z-30" : "z-10"
+                              }`}
+                              style={
+                                hasPhone
+                                  ? {
+                                      opacity: phoneHovered ? 0.35 : 1,
+                                      transform: laptopHovered ? "scale(1.06)" : "scale(1)",
+                                    }
+                                  : undefined
+                              }
+                            >
                               <div className="rounded-[16px] bg-[#16161a] p-[8px] sm:p-[9px] shadow-[0_26px_46px_-18px_rgba(15,23,42,.55)] ring-1 ring-black/40">
                                 <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-slate-950">
                                   <span className="absolute left-1/2 top-[5px] z-10 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-slate-700" />
@@ -1041,6 +1059,8 @@ export const ProjectsScrollStory: React.FC = () => {
                                         muted={muted}
                                         playsInline
                                         onLoadedData={() => setMediaLoaded(true)}
+                                        onCanPlay={() => setMediaLoaded(true)}
+                                        onPlaying={() => setMediaLoaded(true)}
                                         className="h-full w-full object-cover"
                                       />
                                       <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/45 to-transparent p-2.5 opacity-0 transition-opacity group-hover:opacity-100">
@@ -1087,9 +1107,39 @@ export const ProjectsScrollStory: React.FC = () => {
                               </div>
                             </div>
 
-                            {/* Phone Demo (if available) */}
+                            {/* Phone Demo (plays with sound only on hover when paired with laptop) */}
                             {hasPhone && (
-                              <div className="absolute -bottom-3 -right-2 z-20 w-[24%] min-w-[88px] sm:-right-4 sm:-bottom-4">
+                              <div
+                                onMouseEnter={() => {
+                                  setPhoneHovered(true);
+                                  videoRef.current?.pause();
+                                  const p = phoneRef.current;
+                                  if (!p) return;
+                                  const eff = getEffectiveVolume();
+                                  p.volume = eff;
+                                  p.muted = eff === 0;
+                                  p.play().catch(() => {
+                                    p.muted = true;
+                                    p.play().catch(() => {});
+                                  });
+                                }}
+                                onMouseLeave={() => {
+                                  setPhoneHovered(false);
+                                  const p = phoneRef.current;
+                                  if (p) {
+                                    p.muted = true;
+                                    p.pause();
+                                  }
+                                  if (!userPaused.current && isInView.current) {
+                                    videoRef.current?.play().catch(() => {});
+                                  }
+                                }}
+                                className="absolute bottom-2 -right-2 z-20 w-[24%] min-w-[88px] sm:-right-4 sm:bottom-3 cursor-pointer transition-all duration-300"
+                                style={{
+                                  opacity: laptopHovered ? 0.28 : 1,
+                                  transform: phoneHovered ? "scale(1.38) translateY(-18px)" : "scale(1)",
+                                }}
+                              >
                                 <div className="pj-phone rounded-[1.8rem] bg-[#0d0d10] p-[4px] shadow-[0_24px_38px_-14px_rgba(15,23,42,.6)] ring-1 ring-white/20">
                                   <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.55rem] bg-slate-950">
                                     <span className="absolute left-1/2 top-[5px] z-10 h-[7px] w-[34%] -translate-x-1/2 rounded-full bg-black" />

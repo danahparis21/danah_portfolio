@@ -83,7 +83,7 @@ export default function Home() {
         <>
           {/* Chapter 1: Hero Section */}
           <HeroStationery
-            onScrollDown={() => scrollToSection("about")}
+            onScrollDown={() => scrollToSection("projects")}
             onFolderClick={scrollToSection}
           />
 
@@ -109,7 +109,7 @@ export default function Home() {
 
           {/* Translucent Footer credits */}
           <footer className="w-full bg-white/75 py-6 text-center text-xs font-medium text-slate-600 backdrop-blur-md border-t border-slate-200/50">
-            Handcrafted with care by Mica Danah Paris &middot; Software Engineer &amp; Applied AI Developer
+            &copy; Mica Danah P. Paris &middot; danahparis.inf@gmail.com
           </footer>
         </>
       )}

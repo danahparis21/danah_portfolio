@@ -225,11 +225,8 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
         @keyframes cc-drop { from { opacity: 0; transform: translateY(-22px) scale(.92) } to { opacity: 1; transform: none } }
         @keyframes cc-lift { to { opacity: 0; transform: translateY(-12px) scale(.95) } }
 
-        /* phone: a light veil with only a little blur. laptop: no veil, the page stays fully visible */
-        .cc-overlay { background: rgba(246,246,249,.2); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); animation: cc-fade .25s ease both; overscroll-behavior: contain; }
-        @media (min-width: 640px) {
-          .cc-overlay { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-        }
+        /* dimmed & blurred backdrop so the control panel stands out clearly */
+        .cc-overlay { background: rgba(15, 23, 42, 0.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: cc-fade .25s ease both; overscroll-behavior: contain; }
         .cc-overlay[data-closing="true"] { animation: cc-fade-out .24s ease both; }
 
         /* the glass container: only this area is blurred */

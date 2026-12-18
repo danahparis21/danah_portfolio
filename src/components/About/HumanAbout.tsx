@@ -137,6 +137,42 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
   const [showPitchHint, setShowPitchHint] = useState(false);
   const [tutorialEnabled, setTutorialEnabled] = useState(true);
   const pitchVideoRef = useRef<HTMLVideoElement>(null);
+  const pitchTileRef = useRef<HTMLDivElement>(null);
+
+  const startPitchVideo = () => {
+    setIsPitchHovered(true);
+    const v = pitchVideoRef.current;
+    if (v) {
+      const eff = getEffectiveVolume();
+      v.volume = eff;
+      v.muted = eff === 0;
+      v.play().catch(() => {
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+    }
+  };
+
+  const stopPitchVideo = () => {
+    setIsPitchHovered(false);
+    const v = pitchVideoRef.current;
+    if (v) {
+      v.muted = true;
+      v.pause();
+      v.currentTime = 0;
+    }
+  };
+
+  useEffect(() => {
+    if (!isPitchHovered) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (pitchTileRef.current && !pitchTileRef.current.contains(e.target as Node)) {
+        stopPitchVideo();
+      }
+    };
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [isPitchHovered]);
 
   useEffect(() => {
     setTutorialEnabled(isCursorTutorialEnabled());
@@ -251,7 +287,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
             io.unobserve(e.target);
           }
         }),
-      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0.05, rootMargin: "0px 0px 0px 0px" }
     );
     reveals.forEach((el) => io.observe(el));
 
@@ -413,33 +449,17 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 md:auto-rows-[200px] md:grid-cols-4">
-          {/* video pitch (plays only on hover, resets to 0:00 thumbnail on leave) */}
+        <div className="mt-8 sm:mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:auto-rows-[200px] md:grid-cols-4">
+          {/* video pitch (plays on hover on desktop, tap to play / tap outside to stop on mobile) */}
           <div
+            ref={pitchTileRef}
             data-reveal
-            onMouseEnter={() => {
-              setIsPitchHovered(true);
-              const v = pitchVideoRef.current;
-              if (v) {
-                const eff = getEffectiveVolume();
-                v.volume = eff;
-                v.muted = eff === 0;
-                v.play().catch(() => {
-                  v.muted = true;
-                  v.play().catch(() => {});
-                });
-              }
+            onMouseEnter={startPitchVideo}
+            onMouseLeave={stopPitchVideo}
+            onClick={() => {
+              if (!isPitchHovered) startPitchVideo();
             }}
-            onMouseLeave={() => {
-              setIsPitchHovered(false);
-              const v = pitchVideoRef.current;
-              if (v) {
-                v.muted = true;
-                v.pause();
-                v.currentTime = 0;
-              }
-            }}
-            className="ha-tile group min-h-[420px] overflow-hidden md:col-span-2 md:row-span-2 cursor-pointer"
+            className="ha-tile group order-1 md:order-none col-span-2 min-h-[240px] sm:min-h-[300px] md:min-h-[420px] overflow-hidden md:col-span-2 md:row-span-2 cursor-pointer"
             style={v(0, "-40px")}
           >
             <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -451,7 +471,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
                   loop
                   muted
                   playsInline
-                  className="h-full w-full object-cover object-[65%_25%] scale-110"
+                  className="h-full w-full object-cover object-center md:object-[65%_25%] md:scale-110"
                 />
               </div>
             </div>
@@ -460,7 +480,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
 
             {/* Animated macOS-style cursor + speech bubble hint (shows after 2.5s inactivity) */}
             <div
-              className={`pointer-events-none absolute bottom-5 right-5 flex flex-col items-start transition-all duration-300 ${
+              className={`pointer-events-none absolute bottom-3 right-3 sm:bottom-5 sm:right-5 flex flex-col items-start transition-all duration-300 ${
                 showPitchHint && !isPitchHovered
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-2"
@@ -479,42 +499,43 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
                   strokeLinejoin="round"
                 />
               </svg>
-              <div className="rounded-2xl bg-[#0d0d10]/95 px-3.5 py-2.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
-                <div className="text-[11px] font-semibold text-pink-400">Mica</div>
-                <div className="text-xs font-medium text-white leading-snug">
-                  Hover here to know more about me!
+              <div className="max-w-[190px] sm:max-w-none rounded-2xl bg-[#0d0d10]/95 px-3 py-2 sm:px-3.5 sm:py-2.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
+                <div className="text-[10px] sm:text-[11px] font-semibold text-pink-400">Mica</div>
+                <div className="text-[11px] sm:text-xs font-medium text-white leading-snug">
+                  <span className="md:hidden">Tap to play · Tap outside to stop</span>
+                  <span className="hidden md:inline">Hover here to know more about me!</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* bio */}
-          <div data-reveal className="ha-tile flex flex-col justify-center p-7 md:col-span-2" style={v(120, "40px")}>
-            <p className="text-xl font-semibold leading-snug tracking-tight text-slate-900 sm:text-2xl">
+          <div data-reveal className="ha-tile order-2 md:order-none col-span-2 flex flex-col justify-center p-4 sm:p-7 md:col-span-2" style={v(120, "40px")}>
+            <p className="text-base font-semibold leading-snug tracking-tight text-slate-900 sm:text-xl md:text-2xl">
               I love seeing an idea become something real.
             </p>
-            <p className="mt-2.5 text-[14.5px] leading-relaxed text-slate-500">
+            <p className="mt-1.5 sm:mt-2.5 text-xs sm:text-[14.5px] leading-relaxed text-slate-500">
               I enjoy developing software and applications, experimenting with different technologies, and figuring out how to turn an idea into something functional. There&apos;s always something new to learn, and that&apos;s what keeps me interested.
             </p>
           </div>
 
           {/* What I enjoy & Currently */}
-          <div data-reveal className="ha-tile flex h-full min-h-[200px] flex-col justify-between p-5 sm:p-6" style={v(240)}>
+          <div data-reveal className="ha-tile order-3 md:order-none col-span-1 flex h-full flex-col justify-start gap-2.5 p-3.5 sm:p-6 md:min-h-[200px] md:justify-between md:gap-0" style={v(240)}>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-pink-400" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-900">What I enjoy</span>
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-pink-400" />
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-900">What I enjoy</span>
               </div>
-              <p className="mt-1 text-[13px] leading-snug text-slate-600">
+              <p className="mt-1 text-[11.5px] sm:text-[13px] leading-snug text-slate-600">
                 Building applications, solving problems, and bringing ideas to life.
               </p>
             </div>
-            <div className="border-t border-slate-100 pt-2.5">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-900">Currently</span>
+            <div className="border-t border-slate-100 pt-2 sm:pt-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-900">Currently</span>
               </div>
-              <p className="mt-1 text-[13px] leading-snug text-slate-600">
+              <p className="mt-1 text-[11.5px] sm:text-[13px] leading-snug text-slate-600">
                 BSIT student exploring software engineering and new technologies.
               </p>
             </div>
@@ -529,7 +550,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
             onMouseUp={handleMouseUp}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="ha-tile relative flex h-full min-h-[200px] flex-col justify-between overflow-hidden p-5 sm:p-6 cursor-grab active:cursor-grabbing select-none"
+            className="ha-tile relative order-5 md:order-none col-span-2 md:col-span-1 flex h-full min-h-[200px] flex-col justify-between overflow-hidden p-5 sm:p-6 cursor-grab active:cursor-grabbing select-none"
             style={v(360)}
           >
             {cardTab === "stories" ? (
@@ -654,11 +675,11 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
           {/* quote: words light up as you scroll */}
           <div
             data-reveal
-            className="ha-tile flex flex-col justify-center gap-4 overflow-hidden bg-gradient-to-br from-pink-50/90 to-white/80 p-8 md:col-span-4 md:px-12"
+            className="ha-tile order-4 md:order-none col-span-1 flex flex-col justify-center gap-2.5 sm:gap-4 overflow-hidden bg-gradient-to-br from-pink-50/90 to-white/80 p-4 sm:p-8 md:col-span-4 md:px-12"
             style={v(0)}
           >
-            <span aria-hidden className="absolute -top-3 left-6 select-none font-serif text-[9rem] leading-none text-pink-200/80">&ldquo;</span>
-            <p data-scrub className="relative max-w-3xl font-serif text-2xl italic leading-snug text-slate-900 sm:text-3xl">
+            <span aria-hidden className="absolute -top-3 left-3 sm:left-6 select-none font-serif text-[5.5rem] sm:text-[9rem] leading-none text-pink-200/80">&ldquo;</span>
+            <p data-scrub className="relative max-w-3xl font-serif text-base italic leading-snug text-slate-900 sm:text-2xl md:text-3xl">
               {QUOTE.split(" ").map((w, i) => (
                 <span key={i} data-w className="inline-block" style={{ opacity: 0.16 }}>
                   {w}&nbsp;

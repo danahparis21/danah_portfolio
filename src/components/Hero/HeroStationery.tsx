@@ -102,13 +102,14 @@ const DraggableFolder: React.FC<{
   rot: string;
   onOpen: () => void;
   size?: "sm" | "md";
-}> = ({ label, rot, onOpen, size = "md" }) => {
+  draggable?: boolean;
+}> = ({ label, rot, onOpen, size = "md", draggable = true }) => {
   const isDragging = useRef(false);
   const isSm = size === "sm";
 
   return (
     <motion.div
-      drag
+      drag={draggable}
       dragMomentum={false}
       onDragStart={() => {
         isDragging.current = true;
@@ -118,8 +119,12 @@ const DraggableFolder: React.FC<{
           isDragging.current = false;
         }, 120);
       }}
-      whileDrag={{ scale: 1.15, cursor: "grabbing", zIndex: 60 }}
-      className="cursor-grab active:cursor-grabbing select-none"
+      whileDrag={draggable ? { scale: 1.15, cursor: "grabbing", zIndex: 60 } : undefined}
+      className={
+        draggable
+          ? "cursor-grab active:cursor-grabbing select-none"
+          : "cursor-pointer select-none"
+      }
     >
       <button
         type="button"
@@ -1150,7 +1155,7 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
         }}
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 sm:pt-14 pb-8 sm:pb-20">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-16 sm:pt-14 pb-8 sm:pb-20">
         {/* Pink scattered draggable folders across the desktop (large screens) */}
         <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
           {FOLDERS.map((f, i) => (
@@ -1218,26 +1223,7 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
               </p>
             </BuildBlock>
 
-            {/* 3. Statement: the only pixel-font text, small and quiet */}
-            <BuildBlock
-              play={play}
-              delay={T.statement}
-              color={CURSOR_COLOR}
-              name="Pixel"
-              from={[-210, 140]}
-              to={[250, 70]}
-              className="mt-4 sm:mt-5"
-            >
-              <DecodeText
-                text="Turning complex systems into delightful, intuitive experiences."
-                play={play}
-                delay={T.statement + 0.45}
-                color="#64748b"
-                className={`${pixel.className} block max-w-md text-[13px] sm:text-base lg:text-[1.05rem] font-medium leading-snug`}
-              />
-            </BuildBlock>
-
-            {/* 4. Location: quiet line */}
+            {/* 3. Location: quiet line */}
             <SwarmBlock play={play} delay={T.location} className="mt-3">
               <p className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500">
                 <MapPin className="h-3.5 w-3.5 text-pink-500" />
@@ -1263,7 +1249,7 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                     playUiClick(true);
                     onResumeClick?.();
                   }}
-                  className="relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-[#e0628f]/70 px-4 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-[15px] font-semibold text-[#4a1230] transition hover:brightness-105 active:translate-y-px active:brightness-95 shadow-md"
+                  className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 px-3.5 py-2 sm:px-6 sm:py-2.5 text-[11px] sm:text-sm font-semibold text-[#4a1230] transition hover:brightness-105 active:translate-y-px active:brightness-95 shadow-md"
                   style={{
                     background:
                       "linear-gradient(180deg, #ffc9db 0%, #ff9bbd 48%, #fb7fa9 52%, #ffa8c6 100%)",
@@ -1292,7 +1278,7 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                   <button
                     type="button"
                     onClick={onScrollDown}
-                    className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-slate-300/80 px-4 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-[15px] font-medium text-slate-800 transition hover:bg-white active:translate-y-px active:brightness-95 shadow-xs"
+                    className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-slate-300/80 px-3.5 py-2 sm:px-5 sm:py-2.5 text-[11px] sm:text-sm font-medium text-slate-800 transition hover:bg-white active:translate-y-px active:brightness-95 shadow-xs"
                     style={{
                       background: "linear-gradient(180deg, #ffffff 0%, #f1f2f5 100%)",
                       boxShadow:
@@ -1305,33 +1291,31 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                 </BuildBlock>
               )}
 
-              {/* LinkedIn icon button */}
-              {SOCIALS.map(({ label, href, Icon }) => (
-                <BuildBlock
-                  key={label}
-                  play={play}
-                  delay={T.buttons + 0.5}
-                  color={CURSOR_COLOR}
-                  name="Paris"
-                  from={[120, 190]}
-                  to={[100, 210]}
-                >
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    onClick={() => playUiClick(true)}
-                    className="relative inline-flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center overflow-hidden rounded-full border border-slate-300/80 text-slate-700 transition hover:bg-white hover:text-slate-950 active:translate-y-px shadow-xs"
-                    style={{
-                      background: "linear-gradient(180deg, #ffffff 0%, #f1f2f5 100%)",
-                      boxShadow:
-                        "inset 0 1px 1px rgba(255,255,255,1), inset 0 -1px 2px rgba(15,23,42,0.08), 0 8px 16px -8px rgba(15,23,42,0.25)",
-                    }}
+            </div>
+          </div>
+
+          {/* Pink Desktop Folders for Mobile / Tablet View (Compact Mini-Folders) */}
+          <div className="relative z-10 mt-2 sm:mt-4 lg:hidden">
+            <div className="flex items-center gap-3 overflow-x-auto px-2 py-2 no-scrollbar justify-start sm:justify-center">
+              {FOLDERS.map((f, i) => (
+                <div key={f.id} className="shrink-0">
+                  <DropIn
+                    play={play}
+                    delay={T.folders + i * 0.1}
+                    color={CURSOR_COLOR}
+                    name={CURSOR_NAMES[i % CURSOR_NAMES.length]}
+                    from={[0, 60]}
+                    showCursor={false}
                   >
-                    <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </a>
-                </BuildBlock>
+                    <DraggableFolder
+                      label={f.label}
+                      rot={f.rot}
+                      size="sm"
+                      draggable={false}
+                      onOpen={() => openFolder(f.id)}
+                    />
+                  </DropIn>
+                </div>
               ))}
             </div>
           </div>
@@ -1377,31 +1361,6 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                 </div>
               </SwarmBlock>
             </div>
-          </div>
-        </div>
-
-        {/* Pink Desktop Folders for Mobile / Tablet View (Compact Mini-Folders) */}
-        <div className="relative z-10 mt-6 sm:mt-8 lg:hidden">
-          <div className="flex items-center gap-3 overflow-x-auto px-2 py-2 no-scrollbar justify-start sm:justify-center">
-            {FOLDERS.map((f, i) => (
-              <div key={f.id} className="shrink-0">
-                <DropIn
-                  play={play}
-                  delay={T.folders + i * 0.1}
-                  color={CURSOR_COLOR}
-                  name={CURSOR_NAMES[i % CURSOR_NAMES.length]}
-                  from={[0, 60]}
-                  showCursor={false}
-                >
-                  <DraggableFolder
-                    label={f.label}
-                    rot={f.rot}
-                    size="sm"
-                    onOpen={() => openFolder(f.id)}
-                  />
-                </DropIn>
-              </div>
-            ))}
           </div>
         </div>
       </div>

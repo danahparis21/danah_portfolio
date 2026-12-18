@@ -289,7 +289,7 @@ const terrainY = (x: number, baseY: number, seed: number): number => {
   return baseY - 14 * s1 - 9 * s2 - 5 * s3;
 };
 
-const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
+const buildMeadow = (w: number, h: number, dpr: number, compact = false, night = false) => {
   const c = document.createElement("canvas");
   c.width = Math.round(w * dpr);
   c.height = Math.round(h * dpr);
@@ -345,7 +345,12 @@ const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
   };
 
   /* 3 grass layers, back → front (darkest → brightest) */
-  if (compact) {
+  if (night) {
+    /* moonlit meadow: deep teal-navy greens that still blend layer into layer */
+    paintLayer(h * 0.1, "#37587a", "#2d4c6a", "#264259", 300, 26, 7.1);
+    paintLayer(h * 0.36, "#2b4f62", "#244557", "#1d3a4a", 280, 22, 13.3);
+    paintLayer(h * 0.62, "#22443f", "#1b3a38", "#153030", 260, 18, 19.7);
+  } else if (compact) {
     /* in the Projects window: deeper greens, shorter blades, layers spread over the full height */
     paintLayer(h * 0.1, "#dbeac4", "#c3dca8", "#9cc088", 300, 26, 7.1);
     paintLayer(h * 0.36, "#c6deaa", "#adcf93", "#86b073", 280, 22, 13.3);
@@ -361,9 +366,11 @@ const buildMeadow = (w: number, h: number, dpr: number, compact = false) => {
   for (let i = 0; i < 55; i++) {
     const x = lr() * w;
     const y = compact ? h - 10 - lr() * h * 0.7 : h - 12 - lr() * 125;
-    ctx.fillStyle = compact
-      ? `rgba(70, 140, 100, ${0.08 + lr() * 0.1})`
-      : `rgba(110, 180, 140, ${0.18 + lr() * 0.22})`;
+    ctx.fillStyle = night
+      ? `rgba(120, 190, 190, ${0.05 + lr() * 0.07})`
+      : compact
+        ? `rgba(70, 140, 100, ${0.08 + lr() * 0.1})`
+        : `rgba(110, 180, 140, ${0.18 + lr() * 0.22})`;
     for (let j = 0; j < 3; j++) {
       ctx.beginPath();
       ctx.ellipse(x + (j - 1) * 5, y + lr() * 4, 2.5 + lr() * 3, 4.5 + lr() * 4, lr() * Math.PI, 0, Math.PI * 2);
@@ -417,6 +424,24 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
   const padRef = useRef<HTMLCanvasElement>(null);
   const bigRef = useRef<HTMLCanvasElement>(null); // enlarged pad inside the phone pop-up
   const [expanded, setExpanded] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+  const isDarkRef = useRef(false);
+  isDarkRef.current = isDark;
+
+  /* follow the portfolio's dark mode (class "dark" or data-theme="dark" on <html>/<body>) */
+  useEffect(() => {
+    const read = () =>
+      setIsDark(
+        [document.documentElement, document.body].some(
+          (el) => el.classList.contains("dark") || el.getAttribute("data-theme") === "dark",
+        ),
+      );
+    read();
+    const mo = new MutationObserver(read);
+    for (const el of [document.documentElement, document.body])
+      mo.observe(el, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    return () => mo.disconnect();
+  }, []);
   const flowersRef = useRef<Flower[]>(flowers);
   const pointerRef = useRef<{ x: number; y: number; vx: number } | null>(null);
   const pushRef = useRef(new Map<string, { a: number; v: number }>());
@@ -498,7 +523,8 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(size.w * dpr);
     canvas.height = Math.round(size.h * dpr);
-    const bg = buildMeadow(size.w, size.h, dpr, inWindow);
+    const night = isDarkRef.current;
+    const bg = buildMeadow(size.w, size.h, dpr, inWindow, night);
     spriteCache.current.clear();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -535,8 +561,8 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           ctx.quadraticCurveTo(b.x + w * b.h * 0.25, b.y - b.h * 0.6, b.x + w * b.h * 0.9, b.y - b.h * (1 - Math.abs(w) * 0.12));
         }
         ctx.strokeStyle = inWindow
-          ? dark ? "rgba(110,150,92,0.5)" : "rgba(232,244,205,0.7)"
-          : dark ? "rgba(135,173,112,0.55)" : "rgba(235,246,210,0.75)";
+          ? night ? (dark ? "rgba(70,120,130,0.5)" : "rgba(130,190,200,0.4)") : dark ? "rgba(110,150,92,0.5)" : "rgba(232,244,205,0.7)"
+          : night ? (dark ? "rgba(80,135,140,0.55)" : "rgba(150,205,210,0.45)") : dark ? "rgba(135,173,112,0.55)" : "rgba(235,246,210,0.75)";
         ctx.lineWidth = inWindow ? (dark ? 1.2 : 1) : dark ? 1.6 : 1.3;
         ctx.stroke();
       }
@@ -556,6 +582,35 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
       col: petalCols[Math.floor(pr() * petalCols.length)],
       a: 0.6 + pr() * 0.35,
     }));
+    /* night: fireflies hover around the flowers instead of petals */
+    let anchors: { x: number; y: number }[] = [];
+    const flies = Array.from({ length: size.w < 640 ? 12 : 22 }, () => ({
+      k: Math.floor(pr() * 1000),
+      ph: pr() * 6.28,
+      r: 16 + pr() * 26,
+      s: 0.5 + pr() * 0.7,
+    }));
+    const drawFireflies = (t: number) => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const f of flies) {
+        const a = anchors.length ? anchors[f.k % anchors.length] : { x: size.w / 2, y: size.h * 0.6 };
+        const w = windAt(t, a.x);
+        const x = a.x + Math.sin(t / (1700 / f.s) + f.ph) * f.r + w * 4;
+        const y = a.y + Math.cos(t / (2300 / f.s) + f.ph * 1.7) * f.r * 0.6 - 6;
+        const glow = 0.5 + 0.5 * Math.sin(t / (520 + f.ph * 90) + f.ph);
+        const R = 9 + glow * 6;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+        g.addColorStop(0, `rgba(255,248,170,${0.55 + glow * 0.45})`);
+        g.addColorStop(0.25, `rgba(214,255,120,${0.25 + glow * 0.3})`);
+        g.addColorStop(1, "rgba(190,255,120,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, R, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
     const drawPetals = (t: number, dt: number) => {
       for (const p of fall) {
         const w = windAt(t, p.x);
@@ -658,6 +713,8 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
         ptr.vx *= 0.85;
       }
 
+      anchors = items.map((it) => ({ x: it.x, y: it.y - it.px * 0.55 }));
+
       for (const { f, px, x, y } of items) {
         let s = 1;
         if (f.t !== undefined) s = easeOutBack(clamp((now - f.t) / 900, 0, 1));
@@ -691,7 +748,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
       }
 
       drawBlades(now);
-      if (!reduce) drawPetals(now, dt);
+      if (!reduce) (night ? drawFireflies(now) : drawPetals(now, dt));
     };
     const wake = () => {
       if (running) return;
@@ -706,7 +763,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
       cancelAnimationFrame(raf);
       wakeRef.current = null;
     };
-  }, [size, inWindow]);
+  }, [size, inWindow, isDark]);
 
   /* drawing pad with 100% synchronized coordinates */
   const redrawPad = useCallback(() => {
@@ -906,7 +963,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
   if (inWindow) {
     return (
       <div
-        className={`relative mt-4 sm:mt-5 flex w-full select-none flex-col overflow-hidden rounded-[20px] border border-pink-100/60 bg-gradient-to-b from-[#eef6fc] via-[#fceef3] to-[#e8f7ee] shadow-inner ${GARDEN_WINDOW_H}`}
+        className={`sg-sky ${isDark ? "sg-night border-indigo-300/20 from-[#0a1030] via-[#1b1c4a] to-[#173a52]" : "border-pink-100/60 from-[#eef6fc] via-[#fceef3] to-[#e8f7ee]"} relative mt-4 sm:mt-5 flex w-full select-none flex-col overflow-hidden rounded-[20px] border bg-gradient-to-b shadow-inner ${GARDEN_WINDOW_H}`}
       >
         <style>{`
           @keyframes garden-drift {
@@ -925,6 +982,34 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
             background: linear-gradient(135deg, #0b0b10 10%, #4a1236 50%, #f0568f 100%);
             -webkit-background-clip: text; background-clip: text; color: transparent;
           }
+          .sg-stars {
+            z-index: 1;
+            background-image:
+              radial-gradient(1.5px 1.5px at 8% 22%, #fff, transparent), radial-gradient(1px 1px at 17% 55%, #dfe6ff, transparent),
+              radial-gradient(1.5px 1.5px at 29% 12%, #fff, transparent), radial-gradient(1px 1px at 38% 40%, #fff, transparent),
+              radial-gradient(2px 2px at 47% 20%, #fff7d6, transparent), radial-gradient(1px 1px at 58% 62%, #dfe6ff, transparent),
+              radial-gradient(1.5px 1.5px at 66% 10%, #fff, transparent), radial-gradient(1px 1px at 74% 38%, #fff, transparent),
+              radial-gradient(1.5px 1.5px at 93% 48%, #fff, transparent), radial-gradient(1px 1px at 52% 80%, #dfe6ff, transparent);
+            animation: sg-twinkle 4.5s ease-in-out infinite alternate;
+          }
+          .sg-stars-b { background-position: 37px 21px; background-size: 90% 100%; animation-duration: 6.5s; animation-delay: -2s; }
+          @keyframes sg-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+          .sg-moon {
+            z-index: 1; width: 30px; height: 30px; border-radius: 50%;
+            box-shadow: 7px -2px 0 0 #fff4cf; transform: translate(-7px, 2px);
+            filter: drop-shadow(0 0 10px rgba(255, 244, 200, 0.75));
+          }
+          @media (prefers-reduced-motion: reduce) { .sg-stars { animation: none; } }
+          .sg-night .gd-grad { background: linear-gradient(135deg, #ffe9f2 10%, #ffb3cf 55%, #ff7fb0 100%); -webkit-background-clip: text; background-clip: text; }
+          .sg-night h3 { color: #fff4f9 !important; }
+          .sg-night p { color: #c9cbee !important; }
+          .sg-night .garden-glass {
+            background: linear-gradient(180deg, rgba(28, 30, 72, 0.86), rgba(20, 28, 62, 0.82));
+            border: 1px solid rgba(165, 175, 255, 0.28);
+            box-shadow: 0 0 0 1px rgba(120, 130, 255, 0.12), 0 16px 32px -12px rgba(0, 0, 20, 0.5);
+          }
+          .sg-night .garden-glass h4 { color: #f1eaff; }
+          .sg-night .garden-glass .text-slate-500 { color: #aeb4e0; }
           .garden-glass {
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 245, 250, 0.88));
             -webkit-backdrop-filter: blur(24px) saturate(1.4);
@@ -939,7 +1024,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           aria-hidden
           className={`garden-bg-anim pointer-events-none absolute inset-[-3%] bg-cover bg-center ${inView ? "" : "[animation-play-state:paused]"
             }`}
-          style={{ backgroundImage: "url('/assets/images/stickers/garden-background2.png')", opacity: 0.22 }}
+          style={{ backgroundImage: "url('/assets/images/stickers/garden-background2.png')", opacity: isDark ? 0.06 : 0.22 }}
         />
 
         {/* Milky wash overlay */}
@@ -947,10 +1032,20 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           aria-hidden
           className="pointer-events-none absolute inset-0 z-1"
           style={{
-            background:
-              "radial-gradient(120% 80% at 8% 0%, rgba(255,253,236,0.95), rgba(255,253,236,0) 55%), linear-gradient(180deg, rgba(206,232,250,0.6), rgba(255,255,255,0.35) 45%, rgba(236,246,214,0.3))",
+            background: isDark
+              ? "radial-gradient(60% 50% at 88% 6%, rgba(255,244,200,0.28), rgba(255,244,200,0) 70%), linear-gradient(180deg, rgba(10,14,48,0.2), rgba(30,40,90,0.1) 50%, rgba(10,40,50,0.15))"
+              : "radial-gradient(120% 80% at 8% 0%, rgba(255,253,236,0.95), rgba(255,253,236,0) 55%), linear-gradient(180deg, rgba(206,232,250,0.6), rgba(255,255,255,0.35) 45%, rgba(236,246,214,0.3))",
           }}
         />
+
+        {/* Night sky: twinkling stars + crescent moon */}
+        {isDark && (
+          <>
+            <div aria-hidden className="sg-stars pointer-events-none absolute inset-x-0 top-0 h-[55%]" />
+            <div aria-hidden className="sg-stars sg-stars-b pointer-events-none absolute inset-x-0 top-0 h-[55%]" />
+            <div aria-hidden className="sg-moon pointer-events-none absolute right-6 top-5" />
+          </>
+        )}
 
         {/* Enlarged drawing space (phones): a pop-up, so the page layout never grows */}
         {expanded && typeof document !== "undefined" &&
@@ -1043,9 +1138,9 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           </div>
 
           {/* Compact frosted-glass easel: small pad on the left, tools on the right */}
-          <aside className="garden-glass mx-auto mt-2.5 grid w-full max-w-[400px] grid-cols-[auto_1fr] gap-3 rounded-2xl p-3">
+          <aside className="garden-glass mx-auto mt-2.5 grid w-full max-w-[400px] grid-cols-[auto_1fr] gap-2.5 rounded-2xl p-2.5 sm:gap-3 sm:p-3">
             {/* drawing pad: strictly 1:1 square internal resolution */}
-            <div className="relative aspect-square w-[132px] sm:w-[148px] touch-none overflow-hidden rounded-xl border border-slate-200/90 bg-white/95 shadow-inner">
+            <div className="relative aspect-square w-[104px] sm:w-[148px] touch-none overflow-hidden rounded-xl border border-slate-200/90 bg-white/95 shadow-inner">
               {strokeCount === 0 && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-3 text-center text-[10.5px] font-medium leading-snug text-slate-400">
                   draw a flower, then a stem and a leaf
@@ -1073,12 +1168,12 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
             </div>
 
             <div className="flex min-w-0 flex-col justify-between">
-              <h4 className="text-[11px] font-semibold leading-tight tracking-tight text-slate-800">
+              <h4 className="text-[10px] font-semibold leading-tight sm:text-[11px] tracking-tight text-slate-800">
                 Draw a flower, plant it below
               </h4>
 
               {/* palette */}
-              <div className="flex items-center justify-between gap-1 sm:justify-start sm:gap-1.5">
+              <div className="mt-2 flex items-center justify-center gap-2 sm:mt-0 sm:justify-start sm:gap-1.5">
                 {PAINT.map((p) => (
                   <button
                     key={p.hex}
@@ -1087,7 +1182,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                     aria-label={p.name}
                     onClick={() => setColor(p.hex)}
                     style={{ backgroundColor: p.hex }}
-                    className={`aspect-square h-[22px] w-[22px] shrink-0 rounded-full border border-black/10 sm:h-5 sm:w-5 transition ${color === p.hex
+                    className={`aspect-square h-4 w-4 shrink-0 rounded-full border border-black/10 sm:h-5 sm:w-5 transition ${color === p.hex
                       ? "scale-110 ring-2 ring-slate-800 ring-offset-1"
                       : "hover:scale-105"
                       }`}
@@ -1102,15 +1197,15 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                   onClick={undo}
                   disabled={strokeCount === 0}
                   aria-label="Undo"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-white/70 transition hover:text-slate-800 active:bg-pink-100 disabled:opacity-30 sm:h-auto sm:w-auto sm:bg-transparent"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center gap-1 rounded-full bg-white/70 transition hover:text-slate-800 active:bg-pink-100 disabled:opacity-30 sm:h-auto sm:w-auto sm:bg-transparent"
                 >
-                  <Undo2 className="h-4 w-4 sm:h-3 sm:w-3" />
+                  <Undo2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                   <span className="hidden sm:inline">undo</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSurprise}
-                  className="whitespace-nowrap px-1 py-2 text-[11px] font-semibold text-pink-600 transition hover:text-pink-700"
+                  className="whitespace-nowrap px-0.5 py-2 text-[10px] font-semibold text-pink-600 sm:text-[11px] transition hover:text-pink-700"
                 >
                   surprise me
                 </button>
@@ -1119,9 +1214,9 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                   onClick={clearPad}
                   disabled={strokeCount === 0}
                   aria-label="Clear"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-white/70 transition hover:text-slate-800 active:bg-pink-100 disabled:opacity-30 sm:h-auto sm:w-auto sm:bg-transparent"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center gap-1 rounded-full bg-white/70 transition hover:text-slate-800 active:bg-pink-100 disabled:opacity-30 sm:h-auto sm:w-auto sm:bg-transparent"
                 >
-                  <RotateCcw className="h-4 w-4 sm:h-3 sm:w-3" />
+                  <RotateCcw className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                   <span className="hidden sm:inline">clear</span>
                 </button>
               </div>
@@ -1131,7 +1226,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                 type="button"
                 onClick={validateAndPlant}
                 disabled={strokeCount === 0 || validating}
-                className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 whitespace-nowrap px-2 py-2 text-[11px] font-medium text-[#4a1230] sm:py-1.5 sm:text-[12px] transition active:translate-y-px disabled:opacity-40"
+                className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 whitespace-nowrap px-1 py-2 text-[10px] font-medium text-[#4a1230] sm:py-1.5 sm:text-[12px] transition active:translate-y-px disabled:opacity-40"
                 style={{
                   background: "linear-gradient(180deg,#ffc9db 0%,#ff9bbd 48%,#fb7fa9 52%,#ffa8c6 100%)",
                   boxShadow: "inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(190,40,100,.25), 0 6px 14px -5px rgba(244,114,182,.6)",
@@ -1149,7 +1244,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                   </>
                 ) : (
                   <>
-                    <Sprout className="relative h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                    <Sprout className="relative hidden h-3.5 w-3.5 shrink-0 sm:block" />
                     <span className="relative">Plant Wildflower</span>
                   </>
                 )}
@@ -1398,7 +1493,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
 
       {/* ── Translucent Footer credits ── */}
       <div className="relative z-20 w-full bg-white/75 py-4 text-center text-xs font-medium text-slate-600 backdrop-blur-md border-t border-white/50">
-        Handcrafted with care by Mica Danah Paris &middot; Software Engineer &amp; Applied AI Developer
+        &copy; Mica Danah P. Paris &middot; danahparis.inf@gmail.com
       </div>
     </footer>
   );

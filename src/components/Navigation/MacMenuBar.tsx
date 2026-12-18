@@ -5,7 +5,9 @@ import Link from "next/link";
 import { 
   Wifi, 
   FileText, 
-  Sliders 
+  Sliders,
+  Sun,
+  Moon
 } from "lucide-react";
 
 interface MacMenuBarProps {
@@ -24,6 +26,21 @@ export const MacMenuBar: React.FC<MacMenuBarProps> = ({
   onToggleControlCenter,
 }) => {
   const [time, setTime] = useState<string>("");
+  const [isDark, setIsDark] = useState<boolean>(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("danah-theme");
+    const dark = saved === "dark";
+    setIsDark(dark);
+    document.documentElement.classList.toggle("dark", dark);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("danah-theme", next ? "dark" : "light");
+  };
 
   useEffect(() => {
     const updateTime = () => {
@@ -129,6 +146,20 @@ export const MacMenuBar: React.FC<MacMenuBarProps> = ({
         >
           <FileText className={`w-3 h-3 ${recruiterMode ? "text-white" : "text-slate-600"}`} />
           <span className="hidden sm:inline">{recruiterMode ? "Exit One Page View" : "One Page View"}</span>
+        </button>
+
+        {/* Light / Dark Mode Toggle */}
+        <button
+          onClick={toggleTheme}
+          className="p-1 rounded-md hover:bg-white/40 text-slate-700 transition flex items-center gap-1 font-medium"
+          title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        >
+          {isDark ? (
+            <Sun className="w-3.5 h-3.5 text-pink-400" />
+          ) : (
+            <Moon className="w-3.5 h-3.5 text-slate-600" />
+          )}
         </button>
 
         {/* Apple Control Center Button */}

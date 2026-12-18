@@ -357,7 +357,7 @@ export function ContactNumpad() {
           {/* Floating Pill Tooltip */}
           <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 ct-pill ct-chip shadow-md transition-all duration-200">
             <span className="text-slate-700 font-semibold text-xs sm:text-sm">
-              {hovered ? `${hovered.label} · ${hovered.hint}` : "Hover a keycap · Click to open"}
+              {hovered ? `${hovered.label} · ${hovered.hint}` : "Tap or click a key to contact me!"}
             </span>
           </div>
         </div>

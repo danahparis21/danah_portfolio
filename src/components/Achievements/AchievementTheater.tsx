@@ -384,6 +384,25 @@ export const AchievementTheater: React.FC = () => {
                       }
                     }
                   }}
+                  onClick={() => {
+                    playUiClick(true);
+                    if (hoveredId === v.id) {
+                      setHoveredId(null);
+                      if (v.videoUrl) {
+                        const vid = videoRefs.current[v.id];
+                        if (vid) {
+                          vid.pause();
+                          vid.currentTime = 19;
+                        }
+                      }
+                    } else {
+                      setHoveredId(v.id);
+                      if (v.videoUrl) {
+                        const vid = videoRefs.current[v.id];
+                        vid?.play().catch(() => {});
+                      }
+                    }
+                  }}
                   className={`relative w-full max-w-[320px] mx-auto cursor-pointer ${
                     isHovered ? "z-30" : isOtherHovered ? "z-10" : "z-20"
                   }`}
@@ -391,7 +410,7 @@ export const AchievementTheater: React.FC = () => {
                   <div
                     className={`qt-win rounded-xl overflow-hidden transition-all duration-300 ${tiltClass} ${
                       isHovered
-                        ? "scale-110 md:scale-135 shadow-2xl ring-2 ring-pink-400 md:rotate-0"
+                        ? "scale-[1.03] md:scale-135 shadow-2xl ring-2 ring-pink-400 md:rotate-0"
                         : isOtherHovered
                         ? "opacity-55 blur-[0.4px] scale-95"
                         : "hover:scale-105 hover:md:rotate-0"
@@ -466,6 +485,27 @@ export const AchievementTheater: React.FC = () => {
                     </div>
                   </div>
                   </div>
+
+                  {/* Mobile-only inline description directly under the tapped card */}
+                  {isHovered && (
+                    <div className="lg:hidden mt-3 aw-fade space-y-1 text-center px-1">
+                      <div className="flex flex-wrap items-center justify-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pink-100/90 text-pink-700 text-[10px] font-mono font-bold">
+                          <Trophy className="w-3 h-3 text-pink-600" />
+                          <span>{v.badge}</span>
+                        </span>
+                        <span className="text-xs font-semibold text-slate-800">
+                          {v.title}
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-400">
+                          ({v.year})
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        {v.description}
+                      </p>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -476,7 +516,7 @@ export const AchievementTheater: React.FC = () => {
         {/* ══════════════════════════════════════════════════════════════ */}
         {/*  CLEAN FADED SUBTITLE (NO HEAVY CONTAINER BOX)                */}
         {/* ══════════════════════════════════════════════════════════════ */}
-        <div className="mt-5 min-h-[46px] flex items-center justify-center text-center px-4">
+        <div className="hidden lg:flex mt-5 min-h-[46px] items-center justify-center text-center px-4">
           {activeAward ? (
             /* Active Accolade Details with Soft Keyframe Fade */
             <div key={activeAward.id} className="aw-fade space-y-1 max-w-2xl mx-auto">

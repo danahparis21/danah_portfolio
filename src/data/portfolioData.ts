@@ -130,14 +130,41 @@ export const PORTFOLIO_DATA = {
       tags: ["Python", "Random Forest", "Computer Vision", "QR Ordering"],
     },
     {
-      period: "2024",
-      role: "Director, Scriptwriter & Video Producer",
-      company: "College of Informatics & Computing Sciences",
+      period: "2026",
+      role: "CEO & Lead Application Developer",
+      company: "Lazuli Smart Tumbler · Team Orbyte",
       bullets: [
-        "Won 1st Place / Best Advocacy Video for 'Advocating for Change: SDG in Action!'.",
-        "Directed end-to-end video storytelling, creative narrative, and video editing to champion UN Sustainable Development Goals.",
+        "Developed the React Native & Expo mobile companion prototype and led Team Orbyte to win Best Team Collaboration at Techno Fair 2026.",
       ],
-      tags: ["Video Production", "Advocacy", "Storytelling", "Editing"],
+      tags: ["React Native", "Expo", "TypeScript"],
+    },
+    {
+      period: "2025 – 2026",
+      role: "Software Engineer & Backend Lead",
+      company: "LAKBAY Hiking Platform",
+      bullets: [
+        "Engineered backend APIs, Tesseract OCR guide verification, and real-time GPS tracking portals for the Municipality of Nasugbu.",
+      ],
+      tags: ["PHP 8.2", "MySQL", "Docker", "REST APIs"],
+    },
+    {
+      period: "2025 – 2026",
+      role: "Creator & AI Integration Engineer",
+      company: "AI Assisted Reviewer",
+      bullets: [
+        "Built an interactive technical exam reviewer with instant OpenAI reasoning and 300+ practice items.",
+      ],
+      tags: ["OpenAI API", "Vercel Functions", "JavaScript"],
+    },
+    {
+      period: "Apr 2026",
+      role: "Cross-Cultural Team Member",
+      company: "Learning Express Programme (LEX) · Singapore Polytechnic & BatStateU",
+      bullets: [
+        "Collaborated with Singapore Polytechnic students to design practical solutions for community-based problems.",
+        "Interviewed a local sugarcane cooperative to understand their operational challenges and communicated effectively across cultural differences.",
+      ],
+      tags: ["Cross-Cultural Collaboration", "Design Thinking", "Community Research"],
     },
   ] as ExperienceItem[],
 
@@ -166,7 +193,6 @@ export const PORTFOLIO_DATA = {
       ],
       tags: ["React Native", "Expo", "MediaPipe", "MobileNetV2", "LSTM", "Laravel", "PHP", "MySQL"],
       videoUrl: "/assets/videos/projects/senas-promo.MP4",
-      liveUrl: "https://señas.tech",
       githubUrls: [
         { label: "Mobile App Repository", url: "https://github.com/danahparis21/senas_mobile_app" },
         { label: "Teacher Web Dashboard", url: "https://github.com/MendozaCPE/Senas_TeacherWebDashboard" },
@@ -200,6 +226,9 @@ export const PORTFOLIO_DATA = {
       ],
       tags: ["Python", "Random Forest", "Computer Vision", "Full Stack", "System Architecture", "QR System"],
       videoUrl: "/assets/videos/projects/blessence.mp4",
+      githubUrls: [
+        { label: "Project Repository", url: "https://github.com/danahparis21/smart-beauty-recommendation-system" },
+      ],
       colorTheme: {
         tabBg: "bg-amber-400",
         cardBg: "bg-[#fef08a]",
@@ -249,20 +278,20 @@ export const PORTFOLIO_DATA = {
       period: "2025 – 2026",
       role: "Creator, Full-Stack & AI Integration Engineer",
       description:
-        "An AI-guided, interactive technical exam reviewer engineered with instant Google Gemini reasoning, original scanned exam verification, session-based progress synchronization, and an ambient lo-fi study environment designed to make mastering technical certifications engaging.",
+        "An AI-guided, interactive technical exam reviewer engineered with instant OpenAI reasoning, original scanned exam verification, session-based progress synchronization, and an ambient lo-fi study environment designed to make mastering technical certifications engaging.",
       bullets: [
-        "Integrated Google Gemini API (gemini-2.5-flash) via Vercel Serverless Functions to generate step-by-step reasoning for chosen and distractor options.",
+        "Integrated OpenAI API via Vercel Serverless Functions to generate step-by-step reasoning for chosen and distractor options.",
         "Engineered lightweight zero-dependency quiz engine with a 100-tile live progress map, missed-question retry modes, and real-time pass/fail projections.",
         "Built scanned exam page viewer linking each question to original technical diagrams and architecture schematics.",
         "Adopted by review cohorts with named session keys, JSON export/import progress synchronization, and dark mode tokens.",
       ],
       metrics: [
         { label: "Questions", value: "300+ Items" },
-        { label: "AI Engine", value: "Gemini 2.5" },
+        { label: "AI Engine", value: "OpenAI" },
         { label: "Framework", value: "Vanilla JS" },
         { label: "Status", value: "Live Vercel" },
       ],
-      tags: ["Google Gemini API", "Vercel Functions", "JavaScript", "Custom CSS", "Exam Engine", "JSON Data"],
+      tags: ["OpenAI API", "Vercel Functions", "JavaScript", "Custom CSS", "Exam Engine", "JSON Data"],
       videoUrl: "/assets/videos/projects/itpassport_reviewer.mp4",
       liveUrl: "https://itpassportreviewer.vercel.app/",
       githubUrls: [
