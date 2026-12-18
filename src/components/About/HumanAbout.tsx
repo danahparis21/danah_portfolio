@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import { BLOG_POSTS } from "@/data/blogsData";
-import { playUiClick } from "@/utils/sound";
+import { playUiClick, getEffectiveVolume, isCursorTutorialEnabled } from "@/utils/sound";
 
 interface HumanAboutProps {
   /** Called with a folder id (e.g. "projects"). Falls back to scrolling to #id. */
@@ -135,17 +135,38 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
   const [isHovered, setIsHovered] = useState(false);
   const [isPitchHovered, setIsPitchHovered] = useState(false);
   const [showPitchHint, setShowPitchHint] = useState(false);
+  const [tutorialEnabled, setTutorialEnabled] = useState(true);
   const pitchVideoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    setTutorialEnabled(isCursorTutorialEnabled());
+    const onTut = (e: Event) => {
+      setTutorialEnabled((e as CustomEvent<{ enabled: boolean }>).detail.enabled);
+    };
+    const onSound = () => {
+      const v = pitchVideoRef.current;
+      if (!v) return;
+      const eff = getEffectiveVolume();
+      v.volume = eff;
+      if (eff === 0) v.muted = true;
+    };
+    window.addEventListener("portfolio-tutorial-change", onTut);
+    window.addEventListener("portfolio-sound-change", onSound);
+    return () => {
+      window.removeEventListener("portfolio-tutorial-change", onTut);
+      window.removeEventListener("portfolio-sound-change", onSound);
+    };
+  }, []);
 
   // Show the cursor hint after 2.5s of inactivity when not hovering the video
   useEffect(() => {
-    if (isPitchHovered) {
+    if (isPitchHovered || !tutorialEnabled) {
       setShowPitchHint(false);
       return;
     }
     const timer = setTimeout(() => setShowPitchHint(true), 2500);
     return () => clearTimeout(timer);
-  }, [isPitchHovered]);
+  }, [isPitchHovered, tutorialEnabled]);
   const touchStartX = useRef<number | null>(null);
   const isMouseDown = useRef(false);
   const mouseStartX = useRef<number | null>(null);
@@ -400,7 +421,9 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
               setIsPitchHovered(true);
               const v = pitchVideoRef.current;
               if (v) {
-                v.muted = false;
+                const eff = getEffectiveVolume();
+                v.volume = eff;
+                v.muted = eff === 0;
                 v.play().catch(() => {
                   v.muted = true;
                   v.play().catch(() => {});

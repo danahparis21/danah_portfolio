@@ -24,9 +24,16 @@ import {
   Phone,
   Flower2,
   Mail,
+  MousePointer2,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
-import { playUiClick, setUiVolume, getUiVolume } from "@/utils/sound";
+import {
+  playUiClick,
+  setUiVolume,
+  getUiVolume,
+  setCursorTutorialEnabled,
+  isCursorTutorialEnabled,
+} from "@/utils/sound";
 
 interface ControlCenterModalProps {
   isOpen: boolean;
@@ -67,6 +74,7 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
   const [closing, setClosing] = useState(false);
   const [wifiOn, setWifiOn] = useState(true);
   const [airDropOn, setAirDropOn] = useState(true);
+  const [cursorTutorialOn, setCursorTutorialOn] = useState(isCursorTutorialEnabled());
   const [volume, setVolume] = useState(getUiVolume());
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -366,8 +374,38 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
             </span>
           </button>
 
+          {/* ── cursor tutorial ── */}
+          <button
+            type="button"
+            onClick={() => {
+              click();
+              const next = !cursorTutorialOn;
+              setCursorTutorialOn(next);
+              setCursorTutorialEnabled(next);
+            }}
+            aria-pressed={cursorTutorialOn}
+            className="cc-tile cc-white col-span-4 flex items-center justify-between px-4 py-3 text-left"
+            style={{ ...idx(10), ...(cursorTutorialOn ? { background: "rgba(255,255,255,.92)" } : {}) }}
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-full"
+                style={{ background: cursorTutorialOn ? "rgba(236,72,153,.14)" : "rgba(120,120,135,.12)", color: cursorTutorialOn ? "#ec4899" : INK }}
+              >
+                <MousePointer2 className="h-4 w-4" />
+              </span>
+              <div>
+                <div className="text-[13.5px] font-semibold leading-tight text-[#3a3a44]">Cursor Tutorial</div>
+                <div className="text-[11.5px] text-[#7b7b88]">{cursorTutorialOn ? "On · interactive hints visible" : "Off · hints hidden"}</div>
+              </div>
+            </div>
+            <span className="cc-pill px-3 py-1 text-[12px] font-semibold">
+              {cursorTutorialOn ? "On" : "Off"}
+            </span>
+          </button>
+
           {/* ── sound ── */}
-          <div className="cc-tile cc-white col-span-4 px-4 py-3.5" style={idx(10)}>
+          <div className="cc-tile cc-white col-span-4 px-4 py-3.5" style={idx(11)}>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[13.5px] font-semibold text-[#3a3a44]">Sound effects</span>
               <button

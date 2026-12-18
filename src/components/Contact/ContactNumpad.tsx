@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { CONTACT_KEYS, type ContactKey } from "./contacts";
+import { getEffectiveVolume } from "@/utils/sound";
 
 /* ── real MP3 sound effects ── */
 let hoverAudio: HTMLAudioElement | null = null;
@@ -25,13 +26,16 @@ const ensureHoverAudio = () => {
 /** Called when pointer enters any key — starts or continues the hover sound. */
 const onKeyHoverIn = () => {
   try {
+    const eff = getEffectiveVolume();
+    if (eff === 0) return;
+
     // Cancel any pending stop or fade
     if (hoverStopTimer) { clearTimeout(hoverStopTimer); hoverStopTimer = null; }
     if (hoverFadeTimer) { clearTimeout(hoverFadeTimer); hoverFadeTimer = null; }
     isFading = false;
 
     const audio = ensureHoverAudio();
-    audio.volume = 0.5;
+    audio.volume = 0.5 * eff;
 
     if (audio.paused) {
       audio.currentTime = 0;
@@ -75,9 +79,11 @@ const onKeyHoverOut = () => {
 
 const playClickSound = () => {
   try {
+    const eff = getEffectiveVolume();
+    if (eff === 0) return;
     if (!clickAudio) clickAudio = new Audio("/assets/sounds/keyboard-click.mp3");
     clickAudio.currentTime = 0;
-    clickAudio.volume = 0.6;
+    clickAudio.volume = 0.6 * eff;
     clickAudio.play().catch(() => { });
   } catch { }
 };
@@ -345,7 +351,7 @@ export function ContactNumpad() {
               <Lightformer intensity={1.2} color="#e6ecff" position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
             </Environment>
             <Board hoverId={hoverId} setHoverId={setHoverId} onPress={openContact} />
-            <ContactShadows position={[0, -0.6, 0]} opacity={0.32} scale={12} blur={3} far={2.5} color="#b0607e" />
+            <ContactShadows frames={1} position={[0, -0.6, 0]} opacity={0.32} scale={12} blur={3} far={2.5} color="#b0607e" />
           </Canvas>
 
           {/* Floating Pill Tooltip */}

@@ -587,18 +587,16 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
         const art = document.createElement("canvas");
         art.width = art.height = S;
         const a = art.getContext("2d")!;
-        a.translate(S * 0.06, S * 0.115); // leaves room for the glow, keeps the stem planted
-        const k = (S / 100) * 0.88;
-        const edge = f.strokes.map((st) => ({ ...st, c: DEEP[tone(st.c)] ?? tone(st.c), w: st.w * 1.9 }));
-        paintStrokes(a, edge, k, 2.4 * dpr);
-        paintStrokes(a, f.strokes, k, 1.4 * dpr);
-        paintStrokes(a, f.strokes, k, 1.4 * dpr); // second coat makes petals solid
-        addGrain(art, 34);
-        const sc = c.getContext("2d")!;
-        sc.shadowColor = "rgba(255,255,255,0.95)";
-        sc.shadowBlur = S * 0.07;
-        sc.drawImage(art, 0, 0);
-        sc.drawImage(art, 0, 0); // stacked glow, like soft white fur
+        a.translate(S * 0.07, S * 0.14); // shrinks big drawings slightly, keeps the stem planted
+        const k = (S / 100) * 0.86;
+        /* soft pencil-like edge in a deeper tone, drawn faint so it never looks like an outline */
+        const edge = f.strokes.map((st) => ({ ...st, c: DEEP[tone(st.c)] ?? tone(st.c), w: st.w * 1.15 }));
+        a.globalAlpha = 0.5;
+        paintStrokes(a, edge, k, 1.3 * dpr);
+        a.globalAlpha = 1;
+        paintStrokes(a, f.strokes, k, 1.2 * dpr);
+        addGrain(art, 12); // light grain: keeps the paper feel without muddying thin lines
+        c.getContext("2d")!.drawImage(art, 0, 0);
         spriteCache.current.set(key, c);
       }
       return c;
@@ -626,7 +624,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           const depth = (f.v + 1) / 2; // 0 = back, 1 = front
           return {
             f,
-            px: unitH * (inWindow ? 0.36 : 0.27) * (0.6 + 0.4 * depth),
+            px: unitH * (inWindow ? 0.32 : 0.25) * (0.6 + 0.4 * depth),
             x: size.w * 0.5 + f.u * size.w * 0.44,
             y: meadowTop + depth * (meadowBot - meadowTop),
           };
@@ -928,7 +926,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           aria-hidden
           className={`garden-bg-anim pointer-events-none absolute inset-[-3%] bg-cover bg-center ${inView ? "" : "[animation-play-state:paused]"
             }`}
-          style={{ backgroundImage: "url('/assets/images/stickers/garden-background2.png')" }}
+          style={{ backgroundImage: "url('/assets/images/stickers/garden-background2.png')", opacity: 0.22 }}
         />
 
         {/* Milky wash overlay */}

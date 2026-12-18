@@ -1,15 +1,67 @@
-// Global UI volume level (0–100). Can be set by the Control Center slider.
+// Global UI volume level (0–100) and mute state. Controlled by Control Center.
 let _uiVolume = 75;
-export const setUiVolume = (v: number) => { _uiVolume = Math.min(100, Math.max(0, v)); };
+let _soundEnabled = true;
+
+const emitSoundChange = () => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("portfolio-sound-change", {
+        detail: { enabled: _soundEnabled, volume: _uiVolume },
+      })
+    );
+  }
+};
+
+export const setUiVolume = (v: number) => {
+  _uiVolume = Math.min(100, Math.max(0, v));
+  emitSoundChange();
+};
 export const getUiVolume = () => _uiVolume;
+
+export const setSoundEnabled = (enabled: boolean) => {
+  _soundEnabled = enabled;
+  emitSoundChange();
+};
+export const isSoundEnabled = () => _soundEnabled;
+
+/** Returns 0..1 effective volume (0 when muted). */
+export const getEffectiveVolume = () => (_soundEnabled ? _uiVolume / 100 : 0);
+
+// Shared AudioContext singleton to prevent spawning/leaking audio threads
+let _sharedAudioCtx: AudioContext | null = null;
+const getAudioContext = (): AudioContext | null => {
+  if (typeof window === "undefined") return null;
+  if (!_sharedAudioCtx) {
+    const AC =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    _sharedAudioCtx = new AC();
+  }
+  if (_sharedAudioCtx.state === "suspended") {
+    _sharedAudioCtx.resume().catch(() => {});
+  }
+  return _sharedAudioCtx;
+};
+
+// Global Cursor Tutorial state
+let _cursorTutorialEnabled = true;
+export const setCursorTutorialEnabled = (enabled: boolean) => {
+  _cursorTutorialEnabled = enabled;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("portfolio-tutorial-change", { detail: { enabled } })
+    );
+  }
+};
+export const isCursorTutorialEnabled = () => _cursorTutorialEnabled;
 
 // Web Audio API Synthesizer for warm, tactile Apple-like UI sounds
 export const playUiClick = (enabled: boolean = true) => {
-  if (!enabled || typeof window === "undefined") return;
+  if (!enabled || !_soundEnabled || _uiVolume === 0 || typeof window === "undefined") return;
   try {
-    const AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext;
-    if (!AudioContext) return;
-    const ctx = new AudioContext();
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -32,11 +84,10 @@ export const playUiClick = (enabled: boolean = true) => {
 };
 
 export const playBookSlide = (enabled: boolean = true) => {
-  if (!enabled || typeof window === "undefined") return;
+  if (!enabled || !_soundEnabled || _uiVolume === 0 || typeof window === "undefined") return;
   try {
-    const AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext;
-    if (!AudioContext) return;
-    const ctx = new AudioContext();
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -57,11 +108,10 @@ export const playBookSlide = (enabled: boolean = true) => {
 };
 
 export const playKeyboardClick = (enabled: boolean = true) => {
-  if (!enabled || typeof window === "undefined") return;
+  if (!enabled || !_soundEnabled || _uiVolume === 0 || typeof window === "undefined") return;
   try {
-    const AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext;
-    if (!AudioContext) return;
-    const ctx = new AudioContext();
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
     const now = ctx.currentTime;
     const vol = (_uiVolume / 100);
@@ -95,7 +145,7 @@ export const playKeyboardClick = (enabled: boolean = true) => {
 };
 
 export const playPastryPop = (enabled: boolean = true) => {
-  if (!enabled || typeof window === "undefined") return;
+  if (!enabled || !_soundEnabled || _uiVolume === 0 || typeof window === "undefined") return;
   try {
     const AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext;
     if (!AudioContext) return;

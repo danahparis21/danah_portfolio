@@ -17,7 +17,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { playUiClick } from "@/utils/sound";
+import { playUiClick, getEffectiveVolume, isCursorTutorialEnabled } from "@/utils/sound";
 
 /* ------------------------------------------------------------------ */
 /*  Subtle Decorative Accents                                         */
@@ -128,16 +128,38 @@ export const AchievementTheater: React.FC = () => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(false);
   const [showHoverHint, setShowHoverHint] = useState(false);
+  const [tutorialEnabled, setTutorialEnabled] = useState(true);
+
+  useEffect(() => {
+    setTutorialEnabled(isCursorTutorialEnabled());
+    const onTut = (e: Event) => {
+      setTutorialEnabled((e as CustomEvent<{ enabled: boolean }>).detail.enabled);
+    };
+    const onSound = () => {
+      const eff = getEffectiveVolume();
+      Object.values(videoRefs.current).forEach((v) => {
+        if (!v) return;
+        v.volume = eff;
+        if (eff === 0) v.muted = true;
+      });
+    };
+    window.addEventListener("portfolio-tutorial-change", onTut);
+    window.addEventListener("portfolio-sound-change", onSound);
+    return () => {
+      window.removeEventListener("portfolio-tutorial-change", onTut);
+      window.removeEventListener("portfolio-sound-change", onSound);
+    };
+  }, []);
 
   // Show animated cursor hint after 2.5s of inactivity when nothing is hovered
   useEffect(() => {
-    if (hoveredId !== null) {
+    if (hoveredId !== null || !tutorialEnabled) {
       setShowHoverHint(false);
       return;
     }
     const timer = setTimeout(() => setShowHoverHint(true), 2500);
     return () => clearTimeout(timer);
-  }, [hoveredId]);
+  }, [hoveredId, tutorialEnabled]);
   const [mutedStates, setMutedStates] = useState<Record<string, boolean>>({
     "senas-promo": true,
     "advocacy-video": true,

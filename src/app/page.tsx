@@ -10,7 +10,7 @@ import { AchievementTheater } from "@/components/Achievements/AchievementTheater
 import { CertificateCarousel } from "@/components/Certificates/CertificateCarousel";
 import { ContactNumpad } from "@/components/Contact/ContactNumpad";
 import { RecruiterResumeView } from "@/components/RecruiterMode/RecruiterResumeView";
-import { playUiClick } from "@/utils/sound";
+import { playUiClick, setSoundEnabled as setGlobalSoundEnabled } from "@/utils/sound";
 
 export default function Home() {
   const [recruiterMode, setRecruiterMode] = useState<boolean>(false);
@@ -23,8 +23,10 @@ export default function Home() {
   };
 
   const handleToggleSound = () => {
-    playUiClick(!soundEnabled);
-    setSoundEnabled(!soundEnabled);
+    const next = !soundEnabled;
+    setGlobalSoundEnabled(next);
+    playUiClick(next);
+    setSoundEnabled(next);
   };
 
   const scrollToSection = (sectionId: string) => {

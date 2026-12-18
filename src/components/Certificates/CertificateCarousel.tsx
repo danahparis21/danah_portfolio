@@ -10,7 +10,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Download, X, ChevronDown } from "lucide-react";
-import { playUiClick } from "@/utils/sound";
+import { playUiClick, getEffectiveVolume } from "@/utils/sound";
 
 /* ------------------------------------------------------------------ */
 /*  Data (paths are relative to /public)                               */
@@ -224,17 +224,18 @@ export const CertificateCarousel: React.FC = () => {
   /* only the first second of the sound, with a short fade-out */
   const playPaper = useCallback(() => {
     const a = audioRef.current;
-    if (!a) return;
+    const eff = getEffectiveVolume();
+    if (!a || eff === 0) return;
     soundTimers.current.forEach((t) => window.clearTimeout(t));
     soundTimers.current = [];
     try {
       a.pause();
       a.currentTime = 0;
-      a.volume = 0.6;
+      a.volume = 0.6 * eff;
       a.play().catch(() => { }); // browsers may block it until the first click/tap
       soundTimers.current.push(
-        window.setTimeout(() => (a.volume = 0.3), 800),
-        window.setTimeout(() => (a.volume = 0.1), 920),
+        window.setTimeout(() => (a.volume = 0.3 * eff), 800),
+        window.setTimeout(() => (a.volume = 0.1 * eff), 920),
         window.setTimeout(() => a.pause(), 1000)
       );
     } catch {

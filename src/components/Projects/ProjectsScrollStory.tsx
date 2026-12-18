@@ -18,6 +18,7 @@ import {
 import { GithubIcon } from "@/components/UI/Icons";
 import { PORTFOLIO_DATA, Project } from "@/data/portfolioData";
 import { SecretGardenInWindow } from "@/components/Garden/DanahSecretGarden";
+import { getEffectiveVolume, isCursorTutorialEnabled } from "@/utils/sound";
 
 /* ------------------------------------------------------------------ */
 /*  Config                                                             */
@@ -83,6 +84,29 @@ export const ProjectsScrollStory: React.FC = () => {
   const isInView = useRef(false);
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(true);
+  const [tutorialEnabled, setTutorialEnabled] = useState(true);
+
+  useEffect(() => {
+    setTutorialEnabled(isCursorTutorialEnabled());
+    const onTut = (e: Event) => {
+      setTutorialEnabled((e as CustomEvent<{ enabled: boolean }>).detail.enabled);
+    };
+    const onSound = () => {
+      const eff = getEffectiveVolume();
+      if (eff === 0) setMuted(true);
+      [videoRef.current, phoneRef.current].forEach((v) => {
+        if (!v) return;
+        v.volume = eff;
+        if (eff === 0) v.muted = true;
+      });
+    };
+    window.addEventListener("portfolio-tutorial-change", onTut);
+    window.addEventListener("portfolio-sound-change", onSound);
+    return () => {
+      window.removeEventListener("portfolio-tutorial-change", onTut);
+      window.removeEventListener("portfolio-sound-change", onSound);
+    };
+  }, []);
 
   const currentProject = projects[activeIdx] ?? projects[0];
   const hasPhone = currentProject.id in MOBILE_DEMOS;
@@ -708,8 +732,8 @@ export const ProjectsScrollStory: React.FC = () => {
                         }}
                         onClick={() => goTo(i)}
                         className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] font-medium transition ${i === activeIdx
-                            ? "bg-white/95 text-slate-900 shadow-[0_1px_0_#fff_inset,0_0_0_1px_rgba(255,255,255,.9),0_4px_8px_-5px_rgba(15,23,42,.25)]"
-                            : "text-slate-600 hover:bg-white/45"
+                          ? "bg-white/95 text-slate-900 shadow-[0_1px_0_#fff_inset,0_0_0_1px_rgba(255,255,255,.9),0_4px_8px_-5px_rgba(15,23,42,.25)]"
+                          : "text-slate-600 hover:bg-white/45"
                           }`}
                       >
                         {p.id === "secret-garden" ? (
@@ -824,8 +848,8 @@ export const ProjectsScrollStory: React.FC = () => {
                       title={p.title}
                       aria-label={`Jump to ${p.title}`}
                       className={`h-2 rounded-full transition-all duration-300 ${i === activeIdx
-                          ? "w-6 bg-gradient-to-r from-pink-500 to-rose-400 shadow-sm"
-                          : "w-2 bg-slate-300 hover:bg-slate-400"
+                        ? "w-6 bg-gradient-to-r from-pink-500 to-rose-400 shadow-sm"
+                        : "w-2 bg-slate-300 hover:bg-slate-400"
                         }`}
                     />
                   ))}
@@ -844,8 +868,8 @@ export const ProjectsScrollStory: React.FC = () => {
                     type="button"
                     onClick={() => goTo(i)}
                     className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap ${i === activeIdx
-                        ? "bg-white text-slate-900 shadow-sm"
-                        : "text-slate-600 hover:bg-white/40"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-600 hover:bg-white/40"
                       }`}
                   >
                     {p.id === "secret-garden" ? (
@@ -903,28 +927,25 @@ export const ProjectsScrollStory: React.FC = () => {
 
                       {/* Device Stage — Centered & Balanced */}
                       <div
-                        className={`flex flex-col items-center justify-center gap-6 lg:flex-row lg:items-center lg:gap-8 ${
-                          !currentProject.videoUrl && (currentProject.mobileVideoUrl || currentProject.imageUrl)
-                            ? "mt-2 lg:-mt-4"
-                            : "mt-5"
-                        }`}
+                        className={`flex flex-col items-center justify-center gap-6 lg:flex-row lg:items-center lg:gap-8 ${!currentProject.videoUrl && (currentProject.mobileVideoUrl || currentProject.imageUrl)
+                          ? "mt-2 lg:-mt-4"
+                          : "mt-5"
+                          }`}
                       >
                         {(metrics.length > 0 || currentProject.qrCodeUrl) && (
                           <div
-                            className={`order-2 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 lg:order-1 lg:shrink-0 lg:grid-cols-2 ${
-                              currentProject.qrCodeUrl
-                                ? "lg:w-[270px] xl:w-[290px]"
-                                : "lg:w-[210px] xl:w-[220px]"
-                            }`}
+                            className={`order-2 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 lg:order-1 lg:shrink-0 lg:grid-cols-2 ${currentProject.qrCodeUrl
+                              ? "lg:w-[270px] xl:w-[290px]"
+                              : "lg:w-[210px] xl:w-[220px]"
+                              }`}
                           >
                             {metrics.map((m, i) => (
                               <div
                                 key={m.label}
-                                className={`pj-tile flex flex-col justify-center ${
-                                  currentProject.qrCodeUrl || (metrics.length === 3 && i === 2)
-                                    ? "col-span-2 lg:col-span-2"
-                                    : ""
-                                }`}
+                                className={`pj-tile flex flex-col justify-center ${currentProject.qrCodeUrl || (metrics.length === 3 && i === 2)
+                                  ? "col-span-2 lg:col-span-2"
+                                  : ""
+                                  }`}
                                 style={{ "--i": i } as React.CSSProperties}
                               >
                                 <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
@@ -989,97 +1010,97 @@ export const ProjectsScrollStory: React.FC = () => {
                             </div>
                           </div>
                         ) : (
-                        <div className="relative order-1 w-full max-w-[430px] shrink-0 lg:order-2">
-                          <div className="pj-laptop group relative">
-                            <div className="rounded-[16px] bg-[#16161a] p-[8px] sm:p-[9px] shadow-[0_26px_46px_-18px_rgba(15,23,42,.55)] ring-1 ring-black/40">
-                              <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-slate-950">
-                                <span className="absolute left-1/2 top-[5px] z-10 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-slate-700" />
-                                {currentProject.videoUrl ? (
-                                  <>
-                                    <video
-                                      ref={videoRef}
-                                      src={currentProject.videoUrl}
-                                      preload="metadata"
-                                      loop
-                                      muted
-                                      playsInline
-                                      className="h-full w-full object-cover"
-                                    />
-                                    <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/45 to-transparent p-2.5 opacity-0 transition-opacity group-hover:opacity-100">
-                                      <button
-                                        type="button"
-                                        onClick={togglePlay}
-                                        aria-label={playing ? "Pause demo" : "Play demo"}
-                                        className="pj-ctl"
-                                      >
-                                        {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={toggleMute}
-                                        aria-label={muted ? "Unmute demo" : "Mute demo"}
-                                        className="pj-ctl"
-                                      >
-                                        {muted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
-                                      </button>
-                                    </div>
-                                  </>
-                                ) : currentProject.imageUrl ? (
-                                  <img
-                                    src={currentProject.imageUrl}
-                                    alt={`${currentProject.title} preview`}
-                                    className="h-full w-full object-contain bg-slate-950"
-                                  />
-                                ) : (
-                                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-50 via-white to-violet-50 p-5 text-center">
-                                    <div className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
-                                      {currentProject.title}
-                                    </div>
-                                    <p className="mt-0.5 max-w-[240px] text-[11px] text-slate-500">
-                                      {currentProject.tags.slice(0, 3).join(" • ")}
-                                    </p>
-                                  </div>
-                                )}
-                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent" />
-                              </div>
-                            </div>
-                            {/* Laptop Base */}
-                            <div className="-mx-[6%] h-[12px] sm:h-[13px] rounded-b-[13px] rounded-t-[2px] bg-gradient-to-b from-[#eceef2] via-[#cfd3da] to-[#aab0ba] shadow-[0_12px_18px_-8px_rgba(15,23,42,.4)]">
-                              <div className="mx-auto h-[4px] w-[16%] rounded-b-md bg-[#9aa0ab]" />
-                            </div>
-                          </div>
-
-                          {/* Phone Demo (if available) */}
-                          {hasPhone && (
-                            <div className="absolute -bottom-3 -right-2 z-20 w-[24%] min-w-[88px] sm:-right-4 sm:-bottom-4">
-                              <div className="pj-phone rounded-[1.8rem] bg-[#0d0d10] p-[4px] shadow-[0_24px_38px_-14px_rgba(15,23,42,.6)] ring-1 ring-white/20">
-                                <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.55rem] bg-slate-950">
-                                  <span className="absolute left-1/2 top-[5px] z-10 h-[7px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
-                                  {phoneSrc ? (
-                                    <video
-                                      ref={phoneRef}
-                                      src={phoneSrc}
-                                      preload="metadata"
-                                      loop
-                                      muted
-                                      playsInline
-                                      className="h-full w-full object-cover"
+                          <div className="relative order-1 w-full max-w-[430px] shrink-0 lg:order-2">
+                            <div className="pj-laptop group relative">
+                              <div className="rounded-[16px] bg-[#16161a] p-[8px] sm:p-[9px] shadow-[0_26px_46px_-18px_rgba(15,23,42,.55)] ring-1 ring-black/40">
+                                <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-slate-950">
+                                  <span className="absolute left-1/2 top-[5px] z-10 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-slate-700" />
+                                  {currentProject.videoUrl ? (
+                                    <>
+                                      <video
+                                        ref={videoRef}
+                                        src={currentProject.videoUrl}
+                                        preload="metadata"
+                                        loop
+                                        muted={muted}
+                                        playsInline
+                                        className="h-full w-full object-cover"
+                                      />
+                                      <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/45 to-transparent p-2.5 opacity-0 transition-opacity group-hover:opacity-100">
+                                        <button
+                                          type="button"
+                                          onClick={togglePlay}
+                                          aria-label={playing ? "Pause demo" : "Play demo"}
+                                          className="pj-ctl"
+                                        >
+                                          {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={toggleMute}
+                                          aria-label={muted ? "Unmute demo" : "Mute demo"}
+                                          className="pj-ctl"
+                                        >
+                                          {muted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                                        </button>
+                                      </div>
+                                    </>
+                                  ) : currentProject.imageUrl ? (
+                                    <img
+                                      src={currentProject.imageUrl}
+                                      alt={`${currentProject.title} preview`}
+                                      className="h-full w-full object-contain bg-slate-950"
                                     />
                                   ) : (
-                                    <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-gradient-to-b from-pink-100 via-white to-violet-100 px-1.5 text-center">
-                                      <span className="text-[11px] sm:text-xs font-extrabold tracking-tight text-slate-900">
+                                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-50 via-white to-violet-50 p-5 text-center">
+                                      <div className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
                                         {currentProject.title}
-                                      </span>
-                                      <span className="text-[7.5px] leading-tight text-slate-500">
-                                        Mobile Demo
-                                      </span>
+                                      </div>
+                                      <p className="mt-0.5 max-w-[240px] text-[11px] text-slate-500">
+                                        {currentProject.tags.slice(0, 3).join(" • ")}
+                                      </p>
                                     </div>
                                   )}
+                                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent" />
                                 </div>
                               </div>
+                              {/* Laptop Base */}
+                              <div className="-mx-[6%] h-[12px] sm:h-[13px] rounded-b-[13px] rounded-t-[2px] bg-gradient-to-b from-[#eceef2] via-[#cfd3da] to-[#aab0ba] shadow-[0_12px_18px_-8px_rgba(15,23,42,.4)]">
+                                <div className="mx-auto h-[4px] w-[16%] rounded-b-md bg-[#9aa0ab]" />
+                              </div>
                             </div>
-                          )}
-                        </div>
+
+                            {/* Phone Demo (if available) */}
+                            {hasPhone && (
+                              <div className="absolute -bottom-3 -right-2 z-20 w-[24%] min-w-[88px] sm:-right-4 sm:-bottom-4">
+                                <div className="pj-phone rounded-[1.8rem] bg-[#0d0d10] p-[4px] shadow-[0_24px_38px_-14px_rgba(15,23,42,.6)] ring-1 ring-white/20">
+                                  <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.55rem] bg-slate-950">
+                                    <span className="absolute left-1/2 top-[5px] z-10 h-[7px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
+                                    {phoneSrc ? (
+                                      <video
+                                        ref={phoneRef}
+                                        src={phoneSrc}
+                                        preload="metadata"
+                                        loop
+                                        muted
+                                        playsInline
+                                        className="h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-gradient-to-b from-pink-100 via-white to-violet-100 px-1.5 text-center">
+                                        <span className="text-[11px] sm:text-xs font-extrabold tracking-tight text-slate-900">
+                                          {currentProject.title}
+                                        </span>
+                                        <span className="text-[7.5px] leading-tight text-slate-500">
+                                          Mobile Demo
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
 
@@ -1172,7 +1193,7 @@ export const ProjectsScrollStory: React.FC = () => {
             </div>
 
             {/* Idle hint: cursor clicking the next tab */}
-            {hintOn && hintGeo && (
+            {hintOn && tutorialEnabled && hintGeo && (
               <div
                 key={`hint-${activeIdx}`}
                 aria-hidden
