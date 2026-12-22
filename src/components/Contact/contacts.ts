@@ -13,7 +13,7 @@ export interface ContactKey {
 
 export const PROFILE = {
   email: "danahparis.inf@gmail.com",
-  phone: "0945-8543-1364",
+  phone: "09458431364",
   linkedin: "https://www.linkedin.com/in/mica-danah-paris-374a10289/",
   github: "https://github.com/danahparis21",
   resumePath: "/assets/documents/resume/Mica_Danah_Paris_Resume.pdf",

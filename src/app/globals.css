@@ -331,3 +331,81 @@ footer,
     border-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Certificates heading & Projects sidebar in Dark Mode */
+html.dark .cf-word {
+  background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 55%, #f472b6 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html.dark .pj-win aside {
+  background-color: rgba(18, 18, 28, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Smooth, seamless transitions between sections (Light & Dark mode) */
+main > section,
+section#hero,
+section#about,
+section#projects,
+section#tech-stack,
+section#certificates,
+section#achievements,
+section#contact {
+  position: relative;
+}
+
+section#about::before,
+section#projects::before,
+section#tech-stack::before,
+section#certificates::before,
+section#achievements::before,
+section#contact::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 72px;
+  z-index: 5;
+  background: linear-gradient(to bottom, #ffffff, transparent);
+}
+
+section#hero::after,
+section#about::after,
+section#projects::after,
+section#tech-stack::after,
+section#certificates::after,
+section#achievements::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72px;
+  z-index: 5;
+  background: linear-gradient(to top, #ffffff, transparent);
+}
+
+html.dark section#about::before,
+html.dark section#projects::before,
+html.dark section#tech-stack::before,
+html.dark section#certificates::before,
+html.dark section#achievements::before,
+html.dark section#contact::before {
+  background: linear-gradient(to bottom, #0a0a0f, transparent);
+}
+
+html.dark section#hero::after,
+html.dark section#about::after,
+html.dark section#projects::after,
+html.dark section#tech-stack::after,
+html.dark section#certificates::after,
+html.dark section#achievements::after {
+  background: linear-gradient(to top, #0a0a0f, transparent);
+}

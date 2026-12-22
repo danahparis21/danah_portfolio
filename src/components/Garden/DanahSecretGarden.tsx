@@ -453,6 +453,9 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
   const curRef = useRef<Stroke | null>(null);
   const lastPlant = useRef<number>(0);
   const firstLoad = useRef<boolean>(true);
+  /* when each flower starts sprouting (keyed by its drawing, so a new server id doesn't replay it) */
+  const sproutRef = useRef(new WeakMap<object, number>());
+  const nextSproutRef = useRef(0);
   flowersRef.current = flowers;
 
   /* responsive size + visibility */
@@ -589,12 +592,14 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
       ph: pr() * 6.28,
       r: 16 + pr() * 26,
       s: 0.5 + pr() * 0.7,
+      home: null as { x: number; y: number } | null, // chosen once, so new flowers don't make it jump
     }));
     const drawFireflies = (t: number) => {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (const f of flies) {
-        const a = anchors.length ? anchors[f.k % anchors.length] : { x: size.w / 2, y: size.h * 0.6 };
+        if (!f.home && anchors.length) f.home = anchors[f.k % anchors.length];
+        const a = f.home ?? { x: size.w / 2, y: size.h * 0.6 };
         const w = windAt(t, a.x);
         const x = a.x + Math.sin(t / (1700 / f.s) + f.ph) * f.r + w * 4;
         const y = a.y + Math.cos(t / (2300 / f.s) + f.ph * 1.7) * f.r * 0.6 - 6;
@@ -676,7 +681,22 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.lineCap = "round";
 
-      const items = [...flowersRef.current]
+      /* queue newcomers so they sprout one by one, in a scattered order */
+      const born = sproutRef.current;
+      const newcomers = flowersRef.current.filter((f) => !born.has(f.strokes));
+      if (newcomers.length) {
+        const gap = Math.min(180, 4500 / newcomers.length); // big gardens finish in about 4.5s
+        newcomers.sort((a, b) => (hashId(a.id) % 997) - (hashId(b.id) % 997));
+        for (const f of newcomers) {
+          if (f.id.startsWith("l") && f.t !== undefined) { born.set(f.strokes, f.t); continue; } // your own: right away
+          const at = Math.max(now + 250, nextSproutRef.current);
+          born.set(f.strokes, at);
+          nextSproutRef.current = at + gap;
+        }
+      }
+
+      const items = flowersRef.current
+        .filter((f) => reduce || now >= born.get(f.strokes)!)
         .sort((a, b) => a.v - b.v)
         .map((f) => {
           const depth = (f.v + 1) / 2; // 0 = back, 1 = front
@@ -687,6 +707,13 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
             y: meadowTop + depth * (meadowBot - meadowTop),
           };
         });
+
+      /* spots the fireflies can settle on: every flower, sprouted or not */
+      anchors = flowersRef.current.map((f) => {
+        const depth = (f.v + 1) / 2;
+        const px = unitH * (inWindow ? 0.32 : 0.25) * (0.6 + 0.4 * depth);
+        return { x: size.w * 0.5 + f.u * size.w * 0.44, y: meadowTop + depth * (meadowBot - meadowTop) - px * 0.55 };
+      });
 
       let hover: string | null = null;
       const ptr = pointerRef.current;
@@ -713,12 +740,18 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
         ptr.vx *= 0.85;
       }
 
-      anchors = items.map((it) => ({ x: it.x, y: it.y - it.px * 0.55 }));
-
       for (const { f, px, x, y } of items) {
-        let s = 1;
-        if (f.t !== undefined) s = easeOutBack(clamp((now - f.t) / 900, 0, 1));
-        if (hover === f.id) s *= 1.15;
+        /* growth: a soil mound appears, the stem shoots up, then the flower fills out */
+        const age = reduce ? 1 : clamp((now - born.get(f.strokes)!) / 1000, 0, 1);
+        const rise = easeOutBack(clamp((age - 0.12) / 0.7, 0, 1));
+        const open = 0.3 + 0.7 * easeOutBack(clamp((age - 0.35) / 0.65, 0, 1));
+        const s = hover === f.id ? 1.15 : 1;
+        if (age < 1) {
+          ctx.fillStyle = `rgba(139, 101, 82, ${(0.55 * Math.min(1, age * 8) * (1 - age)).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y + 1, px * 0.17, px * 0.06, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
 
         let push = 0;
         const st = pushRef.current.get(f.id);
@@ -736,13 +769,13 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
 
         ctx.fillStyle = "rgba(60, 110, 80, 0.15)";
         ctx.beginPath();
-        ctx.ellipse(x, y + 1, px * 0.11 * s, px * 0.035 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 1, px * 0.11 * s * rise, px * 0.035 * s * rise, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.save();
         ctx.translate(x, y);
         ctx.transform(1, 0, -lean, 1, 0, 0);
         ctx.rotate(lean * 0.35 + flutter);
-        ctx.scale(s, s);
+        ctx.scale(s * open, s * rise);
         ctx.drawImage(getSprite(f, px), -px / 2, -px * 0.96, px, px);
         ctx.restore();
       }

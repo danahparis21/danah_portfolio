@@ -2,366 +2,344 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { CONTACT_KEYS, type ContactKey } from "./contacts";
 import { getEffectiveVolume } from "@/utils/sound";
 
-/* ── real MP3 sound effects ── */
-let hoverAudio: HTMLAudioElement | null = null;
-let clickAudio: HTMLAudioElement | null = null;
-let hoverStopTimer: ReturnType<typeof setTimeout> | null = null;
-let hoverFadeTimer: ReturnType<typeof setTimeout> | null = null;
-let isFading = false;
+/* links come from your contacts file, matched by id/label */
+const find = (re: RegExp) => CONTACT_KEYS.find((k) => re.test(`${k.id} ${k.label}`.toLowerCase()));
+const mail = find(/mail/);
 
-const ensureHoverAudio = () => {
-  if (!hoverAudio) {
-    hoverAudio = new Audio("/assets/sounds/hover-keyboard.mp3");
-    hoverAudio.loop = true;
-    hoverAudio.volume = 0.5;
-  }
-  return hoverAudio;
+type Def = {
+  id: string; cap: string; glyph: string; x: number; z: number; w?: number; h: number;
+  color: string; ink: string; rate: number; data?: ContactKey; title: string; text: string; action?: string;
 };
 
-/** Called when pointer enters any key — starts or continues the hover sound. */
-const onKeyHoverIn = () => {
-  try {
-    const eff = getEffectiveVolume();
-    if (eff === 0) return;
+const bare = (href?: string) => href?.replace(/^(mailto|tel):/, "").split("?")[0] ?? "";
 
-    // Cancel any pending stop or fade
-    if (hoverStopTimer) { clearTimeout(hoverStopTimer); hoverStopTimer = null; }
-    if (hoverFadeTimer) { clearTimeout(hoverFadeTimer); hoverFadeTimer = null; }
-    isFading = false;
+const KEYS: Def[] = [
+  { id: "email", cap: "EMAIL", glyph: "@", x: -1.68, z: -0.6, h: 0.42, color: "#fbf7f5", ink: "#b47690", rate: 1, data: mail, title: "Email me", text: bare(mail?.href), action: "Write an email" },
+  { id: "linkedin", cap: "LINKEDIN", glyph: "in", x: -0.56, z: -0.6, h: 0.5, color: "#fbd3e0", ink: "#b47690", rate: 0.92, data: find(/linked/), title: "Mica Danah Paris", text: "Let's connect professionally.", action: "Open LinkedIn" },
+  { id: "github", cap: "GITHUB", glyph: "</>", x: 0.56, z: -0.6, h: 0.42, color: "#fdeaf1", ink: "#b47690", rate: 1.08, data: find(/git/), title: "@danahparis21", text: "See what I've been building.", action: "Open GitHub" },
+  { id: "heart", cap: "", glyph: "", x: 1.68, z: -0.6, h: 0.48, color: "#ffc9da", ink: "#b47690", rate: 1.3, data: find(/asmr|heart/), title: "Spam button", text: "" },
+  { id: "resume", cap: "RESUME", glyph: "CV", x: -1.68, z: 0.6, h: 0.46, color: "#f6c0d2", ink: "#b47690", rate: 0.86, data: find(/resume|cv/), title: "My resume", text: "A quick look at my work.", action: "Download" },
+  { id: "call", cap: "CALL", glyph: "✆", x: -0.56, z: 0.6, h: 0.4, color: "#fbf7f5", ink: "#b47690", rate: 1.15, data: find(/call|tel|phone/), title: "Call me", text: bare(find(/call|tel|phone/)?.href), action: "Call now" },
+  { id: "hire", cap: "", glyph: "Let's work together", x: 1.12, z: 0.6, w: 2.12, h: 0.55, color: "#f59dbc", ink: "#b47690", rate: 0.75, data: mail, title: "Let's work together!", text: bare(mail?.href), action: "Email me" },
+];
 
-    const audio = ensureHoverAudio();
-    audio.volume = 0.5 * eff;
-
-    if (audio.paused) {
-      audio.currentTime = 0;
-      audio.play().catch(() => { });
-    }
-
-    // If parked on one key for 2s, gently fade out
-    hoverFadeTimer = setTimeout(() => {
-      if (!hoverAudio || hoverAudio.paused) return;
-      isFading = true;
-      const step = () => {
-        if (!isFading || !hoverAudio || hoverAudio.paused) return;
-        if (hoverAudio.volume > 0.03) {
-          hoverAudio.volume = Math.max(0, hoverAudio.volume - 0.03);
-          requestAnimationFrame(step);
-        } else {
-          hoverAudio.pause();
-          hoverAudio.currentTime = 0;
-          hoverAudio.volume = 0.5;
-          isFading = false;
-        }
-      };
-      step();
-    }, 200);
-  } catch { }
-};
-
-/** Called when pointer leaves a key — stops after a tiny grace period. */
-const onKeyHoverOut = () => {
-  if (hoverStopTimer) clearTimeout(hoverStopTimer);
-  hoverStopTimer = setTimeout(() => {
-    if (hoverFadeTimer) { clearTimeout(hoverFadeTimer); hoverFadeTimer = null; }
-    isFading = false;
-    if (hoverAudio && !hoverAudio.paused) {
-      hoverAudio.pause();
-      hoverAudio.currentTime = 0;
-      hoverAudio.volume = 0.5;
-    }
-  }, 60); // 60ms grace so key-to-key sweeps stay seamless
-};
-
-const playClickSound = () => {
-  try {
-    const eff = getEffectiveVolume();
-    if (eff === 0) return;
-    if (!clickAudio) clickAudio = new Audio("/assets/sounds/keyboard-click.mp3");
-    clickAudio.currentTime = 0;
-    clickAudio.volume = 0.6 * eff;
-    clickAudio.play().catch(() => { });
-  } catch { }
-};
-
-/* feel constants */
-const KEY = 1.02;
-const GAP = 0.18;
-const PRESS_DEPTH = 0.16;
-const HOVER_LIFT = 0.05;
-const SPRING = 20;
-
-const TONES = {
-  pink: { cap: "#f6b8cc", text: "#ffffff", glass: false },
-  cream: { cap: "#f5efe8", text: "#7a6b70", glass: false },
-  glass: { cap: "#ffffff", text: "#b04d74", glass: true },
-} as const;
-
-function useLabelTexture(k: ContactKey) {
-  return useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const g = c.getContext("2d");
-    if (!g) return new THREE.CanvasTexture(c);
-    const t = TONES[k.tone];
-    g.fillStyle = t.text;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.font = `700 ${k.glyph.length > 2 ? 74 : 96}px -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif`;
-    g.fillText(k.glyph, 128, 112);
-    g.font = `600 28px -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif`;
-    g.globalAlpha = 0.88;
-    g.fillText(k.label, 128, 200);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    return tex;
-  }, [k]);
+const sounds: Record<string, HTMLAudioElement> = {};
+let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+function play(src: string, volume: number, rate = 1) {
+  const v = volume * getEffectiveVolume();
+  if (!v) return;
+  const a = (sounds[src] ??= new Audio(`/assets/sounds/${src}.mp3`));
+  a.preservesPitch = false;
+  a.playbackRate = rate;
+  a.volume = Math.min(1, v);
+  a.currentTime = 0;
+  a.play().catch(() => { });
 }
 
-function Key({ k, x, z, hovered, onHover, onPress }: {
-  k: ContactKey; x: number; z: number; hovered: boolean;
-  onHover: (id: string | null) => void; onPress: (k: ContactKey) => void;
-}) {
-  const g = useRef<THREE.Group | null>(null);
-  const pressedUntil = useRef(0);
-  const clock = useThree((state) => state.clock);
-  const tex = useLabelTexture(k);
-  const t = TONES[k.tone];
+/* tapered, rounded keycap */
+function capGeometry(w: number, h: number, d: number) {
+  const g = new RoundedBoxGeometry(w, h, d, 5, 0.12);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const t = p.getY(i) / h + 0.5;
+    p.setX(i, p.getX(i) * (1 - (0.18 / w) * t));
+    p.setZ(i, p.getZ(i) * (1 - (0.18 / d) * t));
+  }
+  return g;
+}
+
+function labelTexture(k: Def, w: number) {
+  const c = document.createElement("canvas");
+  c.width = Math.round(256 * w);
+  c.height = 256;
+  const g = c.getContext("2d")!;
+  g.fillStyle = k.ink;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = `700 ${k.id === "hire" ? 52 : 100}px system-ui, sans-serif`;
+  g.fillText(k.glyph, c.width / 2, k.cap ? 108 : 128, c.width - 30);
+  g.font = "600 30px system-ui, sans-serif";
+  g.fillText(k.cap, c.width / 2, 204);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+const heartShape = new THREE.Shape()
+  .moveTo(0, -0.2)
+  .bezierCurveTo(-0.36, 0.02, -0.2, 0.3, 0, 0.11)
+  .bezierCurveTo(0.2, 0.3, 0.36, 0.02, 0, -0.2);
+
+function Key({ k, active, reduced, onPress }: { k: Def; active: boolean; reduced: boolean; onPress: (k: Def) => void }) {
+  const ref = useRef<THREE.Group>(null);
+  const mat = useRef<THREE.MeshPhysicalMaterial>(null);
+  const s = useRef({ v: 0, hover: false, until: 0 });
+  const w = k.w ?? 1;
+  const geo = useMemo(() => capGeometry(w, k.h, 1), [w, k.h]);
+  const tex = useMemo(() => labelTexture(k, w), [k, w]);
+  const glass = k.id === "heart";
 
   useFrame(({ clock }, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const group = g.current;
-    if (!group) return;
-    const down = clock.elapsedTime < pressedUntil.current;
-    const target = down ? -PRESS_DEPTH : hovered ? HOVER_LIFT : 0;
-    group.position.y += (target - group.position.y) * (1 - Math.exp(-SPRING * dt));
+    const g = ref.current;
+    if (!g) return;
+    const dt = Math.min(delta, 1 / 30);
+    const st = s.current;
+    const target = clock.elapsedTime < st.until ? -0.2 : st.hover ? -0.07 : 0;
+    st.v += ((target - g.position.y) * 420 - st.v * (reduced ? 42 : 19)) * dt;
+    g.position.y += st.v * dt;
+    if (mat.current) mat.current.emissiveIntensity = THREE.MathUtils.damp(mat.current.emissiveIntensity, active ? 0.08 : st.hover ? 0.05 : 0, 10, dt);
   });
+  const clock = useThree((state) => state.clock);
 
   return (
-    <group position={[x, 0.42, z]}>
+    <group position={[k.x, 0, k.z]}>
+      {/* socket: reads as shadow and separation */}
+      <RoundedBox args={[w + 0.08, 0.03, 1.08]} radius={0.012} position-y={0.3}>
+        <meshStandardMaterial color="#e6b3c4" roughness={0.9} />
+      </RoundedBox>
       <group
-        ref={g}
+        ref={ref}
         onPointerOver={(e) => {
           e.stopPropagation();
-          onHover(k.id);
-          onKeyHoverIn();
+          s.current.hover = true;
+          document.body.style.cursor = "pointer";
+          play("hover-keyboard", 0.3, k.rate);
+          clearTimeout(hoverTimer);
+          hoverTimer = setTimeout(() => sounds["hover-keyboard"]?.pause(), 220);
         }}
         onPointerOut={() => {
-          onHover(null);
-          onKeyHoverOut();
+          s.current.hover = false;
+          document.body.style.cursor = "auto";
         }}
         onClick={(e) => {
           e.stopPropagation();
-          playClickSound();
-          pressedUntil.current = clock.elapsedTime + 0.16;
+          s.current.until = clock.elapsedTime + 0.12;
           onPress(k);
         }}
       >
-        {/* skirt */}
-        <RoundedBox args={[KEY, 0.42, KEY]} radius={0.14} smoothness={5} position-y={0.06}>
-          {t.glass ? (
-            <meshPhysicalMaterial color={t.cap} transmission={0.92} thickness={0.6} roughness={0.08} ior={1.45} clearcoat={1} />
-          ) : (
-            <meshPhysicalMaterial color={t.cap} roughness={0.22} clearcoat={1} clearcoatRoughness={0.08} sheen={0.4} />
-          )}
-        </RoundedBox>
-        {/* dished top */}
-        <RoundedBox args={[KEY * 0.82, 0.08, KEY * 0.82]} radius={0.04} smoothness={4} position-y={0.29}>
-          {t.glass ? (
-            <meshPhysicalMaterial color={t.cap} transmission={0.85} thickness={0.3} roughness={0.05} clearcoat={1} />
-          ) : (
-            <meshPhysicalMaterial color={t.cap} roughness={0.15} clearcoat={1} clearcoatRoughness={0.05} />
-          )}
-        </RoundedBox>
-        {t.glass && (
-          <mesh position-y={-0.02}>
-            <boxGeometry args={[0.42, 0.22, 0.42]} />
-            <meshStandardMaterial color="#f7d36b" roughness={0.4} />
+        <group position-y={0.32 + k.h / 2}>
+          <mesh geometry={geo}>
+            <meshPhysicalMaterial ref={mat} color={k.color} emissive="#ff6fa3" emissiveIntensity={0}
+              roughness={glass ? 0.05 : 0.2} clearcoat={1} clearcoatRoughness={0.05}
+              transparent={glass} opacity={glass ? 0.5 : 1} depthWrite={!glass} />
           </mesh>
-        )}
-        <mesh position-y={0.336} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[KEY * 0.74, KEY * 0.74]} />
-          <meshBasicMaterial map={tex} transparent toneMapped={false} />
-        </mesh>
+          {glass && (
+            <mesh rotation-x={-Math.PI / 2} position-y={k.h / 2 + 0.01} scale={1.3}>
+              <extrudeGeometry args={[heartShape, { depth: 0.04, bevelSize: 0.02, bevelThickness: 0.02 }]} />
+              <meshPhysicalMaterial color="#ffffff" roughness={0.15} clearcoat={1} />
+            </mesh>
+          )}
+          <mesh position-y={k.h / 2 + (glass ? 0.002 : 0.004)} rotation-x={-Math.PI / 2}>
+            <planeGeometry args={[w - 0.24, 0.76]} />
+            <meshBasicMaterial map={tex} transparent toneMapped={false} depthWrite={false} />
+          </mesh>
+        </group>
       </group>
     </group>
   );
 }
 
-function Board({ hoverId, setHoverId, onPress }: {
-  hoverId: string | null; setHoverId: (id: string | null) => void; onPress: (k: ContactKey) => void;
-}) {
-  const rig = useRef<THREE.Group | null>(null);
+function openLink(k: Def | null) {
+  const d = k?.data;
+  if (!k?.action || !d?.href) return;
+  const a = document.createElement("a");
+  a.href = d.href;
+  if (d.external) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+  if (d.download) a.download = d.download;
+  a.click();
+}
+
+function Actions({ k }: { k: Def | null }) {
+  const d = k?.data;
+  if (!k?.action || !d?.href) return null;
+  return (
+    <div className="flex justify-center gap-2 text-xs font-bold">
+      {k.id === "resume" && (
+        <a href={d.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#e8789f] px-4 py-2 text-[#a02d5c]">View</a>
+      )}
+      <a href={d.href} download={d.download || undefined} target={d.external ? "_blank" : undefined} rel="noopener noreferrer"
+        className="rounded-full bg-[#e8789f] px-4 py-2 text-white">{k.action}</a>
+    </div>
+  );
+}
+
+function screenTexture(k: Def | null) {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 512;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fff0f5";
+  g.fillRect(0, 0, 1024, 512);
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = "#a25c7a";
+  g.font = "700 64px ui-monospace, Menlo, monospace";
+  g.fillText(k ? k.title : "hello, visitor ♡", 512, 180, 940);
+  g.font = "500 44px ui-monospace, Menlo, monospace";
+  g.fillText(k ? k.text : "Press a key to say hi.", 512, 280, 940);
+  if (k?.action && k.data?.href) {
+    g.fillStyle = "#cc7798";
+    g.font = "700 36px ui-monospace, Menlo, monospace";
+    g.fillText(`[ ${k.action} ]`, 512, 400, 940);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function MonitorScreen({ k }: { k: Def | null }) {
+  const tex = useMemo(() => screenTexture(k), [k]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return (
+    <mesh position-z={0.225} onClick={(e) => { e.stopPropagation(); openLink(k); }}>
+      <planeGeometry args={[2.88, 1.44]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
+  );
+}
+
+function Scene({ active, compact, reduced, onPress }: { active: Def | null; compact: boolean; reduced: boolean; onPress: (k: Def) => void }) {
+  const rig = useRef<THREE.Group>(null);
+  const kick = useRef({ y: 0, v: 0 });
+  const { camera, size } = useThree();
+
+  useEffect(() => {
+    const dist = Math.max(compact ? 7 : 9.4, 9.4 / (size.width / size.height));
+    const ty = compact ? 0 : 0.7, tz = compact ? 0 : -0.6;
+    camera.position.set(0, ty + dist * 0.6, tz + dist * 0.8);
+    camera.lookAt(0, ty, tz);
+  }, [camera, size, compact]);
+
   useFrame(({ pointer }, delta) => {
-    const group = rig.current;
-    if (!group) return;
-    const a = 1 - Math.exp(-4 * Math.min(delta, 0.05));
-    group.rotation.x += (-0.12 - pointer.y * 0.12 - group.rotation.x) * a;
-    group.rotation.y += (pointer.x * 0.25 - 0.35 - group.rotation.y) * a;
+    const g = rig.current;
+    if (!g) return;
+    const dt = Math.min(delta, 1 / 30);
+    const q = kick.current;
+    q.v += (-q.y * 300 - q.v * 14) * dt;
+    q.y += q.v * dt;
+    g.position.y = q.y;
+    if (reduced) return;
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -pointer.y * 0.04, 4, dt);
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, pointer.x * 0.1 - 0.18, 4, dt);
   });
 
-  const cols = 3;
-  const rows = 2;
-  const step = KEY + GAP;
-  const w = cols * step + 0.35;
-  const d = rows * step + 0.35;
-
   return (
-    <group ref={rig}>
-      <RoundedBox args={[w, 0.5, d]} radius={0.22} smoothness={6}>
-        <meshPhysicalMaterial color="#f4b3c8" roughness={0.18} clearcoat={1} clearcoatRoughness={0.06} />
+    <group ref={rig} rotation-y={-0.18}>
+      <RoundedBox args={[4.8, 0.56, 2.7]} radius={0.26} smoothness={6}>
+        <meshPhysicalMaterial color="#fad6e1" roughness={0.16} clearcoat={1} clearcoatRoughness={0.04} />
       </RoundedBox>
-      {/* cable stub */}
-      <mesh position={[0, 0, -d / 2 - 0.15]} rotation-x={Math.PI / 2}>
-        <cylinderGeometry args={[0.09, 0.09, 0.4, 20]} />
-        <meshPhysicalMaterial color="#d9d4d6" metalness={0.8} roughness={0.25} />
+      <RoundedBox args={[4.55, 0.08, 2.45]} radius={0.035} position-y={0.255}>
+        <meshPhysicalMaterial color="#f5c9d8" roughness={0.55} />
+      </RoundedBox>
+      {/* little status light */}
+      <mesh position={[-2, 0, 1.36]}>
+        <sphereGeometry args={[0.045, 16, 16]} />
+        <meshBasicMaterial color={active ? "#ff2f7d" : "#ffffff"} />
       </mesh>
-      <mesh position={[0, 0, -d / 2 - 1.3]} rotation-x={Math.PI / 2}>
-        <cylinderGeometry args={[0.065, 0.065, 2, 16]} />
-        <meshPhysicalMaterial color="#f29ab8" roughness={0.3} clearcoat={0.8} />
-      </mesh>
-      {CONTACT_KEYS.map((k, i) => (
-        <Key
-          key={k.id}
-          k={k}
-          x={((i % cols) - (cols - 1) / 2) * step}
-          z={(Math.floor(i / cols) - (rows - 1) / 2) * step}
-          hovered={hoverId === k.id}
-          onHover={setHoverId}
-          onPress={onPress}
-        />
+      {KEYS.map((k) => (
+        <Key key={k.id} k={k} reduced={reduced} active={active?.id === k.id}
+          onPress={(key) => { if (!reduced) kick.current.v -= 0.7; onPress(key); }} />
       ))}
+      {!compact && (
+        <group position={[0, 1.2, -2.15]} rotation-x={-0.42}>
+          <RoundedBox args={[3.2, 1.72, 0.42]} radius={0.18} smoothness={5}>
+            <meshPhysicalMaterial color="#fde5ed" roughness={0.18} clearcoat={1} />
+          </RoundedBox>
+          <MonitorScreen k={active} />
+          <mesh position={[0, -1.05, -0.05]}>
+            <cylinderGeometry args={[0.16, 0.34, 0.45, 24]} />
+            <meshPhysicalMaterial color="#f6c0d2" roughness={0.25} clearcoat={1} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }
 
-function CameraFit() {
-  const { camera, size } = useThree();
-  useEffect(() => {
-    const aspect = size.width / size.height;
-    // Perfectly proportioned camera distance (slightly more compact)
-    const fit = 1 + Math.max(0, 1.25 - aspect) * 0.45;
-    camera.position.set(0, 5.4 * fit, 4.8 * fit);
-    camera.lookAt(0, 0, 0.15);
-  }, [camera, size.width, size.height]);
-  return null;
-}
-
-function openContact(k: ContactKey) {
-  // If it's the ASMR key, don't open any link!
-  if (!k.href) return;
-  const a = document.createElement("a");
-  a.href = k.href;
-  if (k.external) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
-  if (k.download) a.download = k.download;
-  a.click();
-}
-
 export function ContactNumpad() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [hoverId, setHoverId] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
-  const [isInView, setIsInView] = useState(false);
-  const hovered = CONTACT_KEYS.find((k) => k.id === hoverId);
+  const [active, setActive] = useState<Def | null>(null);
+  const [inView, setInView] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [reduced, setReduced] = useState(false);
 
-  // Stop 3D rendering pipeline completely when Contact section is off-screen
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setIsInView(entry.isIntersecting);
-      },
-      { threshold: 0.05, rootMargin: "120px 0px 120px 0px" }
-    );
-
-    io.observe(section);
-    return () => io.disconnect();
+    const narrow = window.matchMedia("(max-width: 767px)");
+    const sync = () => setCompact(narrow.matches);
+    sync();
+    narrow.addEventListener("change", sync);
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: "120px" });
+    if (sectionRef.current) io.observe(sectionRef.current);
+    return () => {
+      io.disconnect();
+      narrow.removeEventListener("change", sync);
+      document.body.style.cursor = "auto";
+    };
   }, []);
 
-  useEffect(() => {
-    document.body.style.cursor = hoverId ? "pointer" : "auto";
-    return () => { document.body.style.cursor = "auto"; };
-  }, [hoverId]);
+  const press = (k: Def) => {
+    setActive(k);
+    play("keyboard-click", 0.6, k.rate);
+  };
 
   return (
-    <section ref={sectionRef} id="contact" className="relative scroll-mt-12 overflow-hidden bg-white py-16 sm:py-24">
-      <style>{`
-        .ct-pill {
-          position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .45rem;
-          border-radius: 9999px; border: 1px solid rgba(148,163,184,.45); padding: .5rem 1rem;
-          font-size: 13.5px; font-weight: 500; color: #334155; white-space: nowrap;
-          background: linear-gradient(180deg, #fff, #f6f7f9);
-          box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(15,23,42,.05), 0 4px 12px -6px rgba(15,23,42,.2);
-        }
-        .ct-chip { padding: .28rem .75rem; font-size: 12px; }
-        .ct-grad {
-          background: linear-gradient(135deg, #0b0b10 10%, #4a1236 50%, #f0568f 100%);
-          -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-      `}</style>
+    <section ref={sectionRef} id="contact" className="relative scroll-mt-12 overflow-hidden bg-white py-16 sm:py-24 lg:pt-8">
+      <div aria-hidden className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(circle at 50% 62%, rgba(255,190,214,.45), transparent 55%)" }} />
 
-      {/* Ambient pastel gradient blobs for subtle warmth */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
-        <div className="absolute left-[15%] top-[20%] h-[380px] w-[380px] rounded-full bg-[#ffc9dc] opacity-30 blur-3xl" />
-        <div className="absolute right-[15%] top-[25%] h-[420px] w-[420px] rounded-full bg-[#d9ccff] opacity-25 blur-3xl" />
-        <div className="absolute left-[40%] bottom-[10%] h-[340px] w-[340px] rounded-full bg-[#ffe3cc] opacity-20 blur-3xl" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-
-        {/* Section Header */}
-        <div className="mb-4 space-y-3 text-center sm:text-left">
-          <span className="ct-pill ct-chip">
-            <span className="h-2 w-2 rounded-full bg-pink-400" />
-            <span>Get in Touch</span>
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-12">
+        <div className="space-y-5 text-center lg:col-span-5 lg:self-start lg:pt-10 lg:text-left">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700">
+            <span className="h-2 w-2 rounded-full bg-pink-400" /> Get in Touch
           </span>
-          <h2 className="text-4xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight text-slate-900">
-            Let&apos;s <span className="ct-grad">Connect!</span>
+          <h2 className="text-5xl font-extrabold leading-[0.98] tracking-tight text-slate-900 sm:text-7xl lg:text-[clamp(5rem,8.2vw,7.5rem)]">
+            Let&apos;s <span className="ct-grad bg-gradient-to-br from-slate-950 via-[#4a1236] to-[#f0568f] bg-clip-text text-transparent">Connect!</span>
           </h2>
-          <p className="max-w-lg text-base sm:text-lg text-slate-500">
-            I&apos;d love to hear from you and am excited to collaborate. Click a key to open my links, get my number, or send an email—or just hover around for some satisfying sounds!
+          <p className="mx-auto max-w-lg text-base text-slate-500 sm:text-2xl lg:mx-0">
+            I&apos;d love to hear from you and am excited to collaborate. Press a key to see my links, number or email.
           </p>
         </div>
 
-        {/* Floating 3D Numpad Stage (Compact & Floating) */}
-        <div className="relative h-[460px] sm:h-[540px] lg:h-[580px] w-full" data-scene-ready={ready ? "" : undefined}>
-          <Canvas
-            frameloop={isInView ? "always" : "never"}
-            dpr={[1, 1.5]}
-            camera={{ position: [0, 5.4, 4.8], fov: 32 }}
-            gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
-            onCreated={({ camera }) => {
-              camera.lookAt(0, 0, 0.15);
-              requestAnimationFrame(() => setReady(true));
-            }}
-          >
-            <CameraFit />
-            <ambientLight intensity={0.7} />
-            <directionalLight position={[3, 8, 5]} intensity={1.35} />
-            <Environment resolution={256}>
-              <Lightformer intensity={3} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
-              <Lightformer intensity={1.4} color="#ffd6e4" position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
-              <Lightformer intensity={1.2} color="#e6ecff" position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
-            </Environment>
-            <Board hoverId={hoverId} setHoverId={setHoverId} onPress={openContact} />
-            <ContactShadows frames={1} position={[0, -0.6, 0]} opacity={0.32} scale={12} blur={3} far={2.5} color="#b0607e" />
-          </Canvas>
 
-          {/* Floating Pill Tooltip */}
-          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 ct-pill ct-chip shadow-md transition-all duration-200">
-            <span className="text-slate-700 font-semibold text-xs sm:text-sm">
-              {hovered ? `${hovered.label} · ${hovered.hint}` : "Tap or click a key to contact me!"}
-            </span>
+        <div className="min-w-0 lg:col-span-7">
+          <div className="relative h-[340px] w-full md:h-[620px]">
+            <Canvas frameloop={inView ? "always" : "never"} dpr={[1, 1.5]} camera={{ fov: 32 }} gl={{ antialias: true, alpha: true }}>
+              <ambientLight intensity={0.6} />
+              <directionalLight position={[3, 8, 5]} intensity={1.3} />
+              <Environment resolution={256} frames={1}>
+                <Lightformer intensity={3} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
+                <Lightformer intensity={1.6} color="#ffc2d8" position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+                <Lightformer intensity={1.2} color="#e6ecff" position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+              </Environment>
+              <Scene active={active} compact={compact} reduced={reduced} onPress={press} />
+              <ContactShadows frames={1} position={[0, -0.42, 0]} opacity={0.4} scale={12} blur={2.4} far={2} color="#b0607e" />
+            </Canvas>
+          </div>
+
+          {/* current info (read aloud by screen readers; visible on phones) and its buttons */}
+          <div aria-live="polite" className="mb-4 flex min-h-[72px] flex-col items-center justify-center gap-2 text-center">
+            <p className={compact ? "text-sm text-slate-700" : "sr-only"}>{active ? [active.title, active.text].filter(Boolean).join(" · ") : "Press a key to say hi."}</p>
+            <Actions k={active} />
+          </div>
+
+          <div className="flex flex-col items-center gap-2 text-xs font-semibold text-slate-700">
+            {KEYS.map((k) => (
+              <button key={k.id} type="button" onClick={() => press(k)} aria-pressed={active?.id === k.id}
+                className="sr-only rounded-full border border-pink-200 focus:not-sr-only focus:px-3 focus:py-1.5">
+                {k.id === "hire" ? k.glyph : k.id === "heart" ? "Spam button" : k.cap}
+              </button>
+            ))}
           </div>
         </div>
-
       </div>
     </section>
   );

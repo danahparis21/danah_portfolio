@@ -11,6 +11,20 @@ import {
   Compass,
   ArrowRight,
   MousePointer2,
+  BrainCircuit,
+  Cpu,
+  Code2,
+  Layers,
+  Database,
+  Container,
+  PenTool,
+  Palette,
+  GitBranch,
+  Server,
+  Terminal,
+  Smartphone,
+  Sparkles,
+  Globe,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import { BLOG_POSTS } from "@/data/blogsData";
@@ -739,12 +753,47 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
                   {"note" in s && <p className="text-sm text-slate-500">{s.note}</p>}
                 </div>
               </div>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {s.items.map((it, j) => (
-                  <span key={it} className="ha-pill ha-chip" style={{ "--i": j } as React.CSSProperties}>
-                    <span>{it}</span>
-                  </span>
-                ))}
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                {s.items.map((it, j) => {
+                  const Icon =
+                    it === "MediaPipe" || it === "MobileNetV2" || it === "TensorFlow"
+                      ? BrainCircuit
+                      : it === "LSTM" || it === "scikit-learn"
+                      ? Cpu
+                      : it === "React Native" || it === "Expo"
+                      ? Smartphone
+                      : it === "React.js" || it === "Tailwind CSS"
+                      ? Layers
+                      : it === "Laravel"
+                      ? Server
+                      : it === "Docker"
+                      ? Container
+                      : it === "Figma"
+                      ? PenTool
+                      : it === "Canva"
+                      ? Palette
+                      : it === "MySQL" || it === "Supabase"
+                      ? Database
+                      : it === "Git & GitHub"
+                      ? GitBranch
+                      : it === "XAMPP"
+                      ? Server
+                      : it === "HTML/CSS"
+                      ? Globe
+                      : it === "Python" || it === "JavaScript"
+                      ? Terminal
+                      : Code2;
+                  return (
+                    <span
+                      key={it}
+                      className="ha-pill !px-3.5 !py-1.5 !text-[13px] sm:!text-sm font-medium"
+                      style={{ "--i": j } as React.CSSProperties}
+                    >
+                      <Icon className="h-3.5 w-3.5 text-pink-500 shrink-0" />
+                      <span>{it}</span>
+                    </span>
+                  );
+                })}
               </div>
             </div>
           ))}

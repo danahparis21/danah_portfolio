@@ -68,7 +68,7 @@ const FolderIcon: React.FC = () => {
   return (
     <svg
       viewBox="0 0 120 94"
-      className="w-full drop-shadow-[0_10px_12px_rgba(236,120,160,0.3)]"
+      className="w-full overflow-visible"
       aria-hidden
     >
       <defs>
@@ -134,6 +134,15 @@ const DraggableFolder: React.FC<{
           }
         }}
         aria-label={`Open ${label}`}
+        ref={(el) => {
+          // inline !important beats any global / dark-mode rule, including ones using !important
+          [el, el?.parentElement].forEach((node) => {
+            node?.style.setProperty("background", "transparent", "important");
+            node?.style.setProperty("border", "0", "important");
+            node?.style.setProperty("box-shadow", "none", "important");
+            node?.style.setProperty("backdrop-filter", "none", "important");
+          });
+        }}
         className={`group flex flex-col items-center outline-none ${isSm ? "w-20 gap-1" : "w-28 gap-1.5"
           }`}
       >
@@ -801,6 +810,26 @@ const AsciiFlower: React.FC<{
     let pidx = new Int32Array(0);
     let kbuf = new Float32Array(0);
 
+    /* Farthest the flower head ever reaches (sideways and upward) over a full spin,
+       measured in model units with the same tilt + perspective used when drawing */
+    const reachAt = (yOffset: number) => {
+      const c = Math.cos(0.38), s0 = Math.sin(0.38);
+      let side = 0, top = 0;
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 18) {
+        const cs = Math.cos(a), sn = Math.sin(a);
+        for (let i = 0; i < cloud.n; i += 3) {
+          const x1 = cloud.x[i] * cs + cloud.z[i] * sn;
+          const z1 = -cloud.x[i] * sn + cloud.z[i] * cs;
+          const y2 = cloud.y[i] * c - z1 * s0;
+          const s = 6 / (6 - (z1 * c + cloud.y[i] * s0));
+          side = Math.max(side, Math.abs(x1) * s);
+          top = Math.max(top, (y2 + yOffset) * s);
+        }
+      }
+      return { side, top };
+    };
+    let fit = Infinity;
+
     const resize = () => {
       const r = wrap.getBoundingClientRect();
       w = r.width; h = r.height;
@@ -816,6 +845,8 @@ const AsciiFlower: React.FC<{
       zbuf = new Float32Array(cols * rows);
       pidx = new Int32Array(cols * rows);
       kbuf = new Float32Array(cols * rows);
+      const reach = reachAt(w < 640 ? -0.14 : w < 1024 ? -0.3 : -0.46);
+      fit = Math.min((w / 2 - 6) / reach.side, (h / 2 - 6) / reach.top);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -917,11 +948,12 @@ const AsciiFlower: React.FC<{
       const isTablet = w >= 640 && w < 1024;
 
       // Responsive scale (unchanged: the size of the flower stays as you liked it)
-      const scale = isMobile
+      const preferred = isMobile
         ? Math.min(h / 3.2, w / 2.1)
         : isTablet
           ? Math.min(h / 2.85, w / 1.95)
           : Math.min(h / 2.28, w / 1.56);
+      const scale = Math.min(preferred, fit); // never let petals leave the canvas
 
       ctx.clearRect(0, 0, w, h);
       zbuf.fill(-1e9);
@@ -1321,9 +1353,9 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
           </div>
 
           {/* Right Column: Free-Floating 3D Star Lily (forms itself on boot) */}
-          <div className="relative z-10 lg:col-span-6">
+          <div className="relative z-10 lg:col-span-6 overflow-visible">
             <div
-              className="relative h-[250px] sm:h-[380px] lg:h-[700px] w-full"
+              className="relative h-[250px] sm:h-[380px] lg:h-[700px] w-full lg:w-[124%] lg:-ml-[18%]"
               style={{
                 WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
                 maskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
