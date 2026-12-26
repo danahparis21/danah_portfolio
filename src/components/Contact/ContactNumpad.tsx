@@ -212,9 +212,9 @@ function Scene({ active, compact, reduced, onPress }: { active: Def | null; comp
   const { camera, size } = useThree();
 
   useEffect(() => {
-    const dist = Math.max(compact ? 7 : 9.4, 9.4 / (size.width / size.height));
+    const dist = Math.max(compact ? 6.6 : 9.4, 9.4 / (size.width / size.height));
     const ty = compact ? 0 : 0.7, tz = compact ? 0 : -0.6;
-    camera.position.set(0, ty + dist * 0.6, tz + dist * 0.8);
+    camera.position.set(0, ty + dist * (compact ? 0.82 : 0.6), tz + dist * (compact ? 0.58 : 0.8));
     camera.lookAt(0, ty, tz);
   }, [camera, size, compact]);
 
@@ -228,11 +228,11 @@ function Scene({ active, compact, reduced, onPress }: { active: Def | null; comp
     g.position.y = q.y;
     if (reduced) return;
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -pointer.y * 0.04, 4, dt);
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, pointer.x * 0.1 - 0.18, 4, dt);
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, pointer.x * 0.1 + (compact ? 0 : -0.18), 4, dt);
   });
 
   return (
-    <group ref={rig} rotation-y={-0.18}>
+    <group ref={rig} rotation-y={compact ? 0 : -0.18}>
       <RoundedBox args={[4.8, 0.56, 2.7]} radius={0.26} smoothness={6}>
         <meshPhysicalMaterial color="#fad6e1" roughness={0.16} clearcoat={1} clearcoatRoughness={0.04} />
       </RoundedBox>
