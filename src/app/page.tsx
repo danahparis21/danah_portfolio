@@ -107,6 +107,26 @@ export default function Home() {
           {/* Chapter 6: 3D Mechanical Numpad Contact Portal */}
           <ContactNumpad />
 
+          {/* Cute Back to Top Pill */}
+          <div className="relative z-20 -mt-12 flex justify-center pb-8">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 px-5 py-2 text-xs font-semibold text-[#4a1230] shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:brightness-105 active:translate-y-px active:brightness-95"
+              style={{
+                background:
+                  "linear-gradient(180deg, #ffc9db 0%, #ff9bbd 48%, #fb7fa9 52%, #ffa8c6 100%)",
+                boxShadow:
+                  "inset 0 1px 1px rgba(255,255,255,0.9), inset 0 -1px 2px rgba(190,40,100,0.25), 0 8px 16px -6px rgba(244,114,182,0.5)",
+                textShadow: "0 1px 0 rgba(255,255,255,0.55)",
+              }}
+            >
+              <span className="pointer-events-none absolute inset-x-3 top-[2px] h-[44%] rounded-full bg-gradient-to-b from-white/80 to-white/10" />
+              <span className="relative inline-block transition-transform duration-300 group-hover:-translate-y-0.5">&uarr;</span>
+              <span className="relative">Back to top</span>
+            </button>
+          </div>
+
           {/* Translucent Footer credits */}
           <footer className="w-full bg-white/75 py-6 text-center text-xs font-medium text-slate-600 backdrop-blur-md border-t border-slate-200/50">
             &copy; Mica Danah P. Paris &middot; danahparis.inf@gmail.com

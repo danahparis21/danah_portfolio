@@ -7,6 +7,7 @@ import { FileDown, ArrowDown, MapPin } from "lucide-react";
 import { LinkedinIcon } from "@/components/UI/Icons";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import { playUiClick } from "@/utils/sound";
+import { BootSplash, useBootIntro, type BootPhase } from "./BootSplash";
 
 /* Pixel display font for the name, role and statement */
 const pixel = Pixelify_Sans({
@@ -43,20 +44,19 @@ const SOCIALS = [
   },
 ];
 
-/* Boot sequence timeline (seconds after the hero starts booting) */
+/* Entrance order (seconds after the flower lands) */
 const T = {
-  name: 0.3,
-  role: 0.95,
-  statement: 1.65,
-  folders: 1.3,
-  location: 2.4,
-  buttons: 2.2,
-  hud: 0.4,
+  hud: 0,
+  name: 0.05,
+  role: 0.45,
+  location: 0.9,
+  buttons: 1.05,
+  folders: 1.5,
 };
 /* Collaborator cursors */
 const CURSOR_COLOR = "#ec4899"; // one color for every cursor, box and tag
 const CURSOR_NAMES = ["Mica", "Danah", "Paris", "Pixel", "Bot", "AI"];
-const BOOT_MS = 3800; // flower formation time
+const BOOT_MS = 2600; // flower formation time
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /* ------------------------------------------------------------------ */
@@ -762,7 +762,7 @@ function buildFlower(isMobile = false): Cloud {
 /* Character ramp with solid visible glyphs */
 const RAMP = ".:+*x7S8WoW%#@";
 /* Glyphs shown while a point is still assembling */
-const GLITCH = "01#@%&$<>/\\|+=";
+const GLITCH = "·.+*✦·.*";
 
 const hash32 = (n: number) => {
   n = (n ^ 61) ^ (n >>> 16);
@@ -779,9 +779,14 @@ const hash32 = (n: number) => {
 
 const AsciiFlower: React.FC<{
   play: boolean;
+  intro: BootPhase;
   angleLabelRef: React.RefObject<HTMLSpanElement | null>;
   statusRef: React.RefObject<HTMLSpanElement | null>;
-}> = ({ play, angleLabelRef, statusRef }) => {
+}> = ({ play, intro, angleLabelRef, statusRef }) => {
+  const introRef = useRef(intro);
+  useEffect(() => {
+    introRef.current = intro;
+  }, [intro]);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -828,12 +833,33 @@ const AsciiFlower: React.FC<{
       }
       return { side, top };
     };
-    let fit = Infinity;
+
+    const yOffFor = (bw: number) => (bw < 640 ? -0.14 : bw < 1024 ? -0.3 : -0.46);
+    const reaches = new Map<number, { side: number; top: number }>();
+    const reachFor = (off: number) => {
+      let v = reaches.get(off);
+      if (!v) reaches.set(off, (v = reachAt(off)));
+      return v;
+    };
+    /* Where the flower sits inside a box of this size (its resting place in the hero) */
+    const homeIn = (bw: number, bh: number) => {
+      const off = yOffFor(bw);
+      const reach = reachFor(off);
+      const preferred =
+        bw < 640 ? Math.min(bh / 3.2, bw / 2.1)
+          : bw < 1024 ? Math.min(bh / 2.85, bw / 1.95)
+            : Math.min(bh / 2.28, bw / 1.56);
+      const scale = Math.min(preferred, (bw / 2 - 6) / reach.side, (bh / 2 - 6) / reach.top);
+      return { off, scale };
+    };
+    let moveT0 = -1;
+    let dots: ImageData | null = null; // full-screen pixel buffer for the boot particles
 
     const resize = () => {
-      const r = wrap.getBoundingClientRect();
-      w = r.width; h = r.height;
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      const nw = wrap.offsetWidth, nh = wrap.offsetHeight;
+      const nd = Math.min(window.devicePixelRatio || 1, isMobile || introRef.current !== "done" ? 1.5 : 2);
+      if (nw === w && nh === h && nd === dpr) return;
+      w = nw; h = nh; dpr = nd;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
@@ -845,8 +871,6 @@ const AsciiFlower: React.FC<{
       zbuf = new Float32Array(cols * rows);
       pidx = new Int32Array(cols * rows);
       kbuf = new Float32Array(cols * rows);
-      const reach = reachAt(w < 640 ? -0.14 : w < 1024 ? -0.3 : -0.46);
-      fit = Math.min((w / 2 - 6) / reach.side, (h / 2 - 6) / reach.top);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -930,12 +954,23 @@ const AsciiFlower: React.FC<{
         }
         if (bootT0 < 0) bootT0 = now;
         const f = Math.min(1, (now - bootT0) / BOOT_MS);
-        form = f * f * (3 - 2 * f);
+        form = f;
         if (f < 1) setStatus(`FORMING ${String(Math.round(f * 100)).padStart(2, "0")}%`, false);
         else setStatus("ONLINE", true);
       } else {
         setStatus("ONLINE", true);
       }
+      const phase = introRef.current;
+      const full = phase !== "done";
+      if (wrap.offsetWidth !== w || wrap.offsetHeight !== h) resize();
+      let travel = full ? 0 : 1;
+      if (phase === "move") {
+        if (moveT0 < 0) moveT0 = now;
+        const t = Math.min(1, (now - moveT0) / 800);
+        travel = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        form = Math.max(form, travel);
+      }
+      if (moveT0 >= 0 && !full) form = 1;
       const booting = form < 1;
 
       if (!dragging) {
@@ -944,54 +979,111 @@ const AsciiFlower: React.FC<{
       }
 
       const cs = Math.cos(angle), sn = Math.sin(angle);
-      const isMobile = w < 640;
-      const isTablet = w >= 640 && w < 1024;
 
-      // Responsive scale (unchanged: the size of the flower stays as you liked it)
-      const preferred = isMobile
-        ? Math.min(h / 3.2, w / 2.1)
-        : isTablet
-          ? Math.min(h / 2.85, w / 1.95)
-          : Math.min(h / 2.28, w / 1.56);
-      const scale = Math.min(preferred, fit); // never let petals leave the canvas
+      let cx = w / 2, cy = h / 2;
+      let { off: yOffset, scale } = homeIn(w, h);
+      if (full) {
+        // resting place, read from the hero box the flower belongs to
+        const box = wrap.parentElement!.getBoundingClientRect();
+        const home = homeIn(box.width, box.height);
+        const reach = reachFor(home.off);
+        // boot position: centered, low enough to leave the top for the percentage
+        const bootScale = Math.min(h * 0.3, (w / 2 - 12) / reach.side);
+        const bootCy = h * 0.28 + reach.top * bootScale;
+        const mix = (a: number, b: number) => a + (b - a) * travel;
+        cx = mix(w / 2, box.left + box.width / 2);
+        cy = mix(bootCy, box.top + box.height / 2);
+        scale = mix(bootScale, home.scale);
+        yOffset = home.off;
+      }
 
       ctx.clearRect(0, 0, w, h);
       zbuf.fill(-1e9);
 
-      // Vertical anchor: moved lower so the bloom sits closer to the middle of the hero
-      const yOffset = isMobile ? -0.14 : isTablet ? -0.3 : -0.46;
 
       const gtick = (now / 90) | 0;
-      const glitch = booting ? 1 - form : 0;
 
       const { n, x, y, z, ord, jx, jy, jz } = cloud;
+
+      /* ---- Boot: the flower's own points swirl in as fine dust and settle, roots first ---- */
+      if (full && travel < 1) {
+        const bw = canvas.width, bh = canvas.height;
+        if (!dots || dots.width !== bw || dots.height !== bh) dots = ctx.createImageData(bw, bh);
+        const px8 = dots.data;
+        px8.fill(0);
+        const fade = 1 - travel;
+        const time = now / 1000;
+        for (let i = 0; i < n; i++) {
+          const k = Math.min(1, Math.max(0, (form - ord[i] * 0.55) / 0.45));
+          const away = Math.pow(1 - k, 3); // 1 = loose in the cloud, 0 = in place
+          const r0 = Math.hypot(x[i], z[i]);
+          const th = Math.atan2(z[i], x[i]) + away * (3.2 + jz[i]) + away * time * 0.9;
+          const r = r0 + away * (0.35 + Math.abs(jx[i]) * 1.15);
+          const mx = Math.cos(th) * r;
+          const mz = Math.sin(th) * r;
+          // the loose dust gathers in a flat, drifting disc around mid-height
+          const my = y[i] + (-0.15 + jy[i] * 0.22 - y[i]) * away * 0.8 + Math.sin(time * 2 + i) * 0.03 * away;
+
+          const x1 = mx * cs + mz * sn;
+          const z1 = -mx * sn + mz * cs;
+          const y2 = my * ca - z1 * sa;
+          const z2 = z1 * ca + my * sa;
+          const s = 6 / (6 - z2);
+          const sx = ((cx + x1 * scale * s) * dpr) | 0;
+          const sy = ((cy - (y2 + yOffset) * scale * s) * dpr) | 0;
+          if (sx < 0 || sy < 0 || sx >= bw - 3 || sy >= bh - 3) continue;
+
+          const glint = i % 97 === 0;
+          const size = glint ? 3 : 2;
+          const twinkle = glint ? 0.75 + 0.25 * Math.sin(time * 5 + i) : 1;
+          // soft, staggered fade-in so the dust never pops onto the screen
+          const born = Math.min(1, Math.max(0, (form - (hash32(i + 911) % 1000) / 4000) / 0.35));
+          const appear = born * born * (3 - 2 * born);
+          if (appear === 0) continue;
+          const alpha = (glint ? 240 : 165 + 65 * k) * fade * twinkle * appear;
+          // pinks are softened toward light pink; greens keep their own hue
+          const cr = cloud.r[i], cg = cloud.g[i], cb = cloud.b[i];
+          const pink = cr > cg;
+          const mix = pink ? 0.55 : 0.12;
+          const red = cr + ((pink ? 252 : 255) - cr) * mix;
+          const green = cg + ((pink ? 170 : 255) - cg) * mix;
+          const blue = cb + ((pink ? 200 : 255) - cb) * mix;
+          // each point draws two dots, the second one slightly offset, to fill the gaps
+          const h2 = hash32(i);
+          for (let twin = 0; twin < 2; twin++) {
+            const tx = twin ? Math.max(0, Math.min(bw - 4, sx + (h2 % 7) - 3)) : sx;
+            const ty = twin ? Math.max(0, Math.min(bh - 4, sy + ((h2 >>> 8) % 7) - 3)) : sy;
+            for (let dy = 0; dy < size; dy++) {
+              for (let dx = 0; dx < size; dx++) {
+                const o = ((ty + dy) * bw + tx + dx) * 4;
+                if (px8[o + 3] > alpha) continue;
+                px8[o] = red;
+                px8[o + 1] = green;
+                px8[o + 2] = blue;
+                px8[o + 3] = alpha;
+              }
+            }
+          }
+        }
+        ctx.putImageData(dots, 0, 0);
+        if (travel === 0) return; // characters only appear once the flower starts gliding home
+      }
       for (let i = 0; i < n; i++) {
         let k = 1;
         if (booting) {
           k = Math.min(1, Math.max(0, (form * 1.45 - ord[i]) / 0.45));
-          if (k <= 0) continue;
+          if (k <= 0.6) continue;
         }
-        const m = (1 - k) * (1 - k);
-        const px = x[i] + jx[i] * m;
-        const py = y[i] + jy[i] * m;
-        const pz = z[i] + jz[i] * m;
+        const px = x[i], py = y[i], pz = z[i];
 
         const x1 = px * cs + pz * sn;
         const z1 = -px * sn + pz * cs;
         const y2 = py * ca - z1 * sa;
         const z2 = z1 * ca + py * sa;
         const s = 6 / (6 - z2);
-        let sx = w / 2 + x1 * scale * s;
-        const sy = h / 2 - (y2 + yOffset) * scale * s;
+        let sx = cx + x1 * scale * s;
+        let sy = cy - (y2 + yOffset) * scale * s;
 
-        // Glitch: whole horizontal bands slide sideways while the flower is forming
-        if (booting) {
-          const band = (sy / (CH * 5)) | 0;
-          const hv = hash32(band * 7919 + gtick * 104729);
-          if (hv % 100 < 5 + 14 * glitch) {
-            sx += (((hv >>> 8) % 21) - 10) * CW * (0.4 + glitch);
-          }
-        }
 
         const col = (sx / CW) | 0;
         const row = (sy / CH) | 0;
@@ -1006,6 +1098,7 @@ const AsciiFlower: React.FC<{
       const tick = (now / 220) | 0;
       const gt = (now / 60) | 0;
 
+      ctx.globalAlpha = full ? travel : 1;
       for (let idx = 0; idx < zbuf.length; idx++) {
         const z2 = zbuf[idx];
         if (z2 < -1e8) continue;
@@ -1040,6 +1133,8 @@ const AsciiFlower: React.FC<{
         ctx.fillText(glyph, col * CW + CW / 2, row * CH + CH / 2);
       }
 
+      ctx.globalAlpha = 1;
+
       if (angleLabelRef.current && ++frameNo % 6 === 0) {
         angleLabelRef.current.textContent = `${String(
           Math.round((((angle % TAU) + TAU) % TAU) * (180 / Math.PI))
@@ -1060,7 +1155,10 @@ const AsciiFlower: React.FC<{
   }, [cloud, angleLabelRef, statusRef]);
 
   return (
-    <div ref={wrapRef} className="absolute inset-0">
+    <div
+      ref={wrapRef}
+      className={intro === "done" ? "absolute inset-0" : "pointer-events-none fixed inset-0"}
+    >
       <canvas
         ref={canvasRef}
         aria-label="Interactive rotating ASCII star lily flower"
@@ -1103,13 +1201,15 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const play = ready && inView;
+  const { phase, progress, skip } = useBootIntro(ready, BOOT_MS);
+  const play = phase === "done" && inView;
+
 
   /* Blinking pink caret appears after the name has been built */
   const [cursor, setCursor] = useState(false);
   useEffect(() => {
     if (!play) return;
-    const t = setTimeout(() => setCursor(true), reduce ? 0 : (T.name + 1.9) * 1000);
+    const t = setTimeout(() => setCursor(true), reduce ? 0 : (T.name + 1.3) * 1000);
     return () => clearTimeout(t);
   }, [play, reduce]);
 
@@ -1173,6 +1273,8 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
           </filter>
         </defs>
       </svg>
+
+      <BootSplash phase={phase} progress={progress} fontClass={pixel.className} onSkip={skip} />
 
       {/* Faint ambient grid + soft blush glow behind the flower */}
       <div
@@ -1353,45 +1455,51 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
           </div>
 
           {/* Right Column: Free-Floating 3D Star Lily (forms itself on boot) */}
-          <div className="relative z-10 lg:col-span-6 overflow-visible">
-            <div
-              className="relative h-[250px] sm:h-[380px] lg:h-[700px] w-full lg:w-[124%] lg:-ml-[18%]"
-              style={{
-                WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
-                maskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
-              }}
-            >
-              <AsciiFlower play={play} angleLabelRef={angleRef} statusRef={statusRef} />
-
-              {/* Floating editorial ASCII telemetry */}
-              <SwarmBlock
-                play={play}
-                delay={T.hud}
-                className="pointer-events-none absolute left-3 top-2 sm:top-4"
+          <div className={`relative lg:col-span-6 overflow-visible ${phase === "done" ? "z-10" : "z-[110]"}`}>
+            <div className="w-full lg:w-[124%] lg:-ml-[18%]">
+              <div
+                className="relative h-[250px] sm:h-[380px] lg:h-[700px] w-full"
+                style={
+                  play
+                    ? {
+                      WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
+                      maskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
+                    }
+                    : undefined
+                }
               >
-                <div className="font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-400 select-none">
-                  <p className="font-semibold tracking-wider text-slate-600">SUBJECT: STAR LILY</p>
-                  <p className="hidden sm:block">CHARSET: 7 8 W S A</p>
-                  <p>PETALS: 06 &middot; DENSITY: ULTRA</p>
-                  <p className="hidden sm:block">MODE: PIXEL TO TEXT</p>
-                  <p className="font-semibold tracking-wider">
-                    STATUS: <span ref={statusRef}>STANDBY</span>
-                  </p>
-                </div>
-              </SwarmBlock>
+                <AsciiFlower play={phase !== "wait"} intro={phase} angleLabelRef={angleRef} statusRef={statusRef} />
 
-              <SwarmBlock
-                play={play}
-                delay={T.hud + 0.6}
-                className="pointer-events-none absolute right-4 bottom-3 sm:bottom-12"
-              >
-                <div className="text-right font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-400 select-none">
-                  <p>
-                    ROT: <span ref={angleRef} className="font-semibold text-pink-600">034°</span>
-                  </p>
-                  <p className="tracking-wider">DRAG TO SPIN</p>
-                </div>
-              </SwarmBlock>
+                {/* Floating editorial ASCII telemetry */}
+                <SwarmBlock
+                  play={play}
+                  delay={T.hud}
+                  className="pointer-events-none absolute left-3 top-2 sm:top-4"
+                >
+                  <div className="font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-400 select-none">
+                    <p className="font-semibold tracking-wider text-slate-600">SUBJECT: STAR LILY</p>
+                    <p className="hidden sm:block">CHARSET: 7 8 W S A</p>
+                    <p>PETALS: 06 &middot; DENSITY: ULTRA</p>
+                    <p className="hidden sm:block">MODE: PIXEL TO TEXT</p>
+                    <p className="font-semibold tracking-wider">
+                      STATUS: <span ref={statusRef}>STANDBY</span>
+                    </p>
+                  </div>
+                </SwarmBlock>
+
+                <SwarmBlock
+                  play={play}
+                  delay={T.hud + 0.6}
+                  className="pointer-events-none absolute right-4 bottom-3 sm:bottom-12"
+                >
+                  <div className="text-right font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-400 select-none">
+                    <p>
+                      ROT: <span ref={angleRef} className="font-semibold text-pink-600">034°</span>
+                    </p>
+                    <p className="tracking-wider">DRAG TO SPIN</p>
+                  </div>
+                </SwarmBlock>
+              </div>
             </div>
           </div>
         </div>

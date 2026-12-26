@@ -321,7 +321,7 @@ export function ContactNumpad() {
                 <Lightformer intensity={1.2} color="#e6ecff" position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
               </Environment>
               <Scene active={active} compact={compact} reduced={reduced} onPress={press} />
-              <ContactShadows frames={1} position={[0, -0.42, 0]} opacity={0.4} scale={12} blur={2.4} far={2} color="#b0607e" />
+              <ContactShadows frames={1} position={[0, -0.42, 0]} opacity={0.22} scale={9} blur={3.2} far={2} color="#b0607e" />
             </Canvas>
           </div>
 

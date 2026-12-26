@@ -56,25 +56,25 @@ const STACK = [
     title: "AI & ML",
     note: "The part I enjoy most.",
     span: "md:col-span-4",
-    items: ["MediaPipe", "MobileNetV2", "LSTM", "TensorFlow", "scikit-learn"],
+    items: ["MediaPipe", "MobileNetV2", "LSTM", "TensorFlow", "scikit-learn", "Tesseract OCR"],
   },
   {
     key: "frameworks",
     title: "Frameworks",
     span: "md:col-span-2",
-    items: ["React Native", "Expo", "React.js", "Laravel", "Tailwind CSS"],
+    items: ["Next.js", "React.js", "React Native", "Expo", "Laravel", "Tailwind CSS", "Three.js", "Leaflet.js"],
   },
   {
     key: "languages",
     title: "Languages",
     span: "md:col-span-2",
-    items: ["Python", "JavaScript", "PHP", "Java", "C++", "HTML/CSS"],
+    items: ["Python", "TypeScript", "JavaScript", "PHP", "Java", "C++", "HTML/CSS"],
   },
   {
     key: "tools",
     title: "Tools",
     span: "md:col-span-4",
-    items: ["Docker", "Figma", "Canva", "MySQL", "Supabase", "Git & GitHub", "XAMPP"],
+    items: ["Docker", "MySQL", "Supabase", "Git & GitHub", "Vercel", "Figma", "Canva", "XAMPP", "Odoo"],
   },
 ] as const;
 
@@ -538,20 +538,27 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-pink-400" />
-                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-900">What I enjoy</span>
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-900">Desired Position</span>
               </div>
-              <p className="mt-1 text-[11.5px] sm:text-[13px] leading-snug text-slate-600">
-                Building applications, solving problems, and bringing ideas to life.
-              </p>
-            </div>
-            <div className="border-t border-slate-100 pt-2 sm:pt-2.5">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-900">Currently</span>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {[
+                  "Software Engineer",
+                  "Full Stack Developer",
+                  "Mobile App Developer",
+                  "ML Engineer",
+                  "Web Developer",
+                  "Java Developer",
+                  "Database",
+                  "Team Leader",
+                ].map((role) => (
+                  <span
+                    key={role}
+                    className="rounded-full bg-pink-50/80 px-2 py-0.5 text-[10px] sm:text-[10.5px] font-medium text-slate-700 ring-1 ring-pink-200/70"
+                  >
+                    {role}
+                  </span>
+                ))}
               </div>
-              <p className="mt-1 text-[11.5px] sm:text-[13px] leading-snug text-slate-600">
-                BSIT student exploring software engineering and new technologies.
-              </p>
             </div>
           </div>
 

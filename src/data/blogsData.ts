@@ -22,7 +22,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "Nov 2026",
     readTime: "2 min read",
     tag: "Behind the Scenes",
-    image: "/assets/images/blogs/welcome.png",
+    image: "/assets/images/avatar/professional_image.png",
     summary: "A personal note on creating Danah OS — blending clean engineering, warmth, and software that feels fun to explore.",
     content: [
       "I'm a student, a developer, and someone who genuinely enjoys figuring out how things work.",

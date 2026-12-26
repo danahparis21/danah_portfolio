@@ -1107,7 +1107,7 @@ export const ProjectsScrollStory: React.FC = () => {
                               </div>
                             </div>
 
-                            {/* Phone Demo (plays with sound only on hover when paired with laptop) */}
+                            {/* Phone Demo (plays with sound on hover on desktop, tap to toggle on mobile) */}
                             {hasPhone && (
                               <div
                                 onMouseEnter={() => {
@@ -1134,13 +1134,45 @@ export const ProjectsScrollStory: React.FC = () => {
                                     videoRef.current?.play().catch(() => {});
                                   }
                                 }}
-                                className="absolute bottom-2 -right-2 z-20 w-[24%] min-w-[88px] sm:-right-4 sm:bottom-3 cursor-pointer transition-all duration-300"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (phoneHovered) {
+                                    setPhoneHovered(false);
+                                    const p = phoneRef.current;
+                                    if (p) {
+                                      p.muted = true;
+                                      p.pause();
+                                    }
+                                    if (!userPaused.current && isInView.current) {
+                                      videoRef.current?.play().catch(() => {});
+                                    }
+                                  } else {
+                                    setPhoneHovered(true);
+                                    videoRef.current?.pause();
+                                    const p = phoneRef.current;
+                                    if (!p) return;
+                                    const eff = getEffectiveVolume();
+                                    p.volume = eff;
+                                    p.muted = eff === 0;
+                                    p.play().catch(() => {
+                                      p.muted = true;
+                                      p.play().catch(() => {});
+                                    });
+                                  }
+                                }}
+                                className="absolute bottom-2 -right-2 z-20 w-[24%] min-w-[88px] sm:-right-4 sm:bottom-3 cursor-pointer"
                                 style={{
                                   opacity: laptopHovered ? 0.28 : 1,
-                                  transform: phoneHovered ? "scale(1.38) translateY(-18px)" : "scale(1)",
                                 }}
                               >
-                                <div className="pj-phone rounded-[1.8rem] bg-[#0d0d10] p-[4px] shadow-[0_24px_38px_-14px_rgba(15,23,42,.6)] ring-1 ring-white/20">
+                                <div
+                                  className="pj-phone rounded-[1.8rem] bg-[#0d0d10] p-[4px] shadow-[0_24px_38px_-14px_rgba(15,23,42,.6)] ring-1 ring-white/20 transition-transform duration-300 ease-out"
+                                  style={{
+                                    transform: phoneHovered
+                                      ? "translate(-155%, -18px) scale(1.6)"
+                                      : "translate(0, 0) scale(1)",
+                                  }}
+                                >
                                   <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.55rem] bg-slate-950">
                                     <span className="absolute left-1/2 top-[5px] z-10 h-[7px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
                                     {phoneSrc ? (

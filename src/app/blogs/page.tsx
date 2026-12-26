@@ -87,7 +87,7 @@ export default function BlogsPage() {
             Stories from the field.
           </h1>
           <p className="mt-2.5 max-w-2xl text-sm sm:text-base text-slate-600 leading-relaxed">
-            Straightforward notes from building accessibility tools, testing with SNED learners, and our journey creating an assistive learning platform from scratch.
+            From building projects and joining competitions to meeting people and learning beyond the classroom, here&apos;s a glimpse of the journey along the way.
           </p>
 
           {/* Tag Filter Pills */}

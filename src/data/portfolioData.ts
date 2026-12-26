@@ -71,7 +71,7 @@ export const PORTFOLIO_DATA = {
     linkedin: "https://www.linkedin.com/in/mica-danah-paris-374a10289/",
     github: "https://github.com/danahparis21",
     resumePath: "/assets/documents/resume/Mica_Danah_Paris_Resume.pdf",
-    avatar: "/assets/images/avatar/professional_image.JPEG",
+    avatar: "/assets/images/avatar/professional_image.png",
     pixelAvatar: "/assets/images/avatar/pixel_version.png",
     education: {
       degree: "Bachelor of Science in Information Technology",
@@ -152,9 +152,9 @@ export const PORTFOLIO_DATA = {
       role: "Creator & AI Integration Engineer",
       company: "AI Assisted Reviewer",
       bullets: [
-        "Built an interactive technical exam reviewer with instant OpenAI reasoning and 300+ practice items.",
+        "Built an interactive technical exam reviewer with GPT-OSS-120B API-powered explanations and 300+ practice items.",
       ],
-      tags: ["OpenAI API", "Vercel Functions", "JavaScript"],
+      tags: ["GPT-OSS-120B", "Vercel Functions", "JavaScript"],
     },
     {
       period: "Apr 2026",
@@ -279,20 +279,20 @@ export const PORTFOLIO_DATA = {
       period: "2025 – 2026",
       role: "Creator, Full-Stack & AI Integration Engineer",
       description:
-        "An AI-guided, interactive technical exam reviewer engineered with instant OpenAI reasoning, original scanned exam verification, session-based progress synchronization, and an ambient lo-fi study environment designed to make mastering technical certifications engaging.",
+        "An AI-guided, interactive technical exam reviewer featuring GPT-OSS-120B via API for AI-powered explanations and simplified learning assistance, original scanned exam verification, session-based progress synchronization, and an ambient lo-fi study environment.",
       bullets: [
-        "Integrated OpenAI API via Vercel Serverless Functions to generate step-by-step reasoning for chosen and distractor options.",
+        "Integrated GPT-OSS-120B through an API via Vercel Serverless Functions for AI-powered explanations and simplified learning assistance.",
         "Engineered lightweight zero-dependency quiz engine with a 100-tile live progress map, missed-question retry modes, and real-time pass/fail projections.",
         "Built scanned exam page viewer linking each question to original technical diagrams and architecture schematics.",
         "Adopted by review cohorts with named session keys, JSON export/import progress synchronization, and dark mode tokens.",
       ],
       metrics: [
         { label: "Questions", value: "300+ Items" },
-        { label: "AI Engine", value: "OpenAI" },
+        { label: "AI Engine", value: "GPT-OSS-120B" },
         { label: "Framework", value: "Vanilla JS" },
         { label: "Status", value: "Live Vercel" },
       ],
-      tags: ["OpenAI API", "Vercel Functions", "JavaScript", "Custom CSS", "Exam Engine", "JSON Data"],
+      tags: ["GPT-OSS-120B", "Vercel Functions", "JavaScript", "Custom CSS", "Exam Engine", "JSON Data"],
       videoUrl: "/assets/videos/projects/itpassport_reviewer.mp4",
       liveUrl: "https://itpassportreviewer.vercel.app/",
       githubUrls: [

@@ -1166,7 +1166,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
               Danah&apos;s <span className="gd-grad">Secret Garden</span>
             </h3>
             <p className="hidden sm:block text-[11.5px] text-slate-600">
-              Draw a flower, our AI validates your bloom, and it plants into our shared meadow.
+              Draw a little flower and let it bloom alongside all the others in our garden.
             </p>
           </div>
 

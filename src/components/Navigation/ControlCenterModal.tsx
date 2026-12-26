@@ -23,7 +23,7 @@ import {
   Award,
   Phone,
   Flower2,
-  Mail,
+  BookOpen,
   MousePointer2,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
@@ -305,15 +305,15 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
             );
           })}
           <a
-            href={`mailto:${PORTFOLIO_DATA.profile.email}`}
+            href="/blogs"
             onClick={click}
             className="cc-item"
             style={idx(NAV.length)}
           >
             <span className="cc-circle">
-              <Mail className={ICON} />
+              <BookOpen className={ICON} />
             </span>
-            <span className="cc-label">Email</span>
+            <span className="cc-label">Stories</span>
           </a>
 
           {/* ── connectivity (gray glass cluster) ── */}
