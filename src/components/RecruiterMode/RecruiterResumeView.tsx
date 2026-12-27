@@ -83,7 +83,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
 
           <a
             href={profile.resumePath}
-            download="Mica_Danah_Paris_Resume.pdf"
+            download="MicaDanah_Paris_Resume.pdf"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 font-medium text-xs transition shadow-2xs"
           >
             <FileDown className="w-3.5 h-3.5" />
@@ -767,7 +767,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
 
           <a
             href={profile.resumePath}
-            download="Mica_Danah_Paris_Resume.pdf"
+            download="MicaDanah_Paris_Resume.pdf"
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 font-semibold transition active:scale-95 shadow-sm"
           >
             <FileDown className="w-3.5 h-3.5" />
