@@ -1526,7 +1526,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
 
       {/* ── Translucent Footer credits ── */}
       <div className="relative z-20 w-full bg-white/75 py-4 text-center text-xs font-medium text-slate-600 backdrop-blur-md border-t border-white/50">
-        &copy; Mica Danah P. Paris &middot; danahparis.inf@gmail.com
+        &copy; Mica Danah P. Paris &middot; micadanah21@gmail.com
       </div>
     </footer>
   );

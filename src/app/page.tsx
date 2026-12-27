@@ -87,13 +87,13 @@ export default function Home() {
             onFolderClick={scrollToSection}
           />
 
-          {/* Chapter 2: Warm, Reflective Human About Me */}
-          <HumanAbout section="about" />
-
-          {/* Chapter 3: Scroll-Driven Stacking Projects in Shades of Pink (MacBook Windows) */}
+          {/* Chapter 2: Scroll-Driven Stacking Projects in Shades of Pink (MacBook Windows) */}
           <div className="bg-pink-50/30 border-y border-pink-100/80">
             <ProjectsScrollStory />
           </div>
+
+          {/* Chapter 3: Warm, Reflective Human About Me */}
+          <HumanAbout section="about" />
 
           {/* Chapter 4: Tech Stack */}
           <HumanAbout section="tech-stack" />
@@ -129,7 +129,7 @@ export default function Home() {
 
           {/* Translucent Footer credits */}
           <footer className="w-full bg-white/75 py-6 text-center text-xs font-medium text-slate-600 backdrop-blur-md border-t border-slate-200/50">
-            &copy; Mica Danah P. Paris &middot; danahparis.inf@gmail.com
+            &copy; Mica Danah P. Paris &middot; micadanah21@gmail.com
           </footer>
         </>
       )}

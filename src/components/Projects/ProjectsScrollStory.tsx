@@ -1005,7 +1005,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                     <video
                                       ref={phoneRef}
                                       src={currentProject.mobileVideoUrl}
-                                      preload="metadata"
+                                      preload="auto"
                                       loop
                                       muted
                                       playsInline
@@ -1054,7 +1054,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                       <video
                                         ref={videoRef}
                                         src={currentProject.videoUrl}
-                                        preload="metadata"
+                                        preload="auto"
                                         loop
                                         muted={muted}
                                         playsInline
@@ -1179,7 +1179,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                       <video
                                         ref={phoneRef}
                                         src={phoneSrc}
-                                        preload="metadata"
+                                        preload="auto"
                                         loop
                                         muted
                                         playsInline

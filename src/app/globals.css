@@ -306,7 +306,7 @@ html.dark .cert-grad {
 }
 
 /* Darken silver "See what I've built" button in Hero in Dark Mode */
-html.dark #hero button[type="button"] {
+html.dark #hero button[type="button"]:not(.boot-loader-btn) {
   background: linear-gradient(180deg, #27273a 0%, #1a1a28 100%) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   color: #f8fafc !important;
@@ -408,4 +408,18 @@ html.dark section#tech-stack::after,
 html.dark section#certificates::after,
 html.dark section#achievements::after {
   background: linear-gradient(to top, #0a0a0f, transparent);
+}
+
+/* Desired Position role pills in Dark Mode */
+html.dark .ha-role-pill {
+  background-color: rgba(236, 72, 153, 0.14) !important;
+  color: #fbcfe8 !important;
+  --tw-ring-color: rgba(244, 114, 182, 0.35) !important;
+}
+
+/* Prevent iPad Safari GPU flickering on large blur-3xl background glows */
+.blur-3xl {
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }

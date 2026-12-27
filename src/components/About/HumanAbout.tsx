@@ -463,7 +463,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
           </p>
         </div>
 
-        <div className="mt-8 sm:mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:auto-rows-[200px] md:grid-cols-4">
+        <div className="mt-8 sm:mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:auto-rows-[minmax(200px,auto)] md:grid-cols-4">
           {/* video pitch (plays on hover on desktop, tap to play / tap outside to stop on mobile) */}
           <div
             ref={pitchTileRef}
@@ -481,7 +481,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
                 <video
                   ref={pitchVideoRef}
                   src="/assets/videos/achievements/self-pitch.mp4"
-                  preload="metadata"
+                  preload="auto"
                   loop
                   muted
                   playsInline
@@ -540,20 +540,17 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
                 <span className="h-2 w-2 shrink-0 rounded-full bg-pink-400" />
                 <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-900">Desired Position</span>
               </div>
-              <div className="mt-1.5 flex flex-wrap gap-1">
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {[
                   "Software Engineer",
                   "Full Stack Developer",
                   "Mobile App Developer",
                   "ML Engineer",
                   "Web Developer",
-                  "Java Developer",
-                  "Database",
-                  "Team Leader",
                 ].map((role) => (
                   <span
                     key={role}
-                    className="rounded-full bg-pink-50/80 px-2 py-0.5 text-[10px] sm:text-[10.5px] font-medium text-slate-700 ring-1 ring-pink-200/70"
+                    className="ha-role-pill rounded-full bg-pink-50/80 px-2.5 py-0.5 text-[10.5px] sm:text-xs font-medium text-slate-700 ring-1 ring-pink-200/70"
                   >
                     {role}
                   </span>

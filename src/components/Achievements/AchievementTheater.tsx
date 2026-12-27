@@ -367,6 +367,7 @@ export const AchievementTheater: React.FC = () => {
                   key={v.id}
                   data-speed={v.speed}
                   onMouseEnter={() => {
+                    if (!window.matchMedia("(hover: hover)").matches) return;
                     playUiClick(true);
                     setHoveredId(v.id);
                     if (v.videoUrl) {
@@ -375,6 +376,7 @@ export const AchievementTheater: React.FC = () => {
                     }
                   }}
                   onMouseLeave={() => {
+                    if (!window.matchMedia("(hover: hover)").matches) return;
                     setHoveredId(null);
                     if (v.videoUrl) {
                       const vid = videoRefs.current[v.id];

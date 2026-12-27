@@ -66,7 +66,7 @@ export const PORTFOLIO_DATA = {
     tagline: "Software Engineer & Applied AI Developer",
     subtitle: "Real-Time Computer Vision • Mobile Systems • Human-Centered AI",
     location: "Nasugbu, Batangas, Philippines",
-    email: "danahparis.inf@gmail.com",
+    email: "micadanah21@gmail.com",
     phone: "0945-8543-1364",
     linkedin: "https://www.linkedin.com/in/mica-danah-paris-374a10289/",
     github: "https://github.com/danahparis21",

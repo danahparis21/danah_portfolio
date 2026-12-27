@@ -1332,12 +1332,6 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                 <NoisyText text="Mica Danah" strength="lg" className="block whitespace-nowrap" />
                 <span className="block whitespace-nowrap">
                   <NoisyText text="Paris" strength="lg" />
-                  {cursor && (
-                    <span
-                      aria-hidden
-                      className="hs-cursor ml-2 inline-block h-[0.72em] w-[0.1em] translate-y-[0.06em] rounded-[2px] bg-[#ec4899] align-baseline"
-                    />
-                  )}
                 </span>
               </h1>
             </BuildBlock>

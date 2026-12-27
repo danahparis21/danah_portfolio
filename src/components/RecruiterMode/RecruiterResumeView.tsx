@@ -395,9 +395,8 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                             {[1, 1, 1, 0, 1, 1, 1, 1, 1, 0].map((ok, i) => (
                               <span
                                 key={i}
-                                className={`h-2.5 w-2.5 rounded-[3px] ${
-                                  ok ? "bg-pink-400/85" : "bg-pink-100"
-                                }`}
+                                className={`h-2.5 w-2.5 rounded-[3px] ${ok ? "bg-pink-400/85" : "bg-pink-100"
+                                  }`}
                               />
                             ))}
                           </div>
@@ -590,11 +589,10 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                       opacity: absOffset > 2 ? 0 : isActive ? 1 : Math.max(0.45, 1 - absOffset * 0.28),
                       pointerEvents: absOffset > 2 ? "none" : "auto",
                     }}
-                    className={`absolute w-[280px] rounded-2xl border bg-white p-5 text-center transition-all duration-300 cursor-pointer flex flex-col items-center justify-between ${
-                      isActive
+                    className={`absolute w-[280px] rounded-2xl border bg-white p-5 text-center transition-all duration-300 cursor-pointer flex flex-col items-center justify-between ${isActive
                         ? "border-pink-200/90 shadow-[0_20px_42px_-14px_rgba(15,23,42,0.18)]"
                         : "border-slate-200/80 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.09)] hover:border-pink-200"
-                    }`}
+                      }`}
                   >
                     <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 shadow-2xs">
                       {isCertiport ? (
@@ -631,11 +629,10 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                   key={cert.id}
                   type="button"
                   onClick={() => setActiveCertIdx(idx)}
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] transition ${
-                    idx === activeCertIdx
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] transition ${idx === activeCertIdx
                       ? "bg-slate-900 text-white shadow-xs"
                       : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800"
-                  }`}
+                    }`}
                 >
                   {cert.title.split("–")[0].trim()}
                 </button>
@@ -751,7 +748,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
 
         {/* Editorial Footer */}
         <footer className="pt-6 border-t border-slate-200/80 text-center font-mono text-xs text-slate-400">
-          &copy; Mica Danah P. Paris &middot; danahparis.inf@gmail.com
+          &copy; Mica Danah P. Paris &middot; micadanah21@gmail.com
         </footer>
       </div>
 

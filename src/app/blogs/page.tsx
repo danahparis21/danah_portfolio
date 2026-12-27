@@ -12,11 +12,16 @@ export default function BlogsPage() {
   const [copied, setCopied] = useState(false);
 
   // Read URL hash on mount if present (e.g. /blogs#cooperating-with-sned-students)
+  const [mobileReading, setMobileReading] = useState(false);
+
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       const hash = window.location.hash.replace("#", "");
       const found = BLOG_POSTS.find((p) => p.slug === hash);
-      if (found) setSelectedSlug(found.slug);
+      if (found) {
+        setSelectedSlug(found.slug);
+        setMobileReading(true);
+      }
     }
   }, []);
 
@@ -111,7 +116,7 @@ export default function BlogsPage() {
         {/* 2-Column Editorial Layout (Articles Index on Left, Active Story Reader on Right) */}
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Column: List of Blog Articles (Google News Style Cards) */}
-          <section className="space-y-4 lg:col-span-5 lg:sticky lg:top-20 lg:self-start">
+          <section className={`space-y-4 lg:col-span-5 lg:sticky lg:top-20 lg:self-start ${mobileReading ? "hidden lg:block" : "block"}`}>
             <div className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
               Articles ({filteredPosts.length})
             </div>
@@ -124,8 +129,10 @@ export default function BlogsPage() {
                     key={post.id}
                     onClick={() => {
                       setSelectedSlug(post.slug);
+                      setMobileReading(true);
                       if (typeof window !== "undefined") {
                         window.history.replaceState(null, "", `#${post.slug}`);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
                       }
                     }}
                     className={`cursor-pointer rounded-2xl border p-4 sm:p-5 transition-all text-left ${
@@ -179,7 +186,19 @@ export default function BlogsPage() {
           </section>
 
           {/* Right Column: Full Story Reading View */}
-          <section className="lg:col-span-7">
+          <section className={`lg:col-span-7 ${mobileReading ? "block" : "hidden lg:block"}`}>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileReading(false);
+                if (typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              className="lg:hidden mb-4 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+            >
+              &larr; Back to Stories
+            </button>
             {activePost ? (
               <article className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
                 {/* Featured Hero Banner Image */}

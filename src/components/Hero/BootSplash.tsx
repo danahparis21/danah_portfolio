@@ -76,7 +76,8 @@ export const BootSplash: React.FC<{
                     type="button"
                     onClick={onSkip}
                     aria-label="Skip loading animation"
-                    className={`${fontClass} fixed inset-x-0 top-[7vh] z-[120] mx-auto w-fit select-none text-center`}
+                    className={`${fontClass} boot-loader-btn fixed inset-x-0 top-[7vh] z-[120] mx-auto w-fit select-none bg-transparent text-center`}
+                    style={{ background: "transparent", border: "none", boxShadow: "none" }}
                     exit={{ opacity: 0, y: -24 }}
                     transition={{ duration: 0.4 }}
                 >

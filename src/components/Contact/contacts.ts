@@ -12,7 +12,7 @@ export interface ContactKey {
 }
 
 export const PROFILE = {
-  email: "danahparis.inf@gmail.com",
+  email: "micadanah21@gmail.com",
   phone: "09458431364",
   linkedin: "https://www.linkedin.com/in/mica-danah-paris-374a10289/",
   github: "https://github.com/danahparis21",

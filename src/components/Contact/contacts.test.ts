@@ -5,7 +5,7 @@ const href = (id: string) => CONTACT_KEYS.find((k) => k.id === id)?.href;
 
 describe("contact keys", () => {
   it("email key opens Danah's inbox", () => {
-    expect(href("email")).toBe("mailto:danahparis.inf@gmail.com");
+    expect(href("email")).toBe("mailto:micadanah21@gmail.com");
   });
   it("phone key dials the number without dashes", () => {
     expect(href("phone")).toBe("tel:094585431364");
