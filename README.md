@@ -1,230 +1,101 @@
-# Mica Danah Paris — Interactive Portfolio
+# Mica Danah Paris — Danah OS Portfolio
 
 > Software Engineer & Applied AI Developer  
-> Portfolio repository: [https://github.com/danahparis21/danah_portfolio](https://github.com/danahparis21/danah_portfolio)
+> Live Portfolio: [https://danahparis-portfolio.vercel.app](https://danahparis-portfolio.vercel.app)  
+> Repository: [https://github.com/danahparis21/danah_portfolio](https://github.com/danahparis21/danah_portfolio)
 
 ---
 
 ## Overview
 
-An interactive, high-fidelity developer portfolio blending modern **Apple macOS desktop design language** with tactile 3D physical computing and collaborative canvas interactions. 
+**Danah OS** is an interactive, macOS-inspired developer portfolio built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, and **Three.js / React Three Fiber**.
 
-Engineered with **Next.js 15**, **React 19**, **Three.js / React Three Fiber**, and **Tailwind CSS**, this platform showcases flagship software engineering systems, applied computer vision research, professional credentials, and interactive creative experiments without reliance on stock templates or emojis.
-
----
-
-## Preview & Gallery
-
-<!-- Drop your screenshot paths or hosted image URLs in the placeholders below -->
-
-### 1. Interactive macOS Desktop & Hero
-```markdown
-![Hero Desktop Showcase](docs/images/hero-desktop.png)
-```
-*Floating stationery workspace with interactive 3D ID badge, dynamic macOS menu bar, and Control Center.*
+It combines two complete experiences in one codebase:
+- **Danah OS (Interactive Mode)** — A tactile desktop/mobile OS featuring a live Menu Bar, Control Center, Light & Dark mode, a 3D ASCII Star Lily, draggable folders, a scroll-driven dual-device project showcase, a collaborative Secret Garden, and a 3D mechanical numpad.
+- **One Page View (Recruiter Mode)** — A clean, scannable executive resume layout for fast review and PDF download.
 
 ---
 
-### 2. About & Technical Capabilities
-```markdown
-![About & Stack](docs/images/about-toolbox.png)
-```
-*Clean editorial layout with parallax motion, interactive folder widgets, and categorized technology competencies.*
+## What's Inside
+
+### 1. Hero — Danah OS & 3D ASCII Star Lily
+- **macOS Menu Bar & Control Center**: Quick section navigation, **One Page View** toggle, **Light / Dark Mode** switch (persisted in `localStorage` with a smooth `0.65s` fade), **Cursor Tutorial** toggle, **Sound Effects** volume/mute, and a **Stories** shortcut.
+- **Interactive 3D ASCII Star Lily**: Rendered on an HTML5 `<canvas>` with pointer-drag rotation and live telemetry (`ROT`, `STATUS`).
+- **Draggable & Scrollable Folders**: Floating pink folders on desktop (`Framer Motion` drag) and a smooth horizontal scroll row on mobile.
+
+### 2. Featured Work — Dual-Device Finder Window
+- **Unified macOS Finder**: Sidebar project switcher, pagination chevrons, live metrics, tech tags, and GitHub/Live links.
+- **Dual-Device Demos**: Paired laptop + mobile phone mockups for **SEÑAS**, **Blessence**, **LAKBAY**, **AI Assisted Reviewer (GPT-OSS-120B)**, **Lazuli**, and **Danah's Secret Garden**.
+- **Interactive Phone Zoom**: Hovering (desktop) or tapping (mobile) the phone mockup smoothly centers and enlarges it (`scale(1.6)`) with audio playback.
+
+### 3. About Me & Tech Stack
+- **Bento Grid**: Self-pitch video (hover-to-play on desktop, tap-to-play / tap-outside-to-stop on mobile), bio, **Desired Position** role pills, **Stories / Hobbies** swipeable card, and a scroll-scrubbed quote.
+- **Tech Stack**: Categorized into **AI & ML**, **Frameworks**, **Languages**, and **Tools**, each with `lucide-react` icons.
+
+### 4. Official Certificates — Quick Look Deck
+- Staggered cardstock folder tabs with smooth cubic-bezier expansion, credential details, and PDF preview/download links.
+
+### 5. Achievements & Experiences — QuickTime Reel
+- Floating mini QuickTime windows for **SiKAPTala 2026**, **SDG Advocacy**, **Techno Fair 2026**, and **LEX 2026**—hover-to-preview on desktop and tap-to-expand inline on mobile.
+
+### 6. Danah's Secret Garden — Collaborative Meadow
+- Visitors draw a wildflower on an in-browser HTML5 `<canvas>` pad (with color palette, undo, and "surprise me" presets) and plant it into a shared meadow.
+- Automatically switches to a **starry night sky** in Dark Mode.
+
+### 7. Let's Connect — 3D Mechanical Numpad
+- Interactive 3D numpad built with **Three.js / React Three Fiber** featuring spring-animated keycaps (`Email`, `LinkedIn`, `GitHub`, `Resume`, `Call`, `ASMR`, and `Hire me`), Web Audio API / MP3 sound effects, and a mobile-optimized camera angle.
+
+### 8. Field Notes & Stories (`/blogs`)
+- Dedicated editorial page with tag filtering, desktop 2-column reader, and a mobile stack view with a **← Back to Stories** button.
 
 ---
 
-### 3. Projects — Unified macOS Finder Window
-```markdown
-![Projects Finder Window](docs/images/projects-finder.png)
-```
-*Single-window macOS Finder story with sidebar navigation tabs, pagination chevrons, and deep-dive technical metrics for flagship systems.*
+## Tech Stack & Architecture
+
+### Frontend & UI
+- **Next.js (App Router)** + **React** + **TypeScript** (100% `.ts` / `.tsx` with centralized typed data in `src/data/`).
+- **Tailwind CSS** + custom CSS transitions in `src/app/globals.css` for frosted glass, Aqua pink-jelly buttons, and Light/Dark theming.
+- **Framer Motion** for boot splash transitions, draggable folders, and micro-interactions.
+- **Lucide React** for crisp UI and tech-stack icons.
+
+### 3D, Canvas & Audio
+- **Three.js / `@react-three/fiber` / `@react-three/drei`** for the 3D Mechanical Numpad.
+- **HTML5 `<canvas>`** for the 3D ASCII Star Lily and the Secret Garden meadow/drawing pad.
+- **Web Audio API** (`src/utils/sound.ts`) for UI clicks and mechanical keycap acoustics.
+
+### Backend & Flower Storage / Validation
+- **Next.js Route Handlers** (`src/app/api/`) power server-side endpoints.
+- **Flower Storage**: Planted wildflowers are persisted in the cloud (with local fallback) so visitor blooms stay in the shared meadow across sessions.
+- **Flower Validation**: Drawn strokes are validated before planting to ensure each submission is a genuine flower drawing.
+
+### Images & Video Pipeline
+- **Images**: Served via **Next.js `<Image>`** for automatic resizing, lazy loading, and format optimization.
+- **Videos**: Project and pitch videos are encoded as **H.264 + AAC (`128k`) MP4s** at **720p / 30fps** with `-movflags +faststart` so metadata sits at the front of the file for fast streaming on iPhone and iPad.
 
 ---
 
-### 4. Official Credentials — Quick Look Deck
-```markdown
-![Certificates Quick Look](docs/images/certificates-quicklook.png)
-```
-*Accordion folder deck featuring 5 staggered cardstock tabs with smooth cubic-bezier hover expansion.*
+## Performance & Smoothness Optimizations
 
----
-
-### 5. Achievements & Experiences — QuickTime Video Reel
-```markdown
-![Achievements Showcase](docs/images/achievements-reel.png)
-```
-*Balanced 3-column landscape QuickTime stage with synchronized video playback and soft-faded accolade highlights.*
-
----
-
-### 6. Contact — 3D Mechanical Numpad
-```markdown
-![3D Contact Numpad](docs/images/contact-numpad.png)
-```
-*Floating 3D mechanical keycaps with realistic spring physics, authentic keyboard audio sampling, and an ASMR tactile switch.*
-
----
-
-### 7. Danah's Secret Garden — Collaborative Meadow
-```markdown
-![Secret Garden Meadow](docs/images/secret-garden.png)
-```
-*Full-bleed bottom horizon meadow where visitors draw gouache wildflowers and plant them into a persistent cloud garden.*
-
----
-
-## Design Inspiration & Architecture
-
-The design philosophy unites three core influences:
-
-1. **macOS Human Interface Aesthetic**  
-   Frosted-glass window chrome, subtle traffic light controls, system menu bars, and Finder sidebars provide an intuitive, instantly recognizable desktop environment.
-2. **Tactile Physical Computing**  
-   Real-time 3D models with physical material transmission, rough reflections, contact shadows, and authentic acoustic click responses.
-3. **Editorial & Organic Harmony**  
-   Curved serif typography (`Cormorant Garamond`), handwritten accents (`Caveat`), and soft ambient pastel blurs (`#ffc9dc`, `#d9ccff`, `#ffe3cc`) on clean white canvas backgrounds.
-
----
-
-## Key Features
-
-### 1. Unified Project Finder
-- Replaced fragmented multi-window popups with a single, responsive macOS Finder container.
-- Sidebar folder tabs enable instant switching between flagship projects (e.g., **SEÑAS** — AI-powered Filipino Sign Language learning platform with MediaPipe + LSTM, **Blessence** — E-Commerce system).
-- Integrated toolbar with disabled-state navigation chevrons, live metrics, and GitHub repository links.
-
-### 2. Official Credentials Quick Look
-- Interactive certificate deck using staggered folder tabs (*Data Analytics*, *Social Innovation*, *Device Management*, *Relational Databases*, *Advanced Excel*).
-- Debounced hover and click expansion states with detailed credential verification data.
-
-### 3. Achievements QuickTime Reel
-- Three-column video stage featuring national competition pitches and research showcases.
-- Autoplay looping video previews with individual mute/unmute controls.
-- Keyframe-animated subtitle transitions detailing championship awards, research milestones, and program accolades.
-
-### 4. 3D Mechanical Numpad Contact Section
-- Built with `@react-three/fiber` and `@react-three/drei`.
-- 6-key matrix (Email, LinkedIn, GitHub, Resume, Call, and ASMR tactile key).
-- Custom spring dynamics simulate mechanical key travel (`PRESS_DEPTH = 0.16`, `SPRING = 20`).
-- Audio synthesis and real MP3 sampling:
-  - Sweep hover audio across keycaps
-  - Authentic mechanical tactile bottom-out click
-
-### 5. Collaborative Secret Garden
-- Full-bleed meadow landscape positioned along the bottom screen horizon.
-- Procedural gouache rendering engine paints organic grass blades, sunflowers, and visitor artwork.
-- In-browser drawing pad with custom color palette, undo stack, and confetti launch.
-- Shared cloud persistence via Upstash Redis REST API with local offline fallback.
-
-### 6. Recruiter Fast Track Mode
-- One-click recruiter toggle in the macOS menu bar switches the layout to an executive summary and printable resume format.
-
----
-
-## Tech Stack
-
-| Tier | Technologies |
-| :--- | :--- |
-| **Framework & Core** | Next.js 15 (App Router), React 19, TypeScript |
-| **3D & Graphics** | Three.js, React Three Fiber (`@react-three/fiber`), Drei (`@react-three/drei`) |
-| **Styling & System** | Tailwind CSS, CSS Custom Properties, Frosted Glass Backdrop Filters |
-| **Motion & Canvas** | HTML5 2D Canvas API, Framer Motion, Canvas Confetti |
-| **Storage & API** | Next.js Route Handlers, Upstash Redis |
-| **Icons & Audio** | Lucide Icons (Strictly zero emojis), HTML5 Web Audio API |
-
----
-
-## Project Structure
-
-```
-danah_portfolio/
-├── public/
-│   ├── assets/
-│   │   ├── images/          # Project mockups, badges, certificates
-│   │   ├── sounds/          # Keyboard hover and click audio files
-│   │   └── videos/          # Showcase pitch and demonstration videos
-│   └── favicon.ico
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   └── flowers/     # Collaborative garden persistence route
-│   │   ├── globals.css      # Core styles, glassmorphism, and color variables
-│   │   ├── layout.tsx       # Root metadata and shell
-│   │   └── page.tsx         # Main single-page scroll story
-│   ├── components/
-│   │   ├── About/           # HumanAbout narrative and technical toolbox
-│   │   ├── Achievements/    # AchievementTheater 3-column video stage
-│   │   ├── Certificates/    # CertificateCarousel accordion folder quick look
-│   │   ├── Contact/         # ContactNumpad 3D mechanical keyboard
-│   │   ├── Garden/          # DanahSecretGarden bottom meadow & drawing pad
-│   │   ├── Hero/            # HeroStationery workspace & 3D ID badge
-│   │   ├── Navigation/      # MacMenuBar, ControlCenterModal, MacDock
-│   │   ├── Projects/        # ProjectsScrollStory unified macOS Finder window
-│   │   └── RecruiterMode/   # RecruiterResumeView fast-track layout
-│   ├── data/
-│   │   └── portfolioData.ts # Central structured data source
-│   └── utils/
-│       └── sound.ts         # Audio synthesis and sound triggers
-├── package.json
-├── tailwind.config.ts
-└── tsconfig.json
-```
+- **Off-Screen Pausing (`IntersectionObserver`)**: The 3D ASCII Star Lily, 3D Contact Numpad (`frameloop={inView ? "always" : "never"}`), and Secret Garden canvas automatically pause when scrolled out of view to save MacBook and mobile battery.
+- **iOS / iPad Video Buffering (`preload="auto"`)**: Ensures opening frames buffer immediately on Safari/Chrome iOS instead of sitting on a black screen.
+- **Touch vs. Hover Separation**: Uses `window.matchMedia("(hover: hover)")` on interactive cards so mobile taps don't double-fire `onMouseEnter` + `onClick`.
+- **iPad Safari GPU Layer Isolation**: `.blur-3xl` background glows use `transform: translateZ(0)` and `backface-visibility: hidden` to prevent WebKit compositor flickering.
+- **Seamless Section Transitions**: 72px top/bottom gradient edge fades and `0.65s cubic-bezier(0.22, 1, 0.36, 1)` theme transitions keep scrolling and Light/Dark switching smooth on the eyes.
 
 ---
 
 ## Getting Started
 
-### Prerequisites
-- **Node.js**: v18.18.0 or newer
-- **Package Manager**: npm, pnpm, or yarn
+```bash
+# Install dependencies
+npm install
 
-### Installation
+# Run development server
+npm run dev
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/danahparis21/danah_portfolio.git
-   cd danah_portfolio
-   ```
+# Type-check
+npx tsc --noEmit
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Configure Environment Variables (Optional)**:
-   Create a `.env.local` file in the root directory if you wish to enable cloud persistence for the Secret Garden:
-   ```env
-   UPSTASH_REDIS_REST_URL=your_upstash_redis_rest_url
-   UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_rest_token
-   ```
-   *(Note: The garden works locally out of the box even without Redis configured).*
-
-4. **Start the local development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-5. **Create a production build**:
-   ```bash
-   npm run build
-   npm run start
-   ```
-
----
-
-## Author & Engineering Inquiries
-
-**Mica Danah Paris**  
-Software Engineer & Applied AI Developer  
-
-- **GitHub**: [github.com/danahparis21](https://github.com/danahparis21)
-- **LinkedIn**: [linkedin.com/in/danahparis](https://linkedin.com/in/danahparis)
-- **Email**: [micadanahparis.dev@gmail.com](mailto:micadanahparis.dev@gmail.com)
-
----
-
-## License
-
-This project is open-source under the [MIT License](LICENSE).
-
+# Production build
+npm run build && npm run start
+```
