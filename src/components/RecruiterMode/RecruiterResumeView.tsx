@@ -297,7 +297,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
               return (
                 <article
                   key={p.id}
-                  className={`${spanClass} group relative overflow-hidden rounded-2xl border border-slate-200/85 bg-[#fafafa] p-4 sm:p-5 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-200 hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] flex flex-col justify-between md:min-h-[240px]`}
+                  className={`${spanClass} group relative overflow-hidden rounded-2xl border border-slate-200/85 bg-[#fafafa] p-4 sm:p-5 shadow-[0_6px_20px_-8px_rgba(23,23,23,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-200 hover:shadow-[0_14px_30px_-10px_rgba(23,23,23,0.12)] flex flex-col justify-between md:min-h-[240px]`}
                 >
                   {/* Header: Title + Short 1-Line Summary + Links */}
                   <div>
@@ -416,7 +416,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                       <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-2.5">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-50 border border-sky-200 font-mono text-[11px] font-bold text-sky-600">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 border border-slate-200 font-mono text-[11px] font-bold text-slate-600">
                               450
                             </div>
                             <div>
@@ -424,12 +424,12 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                               <div className="font-mono text-xs font-semibold text-slate-800">Smart Tumbler</div>
                             </div>
                           </div>
-                          <span className="rounded-full bg-sky-50 px-2 py-0.5 font-mono text-[9.5px] font-medium text-sky-700 border border-sky-100">
+                          <span className="rounded-full bg-slate-50 px-2 py-0.5 font-mono text-[9.5px] font-medium text-slate-700 border border-slate-100">
                             Expo
                           </span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                          <div className="h-full w-[22%] rounded-full bg-sky-400" />
+                          <div className="h-full w-[22%] rounded-full bg-slate-400" />
                         </div>
                       </div>
                     )}
@@ -456,7 +456,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
           </div>
 
           <div className="divide-y divide-slate-200/80 border-y border-slate-200/80">
-            {experience.slice(0, 3).map((exp, i) => (
+            {experience.slice(0, 4).map((exp, i) => (
               <div key={i} className="py-3.5 px-1 transition hover:bg-slate-50/70">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                   <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
@@ -493,8 +493,8 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
             {[
               { title: "Languages & Core", items: skills.programming, Icon: Code2, dot: "bg-pink-400" },
-              { title: "Frameworks & Mobile", items: skills.frameworks, Icon: Smartphone, dot: "bg-sky-400" },
-              { title: "AI & Computer Vision", items: skills.ai_ml, Icon: Sparkles, dot: "bg-violet-400" },
+              { title: "Frameworks & Mobile", items: skills.frameworks, Icon: Smartphone, dot: "bg-slate-400" },
+              { title: "AI & Computer Vision", items: skills.ai_ml, Icon: Sparkles, dot: "bg-slate-400" },
               { title: "Developer Tools & Cloud", items: skills.tools, Icon: Layers, dot: "bg-emerald-400" },
             ].map(({ title, items, Icon, dot }) => (
               <div key={title} className="p-4 rounded-2xl border border-slate-200/80 bg-white space-y-2.5 shadow-2xs">
@@ -522,7 +522,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                             loading="lazy"
                           />
                         ) : (
-                          <Sparkles className="h-3 w-3 text-violet-500 shrink-0" />
+                          <Sparkles className="h-3 w-3 text-slate-500 shrink-0" />
                         )}
                         {item}
                       </span>
@@ -590,13 +590,13 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                       pointerEvents: absOffset > 2 ? "none" : "auto",
                     }}
                     className={`absolute w-[280px] rounded-2xl border bg-white p-5 text-center transition-all duration-300 cursor-pointer flex flex-col items-center justify-between ${isActive
-                        ? "border-pink-200/90 shadow-[0_20px_42px_-14px_rgba(15,23,42,0.18)]"
-                        : "border-slate-200/80 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.09)] hover:border-pink-200"
+                        ? "border-pink-200/90 shadow-[0_20px_42px_-14px_rgba(23,23,23,0.18)]"
+                        : "border-slate-200/80 shadow-[0_10px_24px_-10px_rgba(23,23,23,0.09)] hover:border-pink-200"
                       }`}
                   >
                     <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 shadow-2xs">
                       {isCertiport ? (
-                        <span className="font-mono text-xs font-extrabold tracking-tighter text-blue-600">CP</span>
+                        <span className="font-mono text-xs font-extrabold tracking-tighter text-slate-600">CP</span>
                       ) : isSP ? (
                         <span className="font-mono text-xs font-extrabold tracking-tighter text-rose-600">SP</span>
                       ) : (

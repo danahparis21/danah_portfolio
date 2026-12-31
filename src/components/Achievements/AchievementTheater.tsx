@@ -10,6 +10,8 @@
  * - Zero emojis — uses Lucide SVG icons only.
  */
 
+import { AsciiArt } from "@/components/UI/AsciiArt";
+import { FrostHeading } from "@/components/UI/FrostText";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Trophy,
@@ -94,7 +96,7 @@ const AWARD_VIDEOS: AwardVideo[] = [
     imageUrl: "/assets/videos/achievements/technofair2026.jpg",
     badge: "BEST TEAM COLLABORATION // TECHNO FAIR 2026",
     tagLabel: "Techno Fair 2026",
-    tagColor: "text-sky-300",
+    tagColor: "text-slate-300",
     title: "LAZULI Smart Tumbler Pitch",
     organization: "Techno Fair 2026",
     year: "2026",
@@ -243,25 +245,25 @@ export const AchievementTheater: React.FC = () => {
     <section
       id="achievements"
       ref={sectionRef}
-      className="relative scroll-mt-12 overflow-hidden bg-[#f8f8fa] pt-4 pb-8 sm:pt-6 sm:pb-10"
+      className="relative scroll-mt-12 overflow-hidden bg-[#f8f8f8] pt-4 pb-8 sm:pt-6 sm:pb-10"
     >
       <style>{`
         .aw-pill {
           position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .45rem;
-          border-radius: 9999px; border: 1px solid rgba(148,163,184,.55); padding: .4rem .9rem;
-          font-size: 13px; font-weight: 500; color: #334155; white-space: nowrap;
-          background: linear-gradient(180deg, #fff, #f1f2f5);
-          box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(15,23,42,.07), 0 4px 10px -6px rgba(15,23,42,.3);
+          border-radius: 9999px; border: 1px solid rgba(161,161,161,.55); padding: .4rem .9rem;
+          font-size: 13px; font-weight: 500; color: #3f3f3f; white-space: nowrap;
+          background: linear-gradient(180deg, #fff, #f2f2f2);
+          box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(23,23,23,.07), 0 4px 10px -6px rgba(23,23,23,.3);
         }
         .aw-chip { padding: .24rem .7rem; font-size: 11.5px; }
 
         /* Floating Mini QuickTime Window */
         .qt-win {
-          background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(245,245,248,.88));
+          background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(245,245,245,.88));
           -webkit-backdrop-filter: blur(20px);
           backdrop-filter: blur(20px);
           border: 1px solid rgba(255,255,255,.95);
-          box-shadow: 0 0 0 1px rgba(15,23,42,.06), 0 16px 32px -12px rgba(76,57,120,.2);
+          box-shadow: 0 0 0 1px rgba(23,23,23,.06), 0 16px 32px -12px rgba(70,70,70,.2);
           transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .25s ease, box-shadow .35s ease;
           will-change: transform;
         }
@@ -292,19 +294,16 @@ export const AchievementTheater: React.FC = () => {
 
       {/* Ambient pastel blur blobs (dot pattern removed) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
-        <div className="absolute left-[-4%] top-[15%] h-[340px] w-[340px] rounded-full bg-[#ffe3cc] opacity-35 blur-3xl" />
-        <div className="absolute right-[-6%] top-[25%] h-[380px] w-[380px] rounded-full bg-[#ffc9dc] opacity-30 blur-3xl" />
-        <div className="absolute left-[35%] bottom-[5%] h-[300px] w-[300px] rounded-full bg-[#d9ccff] opacity-30 blur-3xl" />
+        <div className="absolute left-[-4%] top-[15%] h-[340px] w-[340px] rounded-full bg-[var(--blob-4)] opacity-35 blur-3xl" />
+        <div className="absolute right-[-6%] top-[25%] h-[380px] w-[380px] rounded-full bg-[var(--blob-1)] opacity-30 blur-3xl" />
+        <div className="absolute left-[35%] bottom-[5%] h-[300px] w-[300px] rounded-full bg-[var(--blob-2)] opacity-30 blur-3xl" />
       </div>
 
       <div ref={containerRef} className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         
-        {/* Compact Header Pill Only */}
-        <div className="mb-5 flex items-center justify-center">
-          <span className="aw-pill aw-chip shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-pink-400" />
-            <span className="font-medium tracking-tight">Achievements &amp; Experiences</span>
-          </span>
+        <div className="mb-6 flex items-end justify-between gap-4 pt-8 sm:pt-12">
+          <FrostHeading text="Proud" script="Moments" className="pb-2 text-5xl sm:text-7xl" />
+          <AsciiArt shape="trophy" className="w-[88px] shrink-0 sm:w-[180px]" />
         </div>
 
         {/* ══════════════════════════════════════════════════════════════ */}
@@ -343,13 +342,13 @@ export const AchievementTheater: React.FC = () => {
               >
                 <path
                   d="M4 2l16 9.5-7 2.2-3.5 6.8L4 2z"
-                  fill="#0d0d10"
+                  fill="#0d0d0d"
                   stroke="#ffffff"
                   strokeWidth="1.8"
                   strokeLinejoin="round"
                 />
               </svg>
-              <div className="rounded-2xl bg-[#0d0d10]/95 px-3 py-1.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
+              <div className="rounded-2xl bg-[#0d0d0d]/95 px-3 py-1.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
                 <div className="text-[10px] font-semibold text-pink-400">Mica</div>
                 <div className="text-[11px] font-medium text-white leading-snug">
                   Hover to see more details!

@@ -1,5 +1,7 @@
 "use client";
 
+import { AsciiArt } from "@/components/UI/AsciiArt";
+import { FrostHeading } from "@/components/UI/FrostText";
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   Play,
@@ -40,12 +42,14 @@ const FolderIcon: React.FC<{ className?: string }> = ({ className = "h-4 w-5 shr
     <svg viewBox="0 0 120 94" className={className} aria-hidden>
       <defs>
         <linearGradient id={`${uid}b`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f9c0d1" />
-          <stop offset="1" stopColor="#f3a6be" />
+          <stop offset="0" stopColor="var(--folder-b1)" />
+          <stop offset="1" stopColor="var(--folder-b2)" />
         </linearGradient>
         <linearGradient id={`${uid}f`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe0e8" />
-          <stop offset="1" stopColor="#ffc2d2" />
+          <stop offset="0" stopColor="var(--folder-f1)" />
+          <stop offset=".46" stopColor="var(--folder-f2)" />
+          <stop offset=".52" stopColor="var(--folder-shine)" />
+          <stop offset="1" stopColor="var(--folder-f1)" />
         </linearGradient>
       </defs>
       <path
@@ -523,13 +527,12 @@ export const ProjectsScrollStory: React.FC = () => {
   ];
   const repoLinks = links.filter((l) => !l.live);
 
-  const headline = ["Things", "I've", "built."];
 
   return (
     <section
       id="projects"
       ref={sectionRef}
-      className="relative scroll-mt-12 bg-[#f8f8fa] py-12 sm:py-18 flex flex-col justify-center items-center min-h-[90vh]"
+      className="relative scroll-mt-12 bg-[#f8f8f8] py-12 sm:py-18 flex flex-col justify-center items-center min-h-[90vh]"
     >
       <style>{`
         @keyframes pj-rise { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.98); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
@@ -564,10 +567,10 @@ export const ProjectsScrollStory: React.FC = () => {
           transform: translate(-50%, 12px);
           display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
           border-radius: 9999px; padding: .4rem .8rem; font-size: 12px; font-weight: 600;
-          color: #334155; background: rgba(255,255,255,.96); border: 1px solid rgba(148,163,184,.5);
-          box-shadow: 0 8px 18px -8px rgba(15,23,42,.35);
+          color: #3f3f3f; background: rgba(255,255,255,.96); border: 1px solid rgba(161,161,161,.5);
+          box-shadow: 0 8px 18px -8px rgba(23,23,23,.35);
         }
-        .pj-pull[data-ready="true"] { color: #fff; background: #ec4899; border-color: #ec4899; }
+        .pj-pull[data-ready="true"] { color: #fff; background: rgb(var(--pink-500)); border-color: rgb(var(--pink-500)); }
 
         /* Idle hint: a cursor glides to the next tab and clicks it */
         .pj-hint-cursor {
@@ -576,7 +579,7 @@ export const ProjectsScrollStory: React.FC = () => {
         }
         .pj-hint-ring {
           position: absolute; left: -18px; top: -18px; width: 36px; height: 36px;
-          border-radius: 9999px; border: 2px solid #ec4899; opacity: 0;
+          border-radius: 9999px; border: 2px solid rgb(var(--pink-500)); opacity: 0;
           transform: translate(var(--tx), var(--ty));
           animation: pj-hint-ring 4.6s ease-out infinite;
         }
@@ -611,7 +614,7 @@ export const ProjectsScrollStory: React.FC = () => {
         .pj-mask { display: inline-block; overflow: hidden; padding: 0 .06em .14em; margin: 0 -.06em -.14em; vertical-align: bottom; }
         .pj-word { display: inline-block; transform: translateY(110%); }
         .pj-words.is-in .pj-word { transform: none; animation: pj-word .9s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 110ms); }
-        .pj-grad { background: linear-gradient(135deg, #0b0b10 10%, #4a1236 50%, #f0568f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .pj-grad { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
         /* Frosted-glass Finder window */
         .pj-win {
@@ -619,33 +622,33 @@ export const ProjectsScrollStory: React.FC = () => {
           background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.6));
           -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
           border: 1px solid rgba(255,255,255,.9);
-          box-shadow: 0 0 0 1px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,.95), 0 28px 56px -22px rgba(76,57,120,.24);
+          box-shadow: 0 0 0 1px rgba(23,23,23,.06), inset 0 1px 0 rgba(255,255,255,.95), 0 28px 56px -22px rgba(70,70,70,.24);
         }
         .pj-side { background: rgba(255,255,255,.4); border-right: 1px solid rgba(255,255,255,.75); }
-        .pj-nav { background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.65)); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(15,23,42,.06), 0 4px 10px -6px rgba(15,23,42,.2); }
-        .pj-tile { border-radius: 16px; padding: .65rem .8rem; background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.65)); border: 1px solid rgba(255,255,255,.95); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(15,23,42,.05), inset 0 1px 0 #fff, 0 10px 20px -14px rgba(76,57,120,.3); }
+        .pj-nav { background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.65)); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(23,23,23,.06), 0 4px 10px -6px rgba(23,23,23,.2); }
+        .pj-tile { border-radius: 16px; padding: .65rem .8rem; background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.65)); border: 1px solid rgba(255,255,255,.95); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(23,23,23,.05), inset 0 1px 0 #fff, 0 10px 20px -14px rgba(70,70,70,.3); }
         .pj-ctl { display: flex; align-items: center; justify-content: center; height: 26px; width: 26px; border-radius: 9999px; color: #fff; background: rgba(255,255,255,.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.4); transition: background .2s; }
         .pj-ctl:hover { background: rgba(255,255,255,.4); }
 
         .pj-pill {
           position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .4rem;
-          border-radius: 9999px; border: 1px solid rgba(148,163,184,.55); padding: .4rem .85rem;
-          font-size: 13px; font-weight: 500; color: #334155; white-space: nowrap;
-          background: linear-gradient(180deg, #fff, #f1f2f5);
-          box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(15,23,42,.07), 0 4px 10px -6px rgba(15,23,42,.25);
+          border-radius: 9999px; border: 1px solid rgba(161,161,161,.55); padding: .4rem .85rem;
+          font-size: 13px; font-weight: 500; color: #3f3f3f; white-space: nowrap;
+          background: linear-gradient(180deg, #fff, #f2f2f2);
+          box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(23,23,23,.07), 0 4px 10px -6px rgba(23,23,23,.25);
           transition: transform .15s, filter .15s;
         }
         .pj-pill > * { position: relative; z-index: 1; }
         .pj-chip { padding: .24rem .65rem; font-size: 11.5px; }
-        .pj-pill-pink { color: #4a1230; border-color: rgba(224,98,143,.7); text-shadow: 0 1px 0 rgba(255,255,255,.55); background: linear-gradient(180deg, #ffc9db 0%, #ff9bbd 48%, #fb7fa9 52%, #ffa8c6 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(190,40,100,.25), 0 6px 14px -5px rgba(244,114,182,.55); }
+        .pj-pill-pink { color: var(--jelly-ink); border-color: var(--jelly-border); text-shadow: 0 1px 0 rgba(255,255,255,.55); background: var(--jelly-bg); box-shadow: var(--jelly-shadow); }
         .pj-pill-pink::before { content: ""; position: absolute; z-index: 0; left: 10px; right: 10px; top: 2px; height: 44%; border-radius: 9999px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.05)); }
         a.pj-pill:active { transform: translateY(1px); filter: brightness(.96); }
 
         /* Custom subtle scrollbar for description */
         .pj-desc::-webkit-scrollbar { width: 4px; }
         .pj-desc::-webkit-scrollbar-track { background: transparent; }
-        .pj-desc::-webkit-scrollbar-thumb { background: rgba(244,114,182,0.45); border-radius: 9999px; }
-        .pj-desc::-webkit-scrollbar-thumb:hover { background: rgba(244,114,182,0.85); }
+        .pj-desc::-webkit-scrollbar-thumb { background: rgb(var(--pink-400) / 0.45); border-radius: 9999px; }
+        .pj-desc::-webkit-scrollbar-thumb:hover { background: rgb(var(--pink-400) / 0.85); }
 
         @media (prefers-reduced-motion: reduce) {
           .pj-wrap.is-in, .is-in .pj-laptop, .is-in .pj-fade, .is-in .pj-tile, .is-in .pj-phone, .pj-words.is-in .pj-word { animation: none; }
@@ -663,52 +666,32 @@ export const ProjectsScrollStory: React.FC = () => {
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(15,23,42,0.15) 1.3px, transparent 1.5px)",
+            "radial-gradient(rgba(23,23,23,0.15) 1.3px, transparent 1.5px)",
           backgroundSize: "34px 34px",
         }}
       />
 
       {/* Soft color blobs for glassmorphism */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden hidden md:block">
-        <div className="absolute left-[-6%] top-[10%] h-[380px] w-[380px] rounded-full bg-[#ffc9dc] opacity-35 blur-3xl" />
-        <div className="absolute right-[-8%] top-[25%] h-[420px] w-[420px] rounded-full bg-[#d9ccff] opacity-35 blur-3xl" />
-        <div className="absolute left-[10%] top-[55%] h-[360px] w-[360px] rounded-full bg-[#c9e4ff] opacity-35 blur-3xl" />
-        <div className="absolute right-[4%] top-[75%] h-[340px] w-[340px] rounded-full bg-[#ffe3cc] opacity-35 blur-3xl" />
+        <div className="absolute left-[-6%] top-[10%] h-[380px] w-[380px] rounded-full bg-[var(--blob-1)] opacity-35 blur-3xl" />
+        <div className="absolute right-[-8%] top-[25%] h-[420px] w-[420px] rounded-full bg-[var(--blob-2)] opacity-35 blur-3xl" />
+        <div className="absolute left-[10%] top-[55%] h-[360px] w-[360px] rounded-full bg-[var(--blob-3)] opacity-35 blur-3xl" />
+        <div className="absolute right-[4%] top-[75%] h-[340px] w-[340px] rounded-full bg-[var(--blob-4)] opacity-35 blur-3xl" />
       </div>
 
       {/* Main Container — Uniform max-w-6xl matching About Me section */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4">
 
         {/* Section Header */}
-        <div className="mb-5 sm:mb-6 flex flex-wrap items-baseline justify-between gap-3 px-1">
+        <div className="mb-5 sm:mb-6 flex items-end justify-between gap-3 px-1">
           <div className="space-y-1.5">
             <span data-reveal className="pj-pill pj-chip">
               <span className="h-2 w-2 rounded-full bg-pink-400" />
               <span>Featured Work</span>
             </span>
-            <h2
-              data-words
-              className="pj-words text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900"
-            >
-              {headline.map((w, i) => (
-                <React.Fragment key={w}>
-                  <span className="pj-mask">
-                    <span
-                      className={`pj-word ${i === headline.length - 1 ? "pj-grad" : ""}`}
-                      style={{ "--i": i } as React.CSSProperties}
-                    >
-                      {w}
-                    </span>
-                  </span>{" "}
-                </React.Fragment>
-              ))}
-            </h2>
+            <FrostHeading text="Things I've" script="built" className="text-[2.6rem] sm:text-6xl" />
           </div>
-          <p data-reveal className="hidden sm:block text-xs sm:text-sm text-slate-400 font-medium">
-            {isTouch
-              ? "Swipe up inside the window to explore each project"
-              : "Scroll inside the window to explore each project"}
-          </p>
+          <AsciiArt shape="window" className="-mb-1 -mt-8 w-[84px] shrink-0 sm:w-[150px]" />
         </div>
 
         {/* ── Single Window with Sidebar & Tabbed Contents ── */}
@@ -737,7 +720,7 @@ export const ProjectsScrollStory: React.FC = () => {
                         }}
                         onClick={() => goTo(i)}
                         className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] font-medium transition ${i === activeIdx
-                          ? "bg-white/95 text-slate-900 shadow-[0_1px_0_#fff_inset,0_0_0_1px_rgba(255,255,255,.9),0_4px_8px_-5px_rgba(15,23,42,.25)]"
+                          ? "bg-white/95 text-slate-900 shadow-[0_1px_0_#fff_inset,0_0_0_1px_rgba(255,255,255,.9),0_4px_8px_-5px_rgba(23,23,23,.25)]"
                           : "text-slate-600 hover:bg-white/45"
                           }`}
                       >
@@ -991,7 +974,7 @@ export const ProjectsScrollStory: React.FC = () => {
                         {/* Centered Device: Mobile-only frame for mobile video/image prototypes, Laptop (+ optional Phone) for web/video projects */}
                         {!currentProject.videoUrl && (currentProject.mobileVideoUrl || currentProject.imageUrl) ? (
                           <div className="relative order-1 flex w-full max-w-[430px] shrink-0 justify-center lg:order-2">
-                            <div className="w-[180px] sm:w-[200px] rounded-[2.2rem] bg-[#0d0d10] p-[6px] shadow-[0_26px_46px_-16px_rgba(15,23,42,.55)] ring-1 ring-white/20">
+                            <div className="w-[180px] sm:w-[200px] rounded-[2.2rem] bg-[#0d0d0d] p-[6px] shadow-[0_26px_46px_-16px_rgba(23,23,23,.55)] ring-1 ring-white/20">
                               <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.85rem] bg-slate-950">
                                 <span className="absolute left-1/2 top-[6px] z-10 h-[8px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
                                 {currentProject.mobileVideoUrl ? (
@@ -1040,7 +1023,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                   : undefined
                               }
                             >
-                              <div className="rounded-[16px] bg-[#16161a] p-[8px] sm:p-[9px] shadow-[0_26px_46px_-18px_rgba(15,23,42,.55)] ring-1 ring-black/40">
+                              <div className="rounded-[16px] bg-[#161616] p-[8px] sm:p-[9px] shadow-[0_26px_46px_-18px_rgba(23,23,23,.55)] ring-1 ring-black/40">
                                 <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-slate-950">
                                   <span className="absolute left-1/2 top-[5px] z-10 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-slate-700" />
                                   {currentProject.videoUrl ? (
@@ -1089,7 +1072,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                       className="h-full w-full object-contain bg-slate-950"
                                     />
                                   ) : (
-                                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-50 via-white to-violet-50 p-5 text-center">
+                                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-50 via-white to-slate-50 p-5 text-center">
                                       <div className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
                                         {currentProject.title}
                                       </div>
@@ -1102,8 +1085,8 @@ export const ProjectsScrollStory: React.FC = () => {
                                 </div>
                               </div>
                               {/* Laptop Base */}
-                              <div className="-mx-[6%] h-[12px] sm:h-[13px] rounded-b-[13px] rounded-t-[2px] bg-gradient-to-b from-[#eceef2] via-[#cfd3da] to-[#aab0ba] shadow-[0_12px_18px_-8px_rgba(15,23,42,.4)]">
-                                <div className="mx-auto h-[4px] w-[16%] rounded-b-md bg-[#9aa0ab]" />
+                              <div className="-mx-[6%] h-[12px] sm:h-[13px] rounded-b-[13px] rounded-t-[2px] bg-gradient-to-b from-[#eeeeee] via-[#d3d3d3] to-[#afafaf] shadow-[0_12px_18px_-8px_rgba(23,23,23,.4)]">
+                                <div className="mx-auto h-[4px] w-[16%] rounded-b-md bg-[#9f9f9f]" />
                               </div>
                             </div>
 
@@ -1166,7 +1149,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                 }}
                               >
                                 <div
-                                  className="pj-phone rounded-[1.8rem] bg-[#0d0d10] p-[4px] shadow-[0_24px_38px_-14px_rgba(15,23,42,.6)] ring-1 ring-white/20 transition-transform duration-300 ease-out"
+                                  className="pj-phone rounded-[1.8rem] bg-[#0d0d0d] p-[4px] shadow-[0_24px_38px_-14px_rgba(23,23,23,.6)] ring-1 ring-white/20 transition-transform duration-300 ease-out"
                                   style={{
                                     transform: phoneHovered
                                       ? "translate(-155%, -18px) scale(1.6)"
@@ -1186,7 +1169,7 @@ export const ProjectsScrollStory: React.FC = () => {
                                         className="h-full w-full object-cover"
                                       />
                                     ) : (
-                                      <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-gradient-to-b from-pink-100 via-white to-violet-100 px-1.5 text-center">
+                                      <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-gradient-to-b from-pink-100 via-white to-slate-100 px-1.5 text-center">
                                         <span className="text-[11px] sm:text-xs font-extrabold tracking-tight text-slate-900">
                                           {currentProject.title}
                                         </span>
@@ -1312,7 +1295,7 @@ export const ProjectsScrollStory: React.FC = () => {
                     width="22"
                     height="26"
                     viewBox="0 0 20 24"
-                    className="block drop-shadow-[0_2px_4px_rgba(15,23,42,0.35)]"
+                    className="block drop-shadow-[0_2px_4px_rgba(23,23,23,0.35)]"
                   >
                     <path
                       d="M2 1.5v18.2l4.7-4.4 3.3 7.4 3.3-1.5-3.2-7.2h6.6L2 1.5Z"

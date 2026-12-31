@@ -1,6 +1,6 @@
 # Mica Danah Paris — Danah OS Portfolio
 
-> Software Engineer & Applied AI Developer  
+> Software Engineer & Business Analyst  
 > Live Portfolio: [https://danahparis-portfolio.vercel.app](https://danahparis-portfolio.vercel.app)  
 > Repository: [https://github.com/danahparis21/danah_portfolio](https://github.com/danahparis21/danah_portfolio)
 
@@ -19,9 +19,13 @@ It combines two complete experiences in one codebase:
 ## What's Inside
 
 ### 1. Hero — Danah OS & 3D ASCII Star Lily
-- **macOS Menu Bar & Control Center**: Quick section navigation, **One Page View** toggle, **Light / Dark Mode** switch (persisted in `localStorage` with a smooth `0.65s` fade), **Cursor Tutorial** toggle, **Sound Effects** volume/mute, and a **Stories** shortcut.
+- **macOS Menu Bar & Control Center**: Quick section navigation, **One Page View** toggle, **Light / Dark Mode** switch (persisted in `localStorage` with a smooth `0.65s` fade), **Pink Mode** switch (black, white, grey and chrome is the default), **Cursor Tutorial** toggle, **Sound Effects** volume/mute, and a **Stories** shortcut.
+- **Floating bunny button**: turns Pink Mode on from anywhere; the colour spreads out from the button (View Transitions, with an instant change where unsupported).
 - **Interactive 3D ASCII Star Lily**: Rendered on an HTML5 `<canvas>` with pointer-drag rotation and live telemetry (`ROT`, `STATUS`).
-- **Draggable & Scrollable Folders**: Floating pink folders on desktop (`Framer Motion` drag) and a smooth horizontal scroll row on mobile.
+- **Draggable & Scrollable Folders**: Folders floating around the flower on desktop (`Framer Motion` drag) and an even grid on phones and tablets.
+
+### Work Experience — DAMPA sa Tabing Dagat
+- One paper folder with a steel clip: the demo on a laptop, a phone view, and one line each for the need, my role and the help. Content lives in `work` in `src/data/portfolioData.ts`.
 
 ### 2. Featured Work — Dual-Device Finder Window
 - **Unified macOS Finder**: Sidebar project switcher, pagination chevrons, live metrics, tech tags, and GitHub/Live links.
@@ -43,6 +47,7 @@ It combines two complete experiences in one codebase:
 - Automatically switches to a **starry night sky** in Dark Mode.
 
 ### 7. Let's Connect — 3D Mechanical Numpad
+- **Living ASCII screen**: the numpad's monitor greets visitors, then morphs into the pressed key's icon (envelope, GitHub mark, phone and more). Shapes live in `src/utils/ascii.ts`.
 - Interactive 3D numpad built with **Three.js / React Three Fiber** featuring spring-animated keycaps (`Email`, `LinkedIn`, `GitHub`, `Resume`, `Call`, `ASMR`, and `Hire me`), Web Audio API / MP3 sound effects, and a mobile-optimized camera angle.
 
 ### 8. Field Notes & Stories (`/blogs`)
@@ -54,13 +59,13 @@ It combines two complete experiences in one codebase:
 
 ### Frontend & UI
 - **Next.js (App Router)** + **React** + **TypeScript** (100% `.ts` / `.tsx` with centralized typed data in `src/data/`).
-- **Tailwind CSS** + custom CSS transitions in `src/app/globals.css` for frosted glass, Aqua pink-jelly buttons, and Light/Dark theming.
+- **Tailwind CSS** + custom CSS transitions in `src/app/globals.css` for frosted glass, Aqua jelly buttons, and Light/Dark theming. Neutral and pink colours live in `src/app/theme.css`.
 - **Framer Motion** for boot splash transitions, draggable folders, and micro-interactions.
 - **Lucide React** for crisp UI and tech-stack icons.
 
 ### 3D, Canvas & Audio
 - **Three.js / `@react-three/fiber` / `@react-three/drei`** for the 3D Mechanical Numpad.
-- **HTML5 `<canvas>`** for the 3D ASCII Star Lily and the Secret Garden meadow/drawing pad.
+- **HTML5 `<canvas>`** for the animated ASCII section drawings (`src/components/UI/AsciiArt.tsx`), the 3D ASCII Star Lily and the Secret Garden meadow/drawing pad.
 - **Web Audio API** (`src/utils/sound.ts`) for UI clicks and mechanical keycap acoustics.
 
 ### Backend & Flower Storage / Validation

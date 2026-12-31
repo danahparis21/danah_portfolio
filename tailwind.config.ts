@@ -1,6 +1,11 @@
 import type { Config } from "tailwindcss";
 
+/* These follow the accent theme: values live in src/app/theme.css */
+const themed = (name: string, shades: number[]) =>
+  Object.fromEntries(shades.map((n) => [n, `rgb(var(--${name}-${n}) / <alpha-value>)`]));
+
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,6 +14,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        pink: themed("pink", [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]),
+        // Tailwind's slate leans navy; this portfolio uses true greys
+        slate: {
+          50: "#f8f8f8", 100: "#f1f1f2", 200: "#e3e3e5", 300: "#cdcdd0", 400: "#97979b",
+          500: "#6b6b6f", 600: "#4c4c50", 700: "#37373a", 800: "#212123", 900: "#111112", 950: "#070708",
+        },
+        rose: themed("rose", [400, 600]),
         mac: {
           bg: "#0d1117",
           window: "rgba(255, 255, 255, 0.75)",

@@ -1,3 +1,4 @@
+@import "./theme.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -17,7 +18,7 @@ html {
 }
 
 body {
-  color: #0f172a;
+  color: #171717;
   background-color: #ffffff;
   /* Crisp clean editorial paper grid */
   background-image: 
@@ -56,7 +57,7 @@ body {
 
 /* Apple iOS Dark Glass for Control Center */
 .control-center-panel {
-  background: rgba(24, 24, 27, 0.88);
+  background: rgba(24, 24, 24, 0.88);
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -109,33 +110,33 @@ body {
    Dark Mode Theme (html.dark)
    ========================================================= */
 html.dark body {
-  color: #f8fafc;
-  background-color: #0a0a0f;
+  color: #fafafa;
+  background-color: #0b0b0b;
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
 }
 
 html.dark .notebook-ruled {
-  background-color: #0e0e15;
+  background-color: #0f0f0f;
   background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
 
 html.dark .glass-panel {
-  background: rgba(18, 18, 26, 0.85);
+  background: rgba(19, 19, 19, 0.85);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
 /* Darken light section & card backgrounds */
 html.dark .bg-white,
 html.dark .bg-\[\#ffffff\],
-html.dark .bg-\[\#fbfbfd\] {
-  background-color: #12121a !important;
+html.dark .bg-\[\#fbfbfb\] {
+  background-color: #131313 !important;
 }
 
-html.dark .bg-\[\#f8f8fa\],
+html.dark .bg-\[\#f8f8f8\],
 html.dark .bg-slate-50,
 html.dark .bg-slate-100,
 html.dark .bg-pink-50\/30 {
-  background-color: #0d0d14 !important;
+  background-color: #0e0e0e !important;
 }
 
 html.dark .bg-white\/85,
@@ -143,29 +144,29 @@ html.dark .bg-white\/80,
 html.dark .bg-white\/70,
 html.dark .bg-white\/60,
 html.dark .bg-white\/40 {
-  background-color: rgba(22, 22, 32, 0.82) !important;
+  background-color: rgba(23, 23, 23, 0.82) !important;
 }
 
 html.dark .bg-slate-100\/90 {
-  background-color: rgba(30, 30, 42, 0.92) !important;
+  background-color: rgba(31, 31, 31, 0.92) !important;
 }
 
 html.dark .ha-tile,
 html.dark .qt-win {
-  background: linear-gradient(180deg, rgba(24, 24, 34, 0.96), rgba(16, 16, 24, 0.92)) !important;
+  background: linear-gradient(180deg, rgba(25, 25, 25, 0.96), rgba(17, 17, 17, 0.92)) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.6) !important;
 }
 
 html.dark .ha-pill {
-  background: linear-gradient(180deg, #1e1e2a, #14141e) !important;
+  background: linear-gradient(180deg, #1f1f1f, #151515) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
-  color: #f1f5f9 !important;
+  color: #f4f4f4 !important;
 }
 
 html.dark .ha-pill-pink {
-  background: linear-gradient(180deg, #f472b6, #ec4899) !important;
-  border-color: rgba(244, 114, 182, 0.6) !important;
+  background: var(--jelly-bg-dark) !important;
+  border-color: rgb(var(--pink-400) / 0.6) !important;
   color: #ffffff !important;
 }
 
@@ -174,17 +175,17 @@ html.dark .text-\[\#0a0a0a\],
 html.dark .text-slate-950,
 html.dark .text-slate-900,
 html.dark .text-slate-800 {
-  color: #f8fafc !important;
+  color: #fafafa !important;
 }
 
 html.dark .text-slate-700,
 html.dark .text-slate-600 {
-  color: #cbd5e1 !important;
+  color: #d3d3d3 !important;
 }
 
 html.dark .text-slate-500,
 html.dark .text-slate-400 {
-  color: #94a3b8 !important;
+  color: #a1a1a1 !important;
 }
 
 /* Subtle dark borders */
@@ -206,16 +207,16 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 /* Additional dark mode fixes for Projects, Achievements, Contact pill, and Footer */
 html.dark .bg-white\/90,
 html.dark .bg-white\/95,
-html.dark .bg-\[\#f8f8fa\]\/80,
-html.dark .bg-\[\#f8f8fa\]\/90,
+html.dark .bg-\[\#f8f8f8\]\/80,
+html.dark .bg-\[\#f8f8f8\]\/90,
 html.dark footer {
-  background-color: rgba(18, 18, 26, 0.92) !important;
+  background-color: rgba(19, 19, 19, 0.92) !important;
 }
 
 html.dark .bg-slate-50\/80,
 html.dark .bg-slate-50\/90,
 html.dark .bg-slate-100\/80 {
-  background-color: rgba(26, 26, 38, 0.9) !important;
+  background-color: rgba(27, 27, 27, 0.9) !important;
 }
 
 html.dark h1,
@@ -226,7 +227,7 @@ html.dark h1 span {
 
 /* Projects Window & Headline in Dark Mode */
 html.dark .pj-grad {
-  background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 55%, #f472b6 100%) !important;
+  background: var(--grad-text-dark) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
@@ -234,27 +235,27 @@ html.dark .pj-grad {
 }
 
 html.dark .pj-win {
-  background: linear-gradient(180deg, rgba(20, 20, 30, 0.94), rgba(14, 14, 22, 0.9)) !important;
+  background: linear-gradient(180deg, rgba(21, 21, 21, 0.94), rgba(15, 15, 15, 0.9)) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75) !important;
 }
 
 html.dark .pj-nav {
-  background: linear-gradient(180deg, rgba(30, 30, 44, 0.95), rgba(22, 22, 34, 0.85)) !important;
+  background: linear-gradient(180deg, rgba(32, 32, 32, 0.95), rgba(23, 23, 23, 0.85)) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
-  color: #f1f5f9 !important;
+  color: #f4f4f4 !important;
 }
 
 html.dark .pj-tile {
-  background: linear-gradient(180deg, rgba(28, 28, 40, 0.92), rgba(20, 20, 30, 0.85)) !important;
+  background: linear-gradient(180deg, rgba(29, 29, 29, 0.92), rgba(21, 21, 21, 0.85)) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6) !important;
 }
 
 html.dark .pj-pill {
-  background: linear-gradient(180deg, #1e1e2a, #14141e) !important;
+  background: linear-gradient(180deg, #1f1f1f, #151515) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
-  color: #f1f5f9 !important;
+  color: #f4f4f4 !important;
 }
 
 /* Secret Garden Night Sky with Stars in Dark Mode */
@@ -276,21 +277,21 @@ html.dark .sg-sky {
 html.dark .bg-white\/75,
 html.dark .bg-white\/65,
 html.dark .bg-\[\#fafafa\],
-html.dark .bg-\[\#fcfcfd\],
+html.dark .bg-\[\#fcfcfc\],
 html.dark .bg-\[\#fff\],
 html.dark .bg-slate-50\/50,
 html.dark .bg-pink-50\/50 {
-  background-color: #14141e !important;
+  background-color: #151515 !important;
 }
 
-html.dark .bg-\[\#fafafc\] {
-  background-color: #0a0a0f !important;
+html.dark .bg-\[\#fafafa\] {
+  background-color: #0b0b0b !important;
 }
 
 html.dark .ct-pill {
-  background: linear-gradient(180deg, #1e1e2a, #14141e) !important;
+  background: linear-gradient(180deg, #1f1f1f, #151515) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
-  color: #f1f5f9 !important;
+  color: #f4f4f4 !important;
 }
 
 /* Brighten gradient accent words (Danah., toolbox, Certificates, Connect!) in Dark Mode */
@@ -298,7 +299,7 @@ html.dark .ha-grad,
 html.dark .ct-grad,
 html.dark .cc-grad,
 html.dark .cert-grad {
-  background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 55%, #f472b6 100%) !important;
+  background: var(--grad-text-dark) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
@@ -307,9 +308,9 @@ html.dark .cert-grad {
 
 /* Darken silver "See what I've built" button in Hero in Dark Mode */
 html.dark #hero button[type="button"]:not(.boot-loader-btn) {
-  background: linear-gradient(180deg, #27273a 0%, #1a1a28 100%) !important;
+  background: linear-gradient(180deg, #292929 0%, #1c1c1c 100%) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
-  color: #f8fafc !important;
+  color: #fafafa !important;
 }
 
 /* Smooth, gentle theme transition between Light and Dark mode */
@@ -334,7 +335,7 @@ footer,
 
 /* Certificates heading & Projects sidebar in Dark Mode */
 html.dark .cf-word {
-  background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 55%, #f472b6 100%) !important;
+  background: var(--grad-text-dark) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
@@ -342,7 +343,7 @@ html.dark .cf-word {
 }
 
 html.dark .pj-win aside {
-  background-color: rgba(18, 18, 28, 0.88) !important;
+  background-color: rgba(19, 19, 19, 0.88) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -354,7 +355,7 @@ section#projects,
 section#tech-stack,
 section#certificates,
 section#achievements,
-section#contact {
+.ct-section {
   position: relative;
 }
 
@@ -363,7 +364,7 @@ section#projects::before,
 section#tech-stack::before,
 section#certificates::before,
 section#achievements::before,
-section#contact::before {
+.ct-section::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -397,8 +398,8 @@ html.dark section#projects::before,
 html.dark section#tech-stack::before,
 html.dark section#certificates::before,
 html.dark section#achievements::before,
-html.dark section#contact::before {
-  background: linear-gradient(to bottom, #0a0a0f, transparent);
+html.dark .ct-section::before {
+  background: linear-gradient(to bottom, #0b0b0b, transparent);
 }
 
 html.dark section#hero::after,
@@ -407,14 +408,14 @@ html.dark section#projects::after,
 html.dark section#tech-stack::after,
 html.dark section#certificates::after,
 html.dark section#achievements::after {
-  background: linear-gradient(to top, #0a0a0f, transparent);
+  background: linear-gradient(to top, #0b0b0b, transparent);
 }
 
 /* Desired Position role pills in Dark Mode */
 html.dark .ha-role-pill {
-  background-color: rgba(236, 72, 153, 0.14) !important;
-  color: #fbcfe8 !important;
-  --tw-ring-color: rgba(244, 114, 182, 0.35) !important;
+  background-color: rgb(var(--pink-400) / 0.14) !important;
+  color: rgb(var(--pink-700)) !important;
+  --tw-ring-color: rgb(var(--pink-400) / 0.35) !important;
 }
 
 /* Prevent iPad Safari GPU flickering on large blur-3xl background glows */

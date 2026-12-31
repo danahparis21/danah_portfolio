@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { MacMenuBar } from "@/components/Navigation/MacMenuBar";
 import { ControlCenterModal } from "@/components/Navigation/ControlCenterModal";
 import { HeroStationery } from "@/components/Hero/HeroStationery";
@@ -8,9 +9,16 @@ import { HumanAbout } from "@/components/About/HumanAbout";
 import { ProjectsScrollStory } from "@/components/Projects/ProjectsScrollStory";
 import { AchievementTheater } from "@/components/Achievements/AchievementTheater";
 import { CertificateCarousel } from "@/components/Certificates/CertificateCarousel";
-import { ContactNumpad } from "@/components/Contact/ContactNumpad";
-import { RecruiterResumeView } from "@/components/RecruiterMode/RecruiterResumeView";
+import { WorkExperience } from "@/components/Work/WorkExperience";
+import { LazySection } from "@/components/UI/LazySection";
+import { FrostFilters } from "@/components/UI/FrostText";
 import { playUiClick, setSoundEnabled as setGlobalSoundEnabled } from "@/utils/sound";
+
+/* The 3D keyboard and the One Page View are downloaded only when someone gets to them */
+const ContactNumpad = dynamic(() => import("@/components/Contact/ContactNumpad").then((m) => m.ContactNumpad), { ssr: false });
+const RecruiterResumeView = dynamic(() =>
+  import("@/components/RecruiterMode/RecruiterResumeView").then((m) => m.RecruiterResumeView)
+);
 
 export default function Home() {
   const [recruiterMode, setRecruiterMode] = useState<boolean>(false);
@@ -47,6 +55,8 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-white text-slate-900 relative">
+      <FrostFilters />
+
       {/* Top macOS Menu Bar — Always present to preserve the portfolio shell */}
       <MacMenuBar
         recruiterMode={recruiterMode}
@@ -83,41 +93,46 @@ export default function Home() {
         <>
           {/* Chapter 1: Hero Section */}
           <HeroStationery
-            onScrollDown={() => scrollToSection("projects")}
+            onScrollDown={() => scrollToSection("work")}
             onFolderClick={scrollToSection}
           />
 
-          {/* Chapter 2: Scroll-Driven Stacking Projects in Shades of Pink (MacBook Windows) */}
+          {/* Chapter 2: Work Experience */}
+          <WorkExperience />
+
+          {/* Chapter 3: Projects (MacBook window) */}
           <div className="bg-pink-50/30 border-y border-pink-100/80">
             <ProjectsScrollStory />
           </div>
 
-          {/* Chapter 3: Warm, Reflective Human About Me */}
+          {/* Chapter 4: Warm, Reflective Human About Me */}
           <HumanAbout section="about" />
 
-          {/* Chapter 4: Tech Stack */}
+          {/* Chapter 5: Tech Stack */}
           <HumanAbout section="tech-stack" />
 
-          {/* Chapter 4: Official Certificates Navigable Accordion Deck */}
+          {/* Chapter 6: Official Certificates Navigable Accordion Deck */}
           <CertificateCarousel />
 
-          {/* Chapter 5: Media & Advocacy Award Theater */}
+          {/* Chapter 7: Media & Advocacy Award Theater */}
           <AchievementTheater />
 
-          {/* Chapter 6: 3D Mechanical Numpad Contact Portal */}
-          <ContactNumpad />
+          {/* Chapter 8: 3D Mechanical Numpad Contact Portal */}
+          <LazySection id="contact" className="min-h-[760px] lg:min-h-[830px]">
+            <ContactNumpad />
+          </LazySection>
 
           {/* Cute Back to Top Pill */}
           <div className="relative z-20 -mt-12 flex justify-center pb-8">
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 px-5 py-2 text-xs font-semibold text-[#4a1230] shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:brightness-105 active:translate-y-px active:brightness-95"
+              className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[var(--jelly-border)] px-5 py-2 text-xs font-semibold text-[var(--jelly-ink)] shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:brightness-105 active:translate-y-px active:brightness-95"
               style={{
                 background:
-                  "linear-gradient(180deg, #ffc9db 0%, #ff9bbd 48%, #fb7fa9 52%, #ffa8c6 100%)",
+                  "var(--jelly-bg)",
                 boxShadow:
-                  "inset 0 1px 1px rgba(255,255,255,0.9), inset 0 -1px 2px rgba(190,40,100,0.25), 0 8px 16px -6px rgba(244,114,182,0.5)",
+                  "var(--jelly-shadow)",
                 textShadow: "0 1px 0 rgba(255,255,255,0.55)",
               }}
             >

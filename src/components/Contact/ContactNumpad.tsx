@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { CONTACT_KEYS, type ContactKey } from "./contacts";
 import { getEffectiveVolume } from "@/utils/sound";
+import { useAccent, type Accent } from "@/utils/accent";
+import { FrostHeading } from "@/components/UI/FrostText";
+import { drawScreen, SCREEN_H, SCREEN_W, type ScreenColors } from "./greetingScreen";
+import type { ShapeName } from "@/utils/ascii";
 
 /* links come from your contacts file, matched by id/label */
 const find = (re: RegExp) => CONTACT_KEYS.find((k) => re.test(`${k.id} ${k.label}`.toLowerCase()));
@@ -14,20 +18,48 @@ const mail = find(/mail/);
 
 type Def = {
   id: string; cap: string; glyph: string; x: number; z: number; w?: number; h: number;
-  color: string; ink: string; rate: number; data?: ContactKey; title: string; text: string; action?: string;
+  color: string; ink: string; rate: number; data?: ContactKey; title: string; text: string; action?: string; art: ShapeName; chrome?: boolean;
 };
 
 const bare = (href?: string) => href?.replace(/^(mailto|tel):/, "").split("?")[0] ?? "";
 
-const KEYS: Def[] = [
-  { id: "email", cap: "EMAIL", glyph: "@", x: -1.68, z: -0.6, h: 0.42, color: "#fbf7f5", ink: "#b47690", rate: 1, data: mail, title: "Email me", text: bare(mail?.href), action: "Write an email" },
-  { id: "linkedin", cap: "LINKEDIN", glyph: "in", x: -0.56, z: -0.6, h: 0.5, color: "#fbd3e0", ink: "#b47690", rate: 0.92, data: find(/linked/), title: "Mica Danah Paris", text: "Let's connect professionally.", action: "Open LinkedIn" },
-  { id: "github", cap: "GITHUB", glyph: "</>", x: 0.56, z: -0.6, h: 0.42, color: "#fdeaf1", ink: "#b47690", rate: 1.08, data: find(/git/), title: "@danahparis21", text: "See what I've been building.", action: "Open GitHub" },
-  { id: "heart", cap: "", glyph: "", x: 1.68, z: -0.6, h: 0.48, color: "#ffc9da", ink: "#b47690", rate: 1.3, data: find(/asmr|heart/), title: "Spam button", text: "" },
-  { id: "resume", cap: "RESUME", glyph: "CV", x: -1.68, z: 0.6, h: 0.46, color: "#f6c0d2", ink: "#b47690", rate: 0.86, data: find(/resume|cv/), title: "My resume", text: "A quick look at my work.", action: "Download" },
-  { id: "call", cap: "CALL", glyph: "✆", x: -0.56, z: 0.6, h: 0.4, color: "#fbf7f5", ink: "#b47690", rate: 1.15, data: find(/call|tel|phone/), title: "Call me", text: bare(find(/call|tel|phone/)?.href), action: "Call now" },
-  { id: "hire", cap: "", glyph: "Let's work together", x: 1.12, z: 0.6, w: 2.12, h: 0.55, color: "#f59dbc", ink: "#b47690", rate: 0.75, data: mail, title: "Let's work together!", text: bare(mail?.href), action: "Email me" },
+/* Colours per accent theme. Caps and ink are listed in the order of KEYS. */
+interface Palette {
+  caps: string[]; ink: string[]; chrome?: number[]; steel?: boolean; heart: string; glow: string;
+  body: string; plate: string; socket: string; led: string;
+  monitor: string; stand: string; shadow: string; side: string;
+  screen: ScreenColors;
+}
+const PALETTES: Record<Accent, Palette> = {
+  neutral: {
+    caps: ["#f7f7f8", "#18181a", "#e9e9ec", "#ff8dbd", "#18181a", "#f7f7f8", "#f2579f"],
+    ink: ["#1c1c1e", "#fafafa", "#0c0c0d", "#1c1c1e", "#fafafa", "#1c1c1e", "#1c0610"],
+    chrome: [2], steel: true,
+    heart: "#ffffff", glow: "#ff8fc0",
+    body: "#c4c5ca", plate: "#6e6f74", socket: "#2a2a2d", led: "#ff5fa2",
+    monitor: "#c4c5ca", stand: "#c4c5ca", shadow: "#3a3a3d", side: "#f4f4f6",
+    screen: { bg: "#0b0b0c", dim: "#3e3e41", mid: "#a9a9ad", bright: "#ffffff", accent: "#ff9cc6" },
+  },
+  pink: {
+    caps: ["#fbf7f5", "#fbd3e0", "#fdeaf1", "#ffc9da", "#f6c0d2", "#fbf7f5", "#f59dbc"],
+    ink: Array(7).fill("#8f4a68"),
+    heart: "#ffffff", glow: "#ff6fa3",
+    body: "#fad6e1", plate: "#f5c9d8", socket: "#e6b3c4", led: "#ff2f7d",
+    monitor: "#fde5ed", stand: "#f6c0d2", shadow: "#b0607e", side: "#ffc2d8",
+    screen: { bg: "#2a0f1c", dim: "#6d3850", mid: "#e79ab8", bright: "#fff0f5", accent: "#ffd27a" },
+  },
+};
+
+const BASE_KEYS: Omit<Def, "color" | "ink">[] = [
+  { id: "email", art: "mail", cap: "EMAIL", glyph: "@", x: -1.68, z: -0.6, h: 0.42, rate: 1, data: mail, title: "Email me", text: bare(mail?.href), action: "Write an email" },
+  { id: "linkedin", art: "linkedin", cap: "LINKEDIN", glyph: "in", x: -0.56, z: -0.6, h: 0.5, rate: 0.92, data: find(/linked/), title: "Mica Danah Paris", text: "Let's connect professionally.", action: "Open LinkedIn" },
+  { id: "github", art: "github", cap: "GITHUB", glyph: "</>", x: 0.56, z: -0.6, h: 0.42, rate: 1.08, data: find(/git/), title: "@danahparis21", text: "See what I've been building.", action: "Open GitHub" },
+  { id: "heart", art: "heart", cap: "", glyph: "", x: 1.68, z: -0.6, h: 0.48, rate: 1.3, data: find(/asmr|heart/), title: "Spam button", text: "Go on, press it again." },
+  { id: "resume", art: "resume", cap: "RESUME", glyph: "CV", x: -1.68, z: 0.6, h: 0.46, rate: 0.86, data: find(/resume|cv/), title: "My resume", text: "A quick look at my work.", action: "Download" },
+  { id: "call", art: "call", cap: "CALL", glyph: "✆", x: -0.56, z: 0.6, h: 0.4, rate: 1.15, data: find(/call|tel|phone/), title: "Call me", text: bare(find(/call|tel|phone/)?.href), action: "Call now" },
+  { id: "hire", art: "puzzle", cap: "", glyph: "Let's work together", x: 1.12, z: 0.6, w: 2.12, h: 0.55, rate: 0.75, data: mail, title: "Let's work together!", text: bare(mail?.href), action: "Email me" },
 ];
+const keysFor = (p: Palette): Def[] => BASE_KEYS.map((k, i) => ({ ...k, color: p.caps[i], ink: p.ink[i], chrome: p.chrome?.includes(i) }));
 
 const sounds: Record<string, HTMLAudioElement> = {};
 let hoverTimer: ReturnType<typeof setTimeout> | undefined;
@@ -77,7 +109,7 @@ const heartShape = new THREE.Shape()
   .bezierCurveTo(-0.36, 0.02, -0.2, 0.3, 0, 0.11)
   .bezierCurveTo(0.2, 0.3, 0.36, 0.02, 0, -0.2);
 
-function Key({ k, active, reduced, onPress }: { k: Def; active: boolean; reduced: boolean; onPress: (k: Def) => void }) {
+function Key({ k, palette, active, reduced, onPress }: { k: Def; palette: Palette; active: boolean; reduced: boolean; onPress: (k: Def) => void }) {
   const ref = useRef<THREE.Group>(null);
   const mat = useRef<THREE.MeshPhysicalMaterial>(null);
   const s = useRef({ v: 0, hover: false, until: 0 });
@@ -85,6 +117,7 @@ function Key({ k, active, reduced, onPress }: { k: Def; active: boolean; reduced
   const geo = useMemo(() => capGeometry(w, k.h, 1), [w, k.h]);
   const tex = useMemo(() => labelTexture(k, w), [k, w]);
   const glass = k.id === "heart";
+  useEffect(() => () => tex.dispose(), [tex]);
 
   useFrame(({ clock }, delta) => {
     const g = ref.current;
@@ -102,7 +135,7 @@ function Key({ k, active, reduced, onPress }: { k: Def; active: boolean; reduced
     <group position={[k.x, 0, k.z]}>
       {/* socket: reads as shadow and separation */}
       <RoundedBox args={[w + 0.08, 0.03, 1.08]} radius={0.012} position-y={0.3}>
-        <meshStandardMaterial color="#e6b3c4" roughness={0.9} />
+        <meshStandardMaterial color={palette.socket} roughness={0.9} />
       </RoundedBox>
       <group
         ref={ref}
@@ -126,9 +159,9 @@ function Key({ k, active, reduced, onPress }: { k: Def; active: boolean; reduced
       >
         <group position-y={0.32 + k.h / 2}>
           <mesh geometry={geo}>
-            <meshPhysicalMaterial ref={mat} color={k.color} emissive="#ff6fa3" emissiveIntensity={0}
-              roughness={glass ? 0.05 : 0.2} clearcoat={1} clearcoatRoughness={0.05}
-              transparent={glass} opacity={glass ? 0.5 : 1} depthWrite={!glass} />
+            <meshPhysicalMaterial ref={mat} color={k.color} emissive={palette.glow} emissiveIntensity={0}
+              metalness={k.chrome ? 1 : 0} roughness={glass ? 0.05 : k.chrome ? 0.12 : 0.2} clearcoat={1} clearcoatRoughness={0.05}
+              transparent={glass} opacity={glass ? 0.62 : 1} depthWrite={!glass} />
           </mesh>
           {glass && (
             <mesh rotation-x={-Math.PI / 2} position-y={k.h / 2 + 0.01} scale={1.3}>
@@ -162,42 +195,59 @@ function Actions({ k }: { k: Def | null }) {
   return (
     <div className="flex justify-center gap-2 text-xs font-bold">
       {k.id === "resume" && (
-        <a href={d.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#e8789f] px-4 py-2 text-[#a02d5c]">View</a>
+        <a href={d.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[var(--jelly-border)] px-4 py-2 text-pink-700">View</a>
       )}
       <a href={d.href} download={d.download || undefined} target={d.external ? "_blank" : undefined} rel="noopener noreferrer"
-        className="rounded-full bg-[#e8789f] px-4 py-2 text-white">{k.action}</a>
+        className="rounded-full bg-pink-600 px-4 py-2 text-white dark:text-slate-950">{k.action}</a>
     </div>
   );
 }
 
-function screenTexture(k: Def | null) {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 512;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#fff0f5";
-  g.fillRect(0, 0, 1024, 512);
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillStyle = "#a25c7a";
-  g.font = "700 64px ui-monospace, Menlo, monospace";
-  g.fillText(k ? k.title : "hello, visitor ♡", 512, 180, 940);
-  g.font = "500 44px ui-monospace, Menlo, monospace";
-  g.fillText(k ? k.text : "Press a key to say hi.", 512, 280, 940);
-  if (k?.action && k.data?.href) {
-    g.fillStyle = "#cc7798";
-    g.font = "700 36px ui-monospace, Menlo, monospace";
-    g.fillText(`[ ${k.action} ]`, 512, 400, 940);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
+const FRAME = 1 / 12; // the ASCII screen redraws 12 times a second: smooth enough, light on the computer
+const STILL = 1.6; // moment shown when the visitor prefers reduced motion
+
+/** Remembers what was on the screen before, so the characters can morph from it. */
+function useScreen(k: Def | null, colors: ScreenColors, reduced: boolean) {
+  const s = useRef({ now: k, before: null as Def | null, at: -9 });
+  return useCallback((g: CanvasRenderingContext2D, t: number) => {
+    const m = s.current;
+    if (m.now !== k) {
+      if (m.now?.id !== k?.id) { m.before = m.now; m.at = t; }
+      m.now = k;
+    }
+    drawScreen(g, t, colors, m.now, m.before, reduced ? 9 : t - m.at);
+  }, [k, colors, reduced]);
 }
 
-function MonitorScreen({ k }: { k: Def | null }) {
-  const tex = useMemo(() => screenTexture(k), [k]);
+function MonitorScreen({ k, palette, reduced }: { k: Def | null; palette: Palette; reduced: boolean }) {
+  const { ctx, tex } = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = SCREEN_W;
+    c.height = SCREEN_H;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    return { ctx: c.getContext("2d")!, tex: t };
+  }, []);
+  const last = useRef(-1);
+  const draw = useScreen(k, palette.screen, reduced);
+
   useEffect(() => () => tex.dispose(), [tex]);
+  useEffect(() => {
+    if (!reduced) return;
+    draw(ctx, STILL);
+    tex.needsUpdate = true;
+  }, [draw, reduced, ctx, tex]);
+
+  useFrame(({ clock }) => {
+    if (reduced || clock.elapsedTime - last.current < FRAME) return;
+    last.current = clock.elapsedTime;
+    draw(ctx, clock.elapsedTime);
+    tex.needsUpdate = true;
+  });
+
   return (
     <mesh position-z={0.225} onClick={(e) => { e.stopPropagation(); openLink(k); }}>
       <planeGeometry args={[2.88, 1.44]} />
@@ -206,7 +256,28 @@ function MonitorScreen({ k }: { k: Def | null }) {
   );
 }
 
-function Scene({ active, compact, reduced, onPress }: { active: Def | null; compact: boolean; reduced: boolean; onPress: (k: Def) => void }) {
+/** Phones: the same greeting on a flat screen above the keyboard */
+function FlatScreen({ k, palette, reduced, running }: { k: Def | null; palette: Palette; reduced: boolean; running: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const draw = useScreen(k, palette.screen, reduced);
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    const now = () => (reduced ? STILL : performance.now() / 1000);
+    draw(ctx, now());
+    if (reduced || !running) return;
+    const id = setInterval(() => draw(ctx, now()), FRAME * 1000);
+    return () => clearInterval(id);
+  }, [draw, reduced, running]);
+  return (
+    <div className="mx-auto w-full max-w-[340px] rounded-2xl p-2" style={{ background: palette.steel ? "linear-gradient(160deg,#fdfdfe,#c4c5ca 40%,#a3a4a9 60%,#e6e6e9)" : palette.monitor, boxShadow: "inset 0 1px 0 #fff, 0 14px 26px -14px rgba(23,23,23,.45)" }}>
+      <canvas ref={ref} width={SCREEN_W} height={SCREEN_H} aria-hidden className="block w-full rounded-lg" />
+    </div>
+  );
+}
+
+function Scene({ active, palette, compact, reduced, onPress }: { active: Def | null; palette: Palette; compact: boolean; reduced: boolean; onPress: (k: Def) => void }) {
+  const keys = useMemo(() => keysFor(palette), [palette]);
   const rig = useRef<THREE.Group>(null);
   const kick = useRef({ y: 0, v: 0 });
   const { camera, size } = useThree();
@@ -234,29 +305,29 @@ function Scene({ active, compact, reduced, onPress }: { active: Def | null; comp
   return (
     <group ref={rig} rotation-y={compact ? 0 : -0.18}>
       <RoundedBox args={[4.8, 0.56, 2.7]} radius={0.26} smoothness={6}>
-        <meshPhysicalMaterial color="#fad6e1" roughness={0.16} clearcoat={1} clearcoatRoughness={0.04} />
+        <meshPhysicalMaterial color={palette.body} metalness={palette.steel ? 1 : 0} roughness={palette.steel ? 0.24 : 0.16} clearcoat={1} clearcoatRoughness={0.04} />
       </RoundedBox>
       <RoundedBox args={[4.55, 0.08, 2.45]} radius={0.035} position-y={0.255}>
-        <meshPhysicalMaterial color="#f5c9d8" roughness={0.55} />
+        <meshPhysicalMaterial color={palette.plate} metalness={palette.steel ? 1 : 0} roughness={palette.steel ? 0.38 : 0.55} />
       </RoundedBox>
       {/* little status light */}
       <mesh position={[-2, 0, 1.36]}>
         <sphereGeometry args={[0.045, 16, 16]} />
-        <meshBasicMaterial color={active ? "#ff2f7d" : "#ffffff"} />
+        <meshBasicMaterial color={active ? palette.led : "#ffffff"} />
       </mesh>
-      {KEYS.map((k) => (
-        <Key key={k.id} k={k} reduced={reduced} active={active?.id === k.id}
+      {keys.map((k) => (
+        <Key key={k.id} k={k} palette={palette} reduced={reduced} active={active?.id === k.id}
           onPress={(key) => { if (!reduced) kick.current.v -= 0.7; onPress(key); }} />
       ))}
       {!compact && (
         <group position={[0, 1.2, -2.15]} rotation-x={-0.42}>
           <RoundedBox args={[3.2, 1.72, 0.42]} radius={0.18} smoothness={5}>
-            <meshPhysicalMaterial color="#fde5ed" roughness={0.18} clearcoat={1} />
+            <meshPhysicalMaterial color={palette.monitor} metalness={palette.steel ? 1 : 0} roughness={palette.steel ? 0.22 : 0.18} clearcoat={1} />
           </RoundedBox>
-          <MonitorScreen k={active} />
+          <MonitorScreen k={active} palette={palette} reduced={reduced} />
           <mesh position={[0, -1.05, -0.05]}>
             <cylinderGeometry args={[0.16, 0.34, 0.45, 24]} />
-            <meshPhysicalMaterial color="#f6c0d2" roughness={0.25} clearcoat={1} />
+            <meshPhysicalMaterial color={palette.stand} metalness={palette.steel ? 1 : 0} roughness={palette.steel ? 0.2 : 0.25} clearcoat={1} />
           </mesh>
         </group>
       )}
@@ -266,6 +337,7 @@ function Scene({ active, compact, reduced, onPress }: { active: Def | null; comp
 
 export function ContactNumpad() {
   const sectionRef = useRef<HTMLElement>(null);
+  const palette = PALETTES[useAccent()];
   const [active, setActive] = useState<Def | null>(null);
   const [inView, setInView] = useState(false);
   const [compact, setCompact] = useState(false);
@@ -292,18 +364,16 @@ export function ContactNumpad() {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="relative scroll-mt-12 overflow-hidden bg-white py-16 sm:py-24 lg:pt-8">
+    <section ref={sectionRef} className="ct-section relative overflow-hidden bg-white py-16 sm:py-24 lg:pt-8">
       <div aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(circle at 50% 62%, rgba(255,190,214,.45), transparent 55%)" }} />
+        style={{ background: "radial-gradient(circle at 50% 62%, var(--glow), transparent 55%)" }} />
 
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-12">
         <div className="space-y-5 text-center lg:col-span-5 lg:self-start lg:pt-10 lg:text-left">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700">
             <span className="h-2 w-2 rounded-full bg-pink-400" /> Get in Touch
           </span>
-          <h2 className="text-5xl font-extrabold leading-[0.98] tracking-tight text-slate-900 sm:text-7xl lg:text-[clamp(5rem,8.2vw,7.5rem)]">
-            Let&apos;s <span className="ct-grad bg-gradient-to-br from-slate-950 via-[#4a1236] to-[#f0568f] bg-clip-text text-transparent">Connect!</span>
-          </h2>
+          <FrostHeading text="Let's" script="Connect" className="text-6xl sm:text-8xl lg:text-[clamp(5rem,7.4vw,6.75rem)]" />
           <p className="mx-auto max-w-lg text-base text-slate-500 sm:text-2xl lg:mx-0">
             I&apos;d love to hear from you and am excited to collaborate. Press a key to see my links, number or email.
           </p>
@@ -311,17 +381,28 @@ export function ContactNumpad() {
 
 
         <div className="min-w-0 lg:col-span-7">
+          {compact && <FlatScreen k={active} palette={palette} reduced={reduced} running={inView} />}
           <div className="relative h-[340px] w-full md:h-[620px]">
             <Canvas frameloop={inView ? "always" : "never"} dpr={[1, 1.5]} camera={{ fov: 32 }} gl={{ antialias: true, alpha: true }}>
               <ambientLight intensity={0.6} />
               <directionalLight position={[3, 8, 5]} intensity={1.3} />
-              <Environment resolution={256} frames={1}>
+              <Environment key={palette.side} resolution={256} frames={1}>
+                {/* a grey room, so steel reads as silver instead of black */}
+                {palette.steel && <color attach="background" args={["#77787d"]} />}
                 <Lightformer intensity={3} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
-                <Lightformer intensity={1.6} color="#ffc2d8" position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
-                <Lightformer intensity={1.2} color="#e6ecff" position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+                <Lightformer intensity={1.6} color={palette.side} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+                <Lightformer intensity={1.2} color="#ececec" position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+                {/* long strips give the steel its bright and dark bands */}
+                {palette.steel && (
+                  <>
+                    <Lightformer intensity={2.2} position={[0, 1.2, 7]} scale={[12, 0.9, 1]} />
+                    <Lightformer intensity={0.7} position={[0, -1.6, 7]} scale={[12, 1.6, 1]} />
+                    <Lightformer intensity={1.4} position={[0, 3, -6]} rotation-y={Math.PI} scale={[12, 1.4, 1]} />
+                  </>
+                )}
               </Environment>
-              <Scene active={active} compact={compact} reduced={reduced} onPress={press} />
-              <ContactShadows frames={1} position={[0, -0.42, 0]} opacity={0.22} scale={9} blur={3.2} far={2} color="#b0607e" />
+              <Scene active={active} palette={palette} compact={compact} reduced={reduced} onPress={press} />
+              <ContactShadows frames={1} position={[0, -0.42, 0]} opacity={0.2} scale={7.4} blur={2.6} far={2} key={palette.shadow} color={palette.shadow} />
             </Canvas>
           </div>
 
@@ -332,7 +413,7 @@ export function ContactNumpad() {
           </div>
 
           <div className="flex flex-col items-center gap-2 text-xs font-semibold text-slate-700">
-            {KEYS.map((k) => (
+            {keysFor(palette).map((k) => (
               <button key={k.id} type="button" onClick={() => press(k)} aria-pressed={active?.id === k.id}
                 className="sr-only rounded-full border border-pink-200 focus:not-sr-only focus:px-3 focus:py-1.5">
                 {k.id === "hire" ? k.glyph : k.id === "heart" ? "Spam button" : k.cap}

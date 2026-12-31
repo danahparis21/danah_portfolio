@@ -41,7 +41,7 @@ export default function BlogsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafc] text-slate-800 selection:bg-pink-100 selection:text-pink-900 pb-24">
+    <div className="min-h-screen bg-[#fafafa] text-slate-800 selection:bg-pink-100 selection:text-pink-900 pb-24">
       {/* Subtle Dot Grid Paper Canvas */}
       <div
         className="pointer-events-none fixed inset-0 opacity-30"

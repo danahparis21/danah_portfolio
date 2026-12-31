@@ -65,7 +65,7 @@ export const BootSplash: React.FC<{
                 <motion.div
                     key="bg"
                     aria-hidden
-                    className="fixed inset-0 z-[100] bg-[#f8f8fa]"
+                    className="fixed inset-0 z-[100] bg-[#f8f8f8]"
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.65, ease: "easeInOut" }}
                 />

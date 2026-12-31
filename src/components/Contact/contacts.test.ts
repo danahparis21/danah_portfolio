@@ -8,8 +8,8 @@ describe("contact keys", () => {
     expect(href("email")).toBe("mailto:micadanah21@gmail.com");
   });
   it("phone key dials the number without dashes", () => {
-    expect(href("phone")).toBe("tel:094585431364");
-    expect(telHref("0945-8543-1364")).toBe("tel:094585431364");
+    expect(href("phone")).toBe("tel:09458431364");
+    expect(telHref("0945-843-1364")).toBe("tel:09458431364");
   });
   it("linkedin, github and resume point to the given links", () => {
     expect(href("linkedin")).toBe("https://www.linkedin.com/in/mica-danah-paris-374a10289/");

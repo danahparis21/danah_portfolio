@@ -19,6 +19,17 @@ interface MacMenuBarProps {
   onToggleControlCenter: () => void;
 }
 
+const TABS = [
+  { id: "work", label: "Work Experience", show: "lg:inline-block" },
+  { id: "projects", label: "Projects", show: "lg:inline-block" },
+  { id: "about", label: "About Me", show: "lg:inline-block" },
+  { id: "tech-stack", label: "Tech Stack", show: "lg:inline-block" },
+  { id: "certificates", label: "Certificates", show: "lg:inline-block" },
+  { id: "achievements", label: "Achievements", show: "xl:inline-block" },
+  { id: "contact", label: "Contact", show: "xl:inline-block" },
+  { id: "garden", label: "Secret Garden", show: "xl:inline-block" },
+];
+
 export const MacMenuBar: React.FC<MacMenuBarProps> = ({
   recruiterMode,
   onToggleRecruiterMode,
@@ -75,54 +86,15 @@ export const MacMenuBar: React.FC<MacMenuBarProps> = ({
         <span className="text-slate-300 font-light select-none hidden lg:inline -ml-1 mr-0.5">|</span>
 
         {/* Nav tabs: fully hidden on mobile & tablet — users navigate via Mac Dock */}
-        <button
-          onClick={() => onOpenSection("about")}
-          className="hover:text-black transition hidden lg:inline-block text-slate-700 font-medium tracking-tight"
-        >
-          About Me
-        </button>
-
-        <button
-          onClick={() => onOpenSection("tech-stack")}
-          className="hover:text-black transition hidden lg:inline-block text-slate-700 font-medium tracking-tight"
-        >
-          Tech Stack
-        </button>
-
-        <button
-          onClick={() => onOpenSection("projects")}
-          className="hover:text-black transition hidden lg:inline-block text-slate-700 font-medium tracking-tight"
-        >
-          Projects
-        </button>
-
-        <button
-          onClick={() => onOpenSection("certificates")}
-          className="hover:text-black transition hidden lg:inline-block text-slate-700 font-medium tracking-tight"
-        >
-          Certificates
-        </button>
-
-        <button
-          onClick={() => onOpenSection("achievements")}
-          className="hover:text-black transition hidden xl:inline-block text-slate-700 font-medium tracking-tight"
-        >
-          Achievements
-        </button>
-
-        <button
-          onClick={() => onOpenSection("contact")}
-          className="hover:text-black transition hidden xl:inline-block text-slate-700 font-medium tracking-tight"
-        >
-          Contact
-        </button>
-
-        <button
-          onClick={() => onOpenSection("garden")}
-          className="hover:text-black transition hidden xl:inline-block text-slate-700 font-medium tracking-tight"
-        >
-          Secret Garden
-        </button>
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => onOpenSection(t.id)}
+            className={`hover:text-black transition hidden text-slate-700 font-medium tracking-tight ${t.show}`}
+          >
+            {t.label}
+          </button>
+        ))}
 
         <Link
           href="/blogs"

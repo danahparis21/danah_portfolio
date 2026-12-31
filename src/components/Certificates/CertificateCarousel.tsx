@@ -8,6 +8,8 @@
  * Plays a 1-second paper sound whenever a folder opens.
  */
 
+import { AsciiArt } from "@/components/UI/AsciiArt";
+import { FrostHeading } from "@/components/UI/FrostText";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Download, X, ChevronDown } from "lucide-react";
 import { playUiClick, getEffectiveVolume } from "@/utils/sound";
@@ -113,12 +115,12 @@ const CERTS: Cert[] = [
 
 /* muted pink / kraft brown / cream palette */
 const THEMES = [
-  { back: "#e6c6ca", front: "#f7e8e9", ink: "#5c3139" }, // blush
-  { back: "#d1b79c", front: "#eadbc8", ink: "#5a4330" }, // kraft
-  { back: "#e9dccb", front: "#f8f1e7", ink: "#5a4638" }, // cream
-  { back: "#d5a5ad", front: "#efd5d8", ink: "#5e2f3a" }, // dusty rose
-  { back: "#dbc4aa", front: "#efe3d3", ink: "#5a4330" }, // light kraft
-  { back: "#efd2d4", front: "#fbeeee", ink: "#5c3139" }, // pale blush
+  { back: "var(--c1-back)", front: "var(--c1-front)", ink: "var(--c1-ink)" }, // blush
+  { back: "var(--c2-back)", front: "var(--c2-front)", ink: "var(--c2-ink)" }, // kraft
+  { back: "var(--c3-back)", front: "var(--c3-front)", ink: "var(--c3-ink)" }, // cream
+  { back: "var(--c4-back)", front: "var(--c4-front)", ink: "var(--c4-ink)" }, // dusty rose
+  { back: "var(--c5-back)", front: "var(--c5-front)", ink: "var(--c5-ink)" }, // light kraft
+  { back: "var(--c6-back)", front: "var(--c6-front)", ink: "var(--c6-ink)" }, // pale blush
 ];
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -137,8 +139,8 @@ const vars = (i: number, extra: Record<string, string | number> = {}) =>
 /* ------------------------------------------------------------------ */
 const Paperclip: React.FC<{ className?: string }> = ({ className = "" }) => (
   <svg viewBox="0 0 28 72" className={className} aria-hidden fill="none" strokeLinecap="round">
-    <path d="M8 46V14a8 8 0 0 1 16 0V54a12 12 0 0 1-24 0V22" stroke="#a07b8e" strokeWidth="3.2" />
-    <path d="M8 46V14a8 8 0 0 1 16 0V54a12 12 0 0 1-24 0V22" stroke="#e6cbd8" strokeWidth="1" />
+    <path d="M8 46V14a8 8 0 0 1 16 0V54a12 12 0 0 1-24 0V22" stroke="#8e8e8e" strokeWidth="3.2" />
+    <path d="M8 46V14a8 8 0 0 1 16 0V54a12 12 0 0 1-24 0V22" stroke="#e4e4e4" strokeWidth="1" />
   </svg>
 );
 
@@ -319,7 +321,7 @@ export const CertificateCarousel: React.FC = () => {
     <section
       id="certificates"
       ref={sectionRef}
-      className="relative scroll-mt-12 overflow-hidden bg-[#f8f8fa]"
+      className="relative scroll-mt-12 overflow-hidden bg-[#f8f8f8]"
     >
       <style>{`
         @keyframes cf-rise { from { opacity: 0; transform: translate3d(0, 60px, 0) rotate(var(--tilt, 0deg)); } to { opacity: 1; transform: none; } }
@@ -332,7 +334,7 @@ export const CertificateCarousel: React.FC = () => {
         .is-in .cf-stack > * { opacity: 1; animation: cf-rise .9s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 90ms); }
 
         .cf-mask { display: inline-block; overflow: hidden; padding: 0 .06em .14em; margin: 0 -.06em -.14em; vertical-align: bottom; }
-        .cf-word { display: inline-block; transform: translateY(110%); background: linear-gradient(135deg, #0b0b10 10%, #4a1236 50%, #f0568f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .cf-word { display: inline-block; transform: translateY(110%); background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .cf-words.is-in .cf-word { transform: none; animation: cf-word .95s cubic-bezier(.2,.8,.2,1) backwards; }
 
         /* ---------- folder parts ---------- */
@@ -367,10 +369,10 @@ export const CertificateCarousel: React.FC = () => {
         .is-open .cf-reveal { grid-template-rows: 1fr; }
 
         /* macOS-style pills (same as the rest of the site) */
-        .cf-pill { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .4rem; border-radius: 9999px; border: 1px solid rgba(148,163,184,.55); padding: .45rem .9rem; font-size: 13px; font-weight: 500; color: #334155; white-space: nowrap; background: linear-gradient(180deg, #fff, #f1f2f5); box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(15,23,42,.07), 0 4px 10px -6px rgba(15,23,42,.3); transition: transform .15s, filter .15s; }
+        .cf-pill { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .4rem; border-radius: 9999px; border: 1px solid rgba(161,161,161,.55); padding: .45rem .9rem; font-size: 13px; font-weight: 500; color: #3f3f3f; white-space: nowrap; background: linear-gradient(180deg, #fff, #f2f2f2); box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(23,23,23,.07), 0 4px 10px -6px rgba(23,23,23,.3); transition: transform .15s, filter .15s; }
         .cf-pill > * { position: relative; z-index: 1; }
         .cf-chip { padding: .25rem .65rem; font-size: 11.5px; }
-        .cf-pill-pink { color: #4a1230; border-color: rgba(224,98,143,.7); text-shadow: 0 1px 0 rgba(255,255,255,.55); background: linear-gradient(180deg, #ffc9db 0%, #ff9bbd 48%, #fb7fa9 52%, #ffa8c6 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(190,40,100,.25), 0 8px 16px -6px rgba(244,114,182,.6); }
+        .cf-pill-pink { color: var(--jelly-ink); border-color: var(--jelly-border); text-shadow: 0 1px 0 rgba(255,255,255,.55); background: var(--jelly-bg); box-shadow: var(--jelly-shadow); }
         .cf-pill-pink::before { content: ""; position: absolute; z-index: 0; left: 12px; right: 12px; top: 3px; height: 44%; border-radius: 9999px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.05)); }
         a.cf-pill:active, button.cf-pill:active { transform: translateY(1px); filter: brightness(.96); }
 
@@ -395,15 +397,15 @@ export const CertificateCarousel: React.FC = () => {
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage: "radial-gradient(rgba(15,23,42,0.15) 1.3px, transparent 1.5px)",
+          backgroundImage: "radial-gradient(rgba(23,23,23,0.15) 1.3px, transparent 1.5px)",
           backgroundSize: "34px 34px",
         }}
       />
       {/* very soft warm blobs (parallax) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
         {[
-          { cls: "left-[-6%] top-[10%] h-[420px] w-[420px] bg-[#f3d3d6]", speed: 0.1 },
-          { cls: "right-[-6%] top-[55%] h-[440px] w-[440px] bg-[#ead8c4]", speed: -0.08 },
+          { cls: "left-[-6%] top-[10%] h-[420px] w-[420px] bg-[var(--cert-blob-1)]", speed: 0.1 },
+          { cls: "right-[-6%] top-[55%] h-[440px] w-[440px] bg-[var(--cert-blob-2)]", speed: -0.08 },
         ].map((b, i) => (
           <div key={i} className="absolute inset-0">
             <div
@@ -416,7 +418,8 @@ export const CertificateCarousel: React.FC = () => {
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-28 pt-24 sm:pt-32">
         {/* header */}
-        <div className="mb-14 space-y-4">
+        <div className="relative mb-14 space-y-4">
+          <AsciiArt shape="rosette" className="absolute -top-12 right-0 w-[82px] sm:-top-4 sm:w-[210px]" />
           <span
             data-reveal
             className="cf-pill cf-chip"
@@ -424,14 +427,7 @@ export const CertificateCarousel: React.FC = () => {
             <span className="h-2 w-2 rounded-full bg-pink-400" />
             <span>{CERTS.length} certificates</span>
           </span>
-          <h2
-            data-words
-            className="cf-words text-5xl font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-7xl"
-          >
-            <span className="cf-mask">
-              <span className="cf-word">Certificates</span>
-            </span>
-          </h2>
+          <FrostHeading text="My" script="Certificates" className="text-5xl sm:text-7xl" />
           <p data-reveal className="max-w-md text-lg text-slate-500">
             <span className="hidden lg:inline">Hover</span>
             <span className="lg:hidden">Tap</span> a folder to open it.
@@ -463,7 +459,7 @@ export const CertificateCarousel: React.FC = () => {
                   <div className="cf-panel absolute inset-0 overflow-hidden rounded-[20px]">
                     {/* closed face */}
                     <div className="cf-closed absolute inset-0">
-                      <div className="absolute left-1/2 top-4 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white/90 font-mono text-[11px] font-bold shadow-sm" style={{ color: "var(--ink)" }}>
+                      <div className="absolute left-1/2 top-4 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[rgba(255,255,255,0.92)] font-mono text-[11px] font-bold shadow-sm" style={{ color: "var(--ink)" }}>
                         {num(i)}
                       </div>
                       <div

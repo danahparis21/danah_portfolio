@@ -1,5 +1,7 @@
 "use client";
 
+import { AsciiArt } from "@/components/UI/AsciiArt";
+import { FrostHeading } from "@/components/UI/FrostText";
 import React, { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -89,17 +91,19 @@ const FolderIcon: React.FC = () => {
   return (
     <svg
       viewBox="0 0 120 94"
-      className="w-full drop-shadow-[0_10px_12px_rgba(236,120,160,0.3)]"
+      className="w-full drop-shadow-[0_10px_12px_var(--folder-shadow)]"
       aria-hidden
     >
       <defs>
         <linearGradient id={`${uid}b`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f9c0d1" />
-          <stop offset="1" stopColor="#f3a6be" />
+          <stop offset="0" stopColor="var(--folder-b1)" />
+          <stop offset="1" stopColor="var(--folder-b2)" />
         </linearGradient>
         <linearGradient id={`${uid}f`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe0e8" />
-          <stop offset="1" stopColor="#ffc2d2" />
+          <stop offset="0" stopColor="var(--folder-f1)" />
+          <stop offset=".46" stopColor="var(--folder-f2)" />
+          <stop offset=".52" stopColor="var(--folder-shine)" />
+          <stop offset="1" stopColor="var(--folder-f1)" />
         </linearGradient>
       </defs>
       <path
@@ -118,29 +122,6 @@ const FolderIcon: React.FC = () => {
 };
 
 /* Headline whose words slide up one by one when it scrolls into view */
-const Headline: React.FC<{ words: string[]; accentFrom: number }> = ({
-  words,
-  accentFrom,
-}) => (
-  <h2
-    data-words
-    className="ha-words text-5xl font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-7xl"
-  >
-    {words.map((w, i) => (
-      <React.Fragment key={w + i}>
-        <span className="ha-mask">
-          <span
-            className={`ha-word ${i >= accentFrom ? "ha-grad" : ""}`}
-            style={{ "--i": i } as React.CSSProperties}
-          >
-            {w}
-          </span>
-        </span>{" "}
-      </React.Fragment>
-    ))}
-  </h2>
-);
-
 export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section = "all" }) => {
   const rootRef = useRef<HTMLElement>(null);
   const profile = PORTFOLIO_DATA.profile;
@@ -366,7 +347,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
     <section
       id="about"
       ref={rootRef}
-      className="relative scroll-mt-12 overflow-hidden bg-[#f8f8fa] text-slate-800"
+      className="relative scroll-mt-12 overflow-hidden bg-[#f8f8f8] text-slate-800"
     >
       <style>{`
         @keyframes ha-rise { from { opacity: 0; transform: translate3d(var(--x, 0), 40px, 0) scale(.95); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
@@ -380,7 +361,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
         .ha-mask { display: inline-block; overflow: hidden; padding: 0 .06em .14em; margin: 0 -.06em -.14em; vertical-align: bottom; }
         .ha-word { display: inline-block; transform: translateY(110%); }
         .ha-words.is-in .ha-word { transform: none; animation: ha-word .95s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i) * 110ms); }
-        .ha-grad { background: linear-gradient(135deg, #0b0b10 10%, #4a1236 50%, #f0568f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .ha-grad { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
         .ha-chip { opacity: 0; }
         .is-in .ha-chip { opacity: 1; animation: ha-pop .6s cubic-bezier(.34,1.56,.64,1) backwards; animation-delay: calc(260ms + var(--i) * 60ms); }
@@ -390,25 +371,25 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
           position: relative; border-radius: 30px;
           background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.7));
           border: 1px solid rgba(255,255,255,.9);
-          box-shadow: 0 0 0 1px rgba(15,23,42,.06), 0 1px 0 #fff inset, 0 26px 40px -26px rgba(76,57,120,.3);
+          box-shadow: 0 0 0 1px rgba(23,23,23,.06), 0 1px 0 #fff inset, 0 26px 40px -26px rgba(70,70,70,.3);
           -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
           transition: transform .4s cubic-bezier(.34,1.4,.5,1), box-shadow .3s;
         }
-        .ha-tile:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(15,23,42,.06), 0 1px 0 #fff inset, 0 34px 46px -26px rgba(76,57,120,.38); }
+        .ha-tile:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(23,23,23,.06), 0 1px 0 #fff inset, 0 34px 46px -26px rgba(70,70,70,.38); }
 
         .ha-pill {
           position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .4rem;
-          border-radius: 9999px; border: 1px solid rgba(148,163,184,.55); padding: .35rem .8rem;
-          font-size: 12.5px; font-weight: 500; color: #334155; white-space: nowrap;
-          background: linear-gradient(180deg, #fff, #f1f2f5);
-          box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(15,23,42,.07), 0 4px 10px -6px rgba(15,23,42,.3);
+          border-radius: 9999px; border: 1px solid rgba(161,161,161,.55); padding: .35rem .8rem;
+          font-size: 12.5px; font-weight: 500; color: #3f3f3f; white-space: nowrap;
+          background: linear-gradient(180deg, #fff, #f2f2f2);
+          box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(23,23,23,.07), 0 4px 10px -6px rgba(23,23,23,.3);
           transition: transform .15s, filter .15s;
         }
         .ha-pill > * { position: relative; z-index: 1; }
         .ha-pill-pink {
-          color: #4a1230; border-color: rgba(224,98,143,.7); text-shadow: 0 1px 0 rgba(255,255,255,.55);
-          background: linear-gradient(180deg, #ffc9db 0%, #ff9bbd 48%, #fb7fa9 52%, #ffa8c6 100%);
-          box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(190,40,100,.25), 0 8px 16px -6px rgba(244,114,182,.6);
+          color: var(--jelly-ink); border-color: var(--jelly-border); text-shadow: 0 1px 0 rgba(255,255,255,.55);
+          background: var(--jelly-bg);
+          box-shadow: var(--jelly-shadow);
         }
         .ha-pill-pink::before { content: ""; position: absolute; z-index: 0; left: 12px; right: 12px; top: 3px; height: 44%; border-radius: 9999px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.05)); }
         .ha-btn { padding: .75rem 1.5rem; font-size: 15px; }
@@ -427,7 +408,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 82% 14%, rgba(255,214,230,0.25), transparent 45%), radial-gradient(circle at 12% 62%, rgba(255,214,230,0.18), transparent 45%)",
+            "radial-gradient(circle at 82% 14%, var(--glow-soft), transparent 45%), radial-gradient(circle at 12% 62%, var(--glow-soft), transparent 45%)",
           backgroundSize: "100% 100%, 100% 100%",
         }}
       />
@@ -435,7 +416,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
       {/* folders drifting at different speeds (parallax) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
         {[
-          { cls: "right-[7%] top-[5%] w-20", speed: 0.14, base: 8 },
+          { cls: "right-[1.5%] top-[4%] w-20 hidden xl:block", speed: 0.14, base: 8 },
           { cls: "left-[2%] top-[30%] w-16", speed: -0.1, base: -12 },
           { cls: "right-[3%] top-[56%] w-24", speed: 0.2, base: 6 },
           { cls: "left-[5%] top-[80%] w-16", speed: 0.12, base: 3 },
@@ -452,12 +433,13 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
         {/* ------------------------- Chapter 1: about me ------------------------- */}
         {section !== "tech-stack" && (
         <>
-        <div className="space-y-4">
+        <div className="relative space-y-4">
+          <AsciiArt shape="butterfly" className="absolute -top-11 right-0 w-[82px] sm:-top-10 sm:w-[250px]" />
           <span data-reveal className="ha-pill" style={v(0)}>
             <span className="h-2 w-2 rounded-full bg-pink-400" />
             <span>About me</span>
           </span>
-          <Headline words={["Hi,", "I'm", "Danah."]} accentFrom={2} />
+          <FrostHeading text="Hi, I'm" script="Danah" className="text-5xl sm:text-7xl" />
           <p data-reveal className="max-w-xl text-lg text-slate-500" style={v(450)}>
             I enjoy building software, exploring new technologies, and bringing ideas to life.
           </p>
@@ -507,13 +489,13 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
               >
                 <path
                   d="M4 2l16 9.5-7 2.2-3.5 6.8L4 2z"
-                  fill="#0d0d10"
+                  fill="#0d0d0d"
                   stroke="#ffffff"
                   strokeWidth="1.8"
                   strokeLinejoin="round"
                 />
               </svg>
-              <div className="max-w-[190px] sm:max-w-none rounded-2xl bg-[#0d0d10]/95 px-3 py-2 sm:px-3.5 sm:py-2.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
+              <div className="max-w-[190px] sm:max-w-none rounded-2xl bg-[#0d0d0d]/95 px-3 py-2 sm:px-3.5 sm:py-2.5 text-left shadow-xl ring-1 ring-white/15 backdrop-blur-md">
                 <div className="text-[10px] sm:text-[11px] font-semibold text-pink-400">Mica</div>
                 <div className="text-[11px] sm:text-xs font-medium text-white leading-snug">
                   <span className="md:hidden">Tap to play · Tap outside to stop</span>
@@ -543,6 +525,7 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[
                   "Software Engineer",
+                  "Business Analyst",
                   "Full Stack Developer",
                   "Mobile App Developer",
                   "ML Engineer",
@@ -717,8 +700,8 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
             style={{
               transform: "scaleY(0)",
               background:
-                "repeating-linear-gradient(180deg, rgba(255,255,255,.55) 0 5px, transparent 5px 11px) center/2px 100% no-repeat, #f8c6d6",
-              boxShadow: "inset 0 0 0 1px #e79ab5",
+                "repeating-linear-gradient(180deg, rgba(255,255,255,.55) 0 5px, transparent 5px 11px) center/2px 100% no-repeat, var(--ribbon)",
+              boxShadow: "inset 0 0 0 1px var(--ribbon-edge)",
             }}
           />
         </div>
@@ -729,12 +712,13 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
         {/* ------------------------- Chapter 2: tech stack ------------------------- */}
         {section !== "about" && (
         <>
-        <div id="tech-stack" className="scroll-mt-16 space-y-4">
+        <div id="tech-stack" className="relative scroll-mt-16 space-y-4">
+          <AsciiArt shape="chip" className="absolute -top-11 right-0 w-[82px] sm:-top-6 sm:w-[210px]" />
           <span data-reveal className="ha-pill" style={v(0)}>
             <span className="h-2 w-2 rounded-full bg-pink-400" />
             <span>Tech stack</span>
           </span>
-          <Headline words={["What's", "in", "my", "toolbox"]} accentFrom={3} />
+          <FrostHeading text="What's in my" script="toolbox" className="text-5xl sm:text-7xl" />
           <p data-reveal className="max-w-md text-lg text-slate-500" style={v(450)}>
             Tools I&apos;ve learned, used, and built with along the way.
           </p>

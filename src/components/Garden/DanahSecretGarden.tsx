@@ -996,7 +996,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
   if (inWindow) {
     return (
       <div
-        className={`sg-sky ${isDark ? "sg-night border-indigo-300/20 from-[#0a1030] via-[#1b1c4a] to-[#173a52]" : "border-pink-100/60 from-[#eef6fc] via-[#fceef3] to-[#e8f7ee]"} relative mt-4 sm:mt-5 flex w-full select-none flex-col overflow-hidden rounded-[20px] border bg-gradient-to-b shadow-inner ${GARDEN_WINDOW_H}`}
+        className={`sg-sky ${isDark ? "sg-night border-indigo-300/20 from-[#0a1030] via-[#1b1c4a] to-[#173a52]" : "border-pink-100/60 from-[#eef6fc] via-[var(--garden-mid)] to-[#e8f7ee]"} relative mt-4 sm:mt-5 flex w-full select-none flex-col overflow-hidden rounded-[20px] border bg-gradient-to-b shadow-inner ${GARDEN_WINDOW_H}`}
       >
         <style>{`
           @keyframes garden-drift {
@@ -1012,7 +1012,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           }
           @media (prefers-reduced-motion: reduce) { .garden-bg-anim { animation: none; } }
           .gd-grad {
-            background: linear-gradient(135deg, #0b0b10 10%, #4a1236 50%, #f0568f 100%);
+            background: var(--grad-text);
             -webkit-background-clip: text; background-clip: text; color: transparent;
           }
           .sg-stars {
@@ -1044,11 +1044,11 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           .sg-night .garden-glass h4 { color: #f1eaff; }
           .sg-night .garden-glass .text-slate-500 { color: #aeb4e0; }
           .garden-glass {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 245, 250, 0.88));
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), var(--garden-glass));
             -webkit-backdrop-filter: blur(24px) saturate(1.4);
             backdrop-filter: blur(24px) saturate(1.4);
             border: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 0 0 1px rgba(255, 180, 200, 0.2), 0 16px 32px -12px rgba(130, 40, 70, 0.15);
+            box-shadow: 0 0 0 1px var(--garden-ring), 0 16px 32px -12px rgba(40, 50, 80, 0.15);
           }
         `}</style>
 
@@ -1147,8 +1147,8 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                     type="button"
                     disabled={strokeCount === 0 || validating}
                     onClick={() => { validateAndPlant(); setExpanded(false); }}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#e0628f]/70 py-2.5 text-[14px] font-medium text-[#4a1230] disabled:opacity-40"
-                    style={{ background: "linear-gradient(180deg,#ffc9db 0%,#ff9bbd 48%,#fb7fa9 52%,#ffa8c6 100%)" }}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--jelly-border)] py-2.5 text-[14px] font-medium text-[var(--jelly-ink)] disabled:opacity-40"
+                    style={{ background: "var(--jelly-bg)" }}
                   >
                     <Sprout className="h-4 w-4" />
                     Plant Wildflower
@@ -1259,10 +1259,10 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
                 type="button"
                 onClick={validateAndPlant}
                 disabled={strokeCount === 0 || validating}
-                className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 whitespace-nowrap px-1 py-2 text-[10px] font-medium text-[#4a1230] sm:py-1.5 sm:text-[12px] transition active:translate-y-px disabled:opacity-40"
+                className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-full border border-[var(--jelly-border)] whitespace-nowrap px-1 py-2 text-[10px] font-medium text-[var(--jelly-ink)] sm:py-1.5 sm:text-[12px] transition active:translate-y-px disabled:opacity-40"
                 style={{
-                  background: "linear-gradient(180deg,#ffc9db 0%,#ff9bbd 48%,#fb7fa9 52%,#ffa8c6 100%)",
-                  boxShadow: "inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(190,40,100,.25), 0 6px 14px -5px rgba(244,114,182,.6)",
+                  background: "var(--jelly-bg)",
+                  boxShadow: "var(--jelly-shadow)",
                   textShadow: "0 1px 0 rgba(255,255,255,.55)",
                 }}
               >
@@ -1346,17 +1346,17 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
         }
         .gd-chip { padding: .24rem .7rem; font-size: 11.5px; }
         .gd-grad {
-          background: linear-gradient(135deg, #0b0b10 10%, #4a1236 50%, #f0568f 100%);
+          background: var(--grad-text);
           -webkit-background-clip: text; background-clip: text; color: transparent;
         }
 
         /* Frosted Glass Artist Card (rock-solid, no hover scale to keep drawing synced) */
         .garden-glass {
-          background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 245, 250, 0.85));
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), var(--garden-glass));
           -webkit-backdrop-filter: blur(24px) saturate(1.4);
           backdrop-filter: blur(24px) saturate(1.4);
           border: 1px solid rgba(255, 255, 255, 0.95);
-          box-shadow: 0 0 0 1px rgba(255, 180, 200, 0.2), 0 24px 48px -12px rgba(130, 40, 70, 0.16);
+          box-shadow: 0 0 0 1px var(--garden-ring), 0 24px 48px -12px rgba(40, 50, 80, 0.16);
         }
       `}</style>
 
@@ -1475,10 +1475,10 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
             type="button"
             onClick={validateAndPlant}
             disabled={strokeCount === 0 || validating}
-            className="relative mt-3.5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-[#e0628f]/70 py-2.5 text-[14px] font-medium text-[#4a1230] transition active:translate-y-px disabled:opacity-40"
+            className="relative mt-3.5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-[var(--jelly-border)] py-2.5 text-[14px] font-medium text-[var(--jelly-ink)] transition active:translate-y-px disabled:opacity-40"
             style={{
-              background: "linear-gradient(180deg,#ffc9db 0%,#ff9bbd 48%,#fb7fa9 52%,#ffa8c6 100%)",
-              boxShadow: "inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 2px rgba(190,40,100,.25), 0 8px 16px -6px rgba(244,114,182,.6)",
+              background: "var(--jelly-bg)",
+              boxShadow: "var(--jelly-shadow)",
               textShadow: "0 1px 0 rgba(255,255,255,.55)",
             }}
           >

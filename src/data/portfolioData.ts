@@ -32,6 +32,21 @@ export interface ExperienceItem {
   tags: string[];
 }
 
+export interface WorkItem {
+  id: string;
+  role: string;
+  company: string;
+  about: string;
+  period: string;
+  liveUrl: string;
+  videoUrl: string;
+  posterUrl: string;
+  phoneUrl: string;
+  /** One line each, in the order an employer asks: what was needed, what I did, how it helps */
+  story: { title: string; text: string }[];
+  tags: string[];
+}
+
 export interface Certificate {
   id: string;
   pantoneCode: string;
@@ -63,18 +78,18 @@ export const PORTFOLIO_DATA = {
   profile: {
     name: "Mica Danah Paris",
     shortName: "Danah",
-    tagline: "Software Engineer & Applied AI Developer",
+    tagline: "Software Engineer & Business Analyst",
     subtitle: "Real-Time Computer Vision • Mobile Systems • Human-Centered AI",
     location: "Nasugbu, Batangas, Philippines",
     email: "micadanah21@gmail.com",
-    phone: "0945-8543-1364",
+    phone: "0945-843-1364",
     linkedin: "https://www.linkedin.com/in/mica-danah-paris-374a10289/",
     github: "https://github.com/danahparis21",
     resumePath: "/assets/documents/resume/MicaDanah_Paris_Resume.pdf",
     avatar: "/assets/images/avatar/professional_image.png",
     pixelAvatar: "/assets/images/avatar/pixel_version.png",
     education: {
-      degree: "Bachelor of Science in Information Technology",
+      degree: "Bachelor of Science in Information Technology, major in Business Analytics",
       university: "Batangas State University, The National Engineering University – ARASOF",
       graduation: "Class of 2027",
     },
@@ -105,7 +120,36 @@ export const PORTFOLIO_DATA = {
     tools: ["Git & GitHub", "Docker", "Figma", "Canva", "MySQL", "Supabase", "XAMPP", "Vercel"],
   },
 
+  work: [
+    {
+      id: "dampa",
+      role: "Freelance Business Analyst & Full-Stack Developer",
+      company: "DAMPA sa Tabing Dagat",
+      about: "Five-unit beachfront apartment business in Nasugbu, Batangas",
+      period: "Dec 2026",
+      liveUrl: "https://dampa.pages.dev",
+      videoUrl: "/assets/videos/work/dampa.mp4",
+      posterUrl: "/assets/images/work/dampa-poster.jpg",
+      phoneUrl: "/assets/images/work/dampa-phone.jpg",
+      story: [
+        { title: "The need", text: "Rent and utility records lived in one paper notebook." },
+        { title: "My role", text: "I turned them into system requirements, then designed, built and launched the website and dashboards." },
+        { title: "The help", text: "The owner and tenants can see bills and payments in one place." },
+      ],
+      tags: ["Requirements analysis", "Process design", "Next.js", "PostgreSQL", "Supabase"],
+    },
+  ] as WorkItem[],
+
   experience: [
+    {
+      period: "Dec 2026",
+      role: "Freelance Business Analyst & Full-Stack Developer",
+      company: "DAMPA sa Tabing Dagat",
+      bullets: [
+        "Turned a five-unit apartment business's paper rent and utility records into system requirements, then built and launched its website and management system.",
+      ],
+      tags: ["Requirements Analysis", "Next.js", "PostgreSQL", "Supabase"],
+    },
     {
       period: "2026 — Present",
       role: "Lead Software & Machine Learning Engineer",

@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { NoisyText } from "@/components/UI/FrostText";
 import { motion, useReducedMotion } from "framer-motion";
 import { Pixelify_Sans } from "next/font/google";
 import { FileDown, ArrowDown, MapPin } from "lucide-react";
 import { LinkedinIcon } from "@/components/UI/Icons";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import { playUiClick } from "@/utils/sound";
+import { getAccent } from "@/utils/accent";
 import { BootSplash, useBootIntro, type BootPhase } from "./BootSplash";
 
 /* Pixel display font for the name, role and statement */
@@ -25,14 +27,16 @@ interface HeroStationeryProps {
   onFolderClick?: (id: string) => void;
 }
 
-/* Scattered pink folders floating across the desktop */
+/* Folders scattered around the flower (positions are inside the flower's half of the desktop) */
 const FOLDERS = [
-  { id: "certificates", label: "Certificates", pos: "left-[41%] top-[24%]", rot: "-rotate-6" },
-  { id: "projects", label: "Projects", pos: "left-[57%] top-[17%]", rot: "rotate-3" },
-  { id: "tech-stack", label: "Tech Stack", pos: "left-[48%] top-[39%]", rot: "-rotate-3" },
-  { id: "achievements", label: "Achievements", pos: "right-[3%] top-[48%]", rot: "rotate-6" },
-  { id: "contact", label: "Contact", pos: "left-[43%] bottom-[6%]", rot: "rotate-3" },
-  { id: "garden", label: "Secret Garden", pos: "left-[61%] bottom-[8%]", rot: "-rotate-3" },
+  { id: "work", label: "Work Experience", pos: "left-[2%] top-[13%]", rot: "-rotate-6" },
+  { id: "projects", label: "Projects", pos: "left-[42%] top-[3%]", rot: "rotate-3" },
+  { id: "about", label: "About Me", pos: "right-[0%] top-[14%]", rot: "rotate-6" },
+  { id: "tech-stack", label: "Tech Stack", pos: "left-[-4%] top-[42%]", rot: "-rotate-3" },
+  { id: "certificates", label: "Certificates", pos: "right-[-2%] top-[44%]", rot: "-rotate-6" },
+  { id: "achievements", label: "Achievements", pos: "left-[5%] bottom-[13%]", rot: "rotate-6" },
+  { id: "garden", label: "Secret Garden", pos: "left-[37%] bottom-[2%]", rot: "-rotate-3" },
+  { id: "contact", label: "Contact", pos: "right-[4%] bottom-[14%]", rot: "rotate-3" },
 ] as const;
 
 /* Social links */
@@ -54,13 +58,13 @@ const T = {
   folders: 1.5,
 };
 /* Collaborator cursors */
-const CURSOR_COLOR = "#ec4899"; // one color for every cursor, box and tag
+const CURSOR_COLOR = "var(--cursor)"; // one color for every cursor, box and tag
 const CURSOR_NAMES = ["Mica", "Danah", "Paris", "Pixel", "Bot", "AI"];
 const BOOT_MS = 2600; // flower formation time
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /* ------------------------------------------------------------------ */
-/*  Pink macOS-style folder (Matches About Me color exactly)          */
+/*  macOS-style folder (colours come from the accent theme)            */
 /* ------------------------------------------------------------------ */
 
 const FolderIcon: React.FC = () => {
@@ -73,12 +77,14 @@ const FolderIcon: React.FC = () => {
     >
       <defs>
         <linearGradient id={`${uid}b`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f9c0d1" />
-          <stop offset="1" stopColor="#f3a6be" />
+          <stop offset="0" stopColor="var(--folder-b1)" />
+          <stop offset="1" stopColor="var(--folder-b2)" />
         </linearGradient>
         <linearGradient id={`${uid}f`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe0e8" />
-          <stop offset="1" stopColor="#ffc2d2" />
+          <stop offset="0" stopColor="var(--folder-f1)" />
+          <stop offset=".46" stopColor="var(--folder-f2)" />
+          <stop offset=".52" stopColor="var(--folder-shine)" />
+          <stop offset="1" stopColor="var(--folder-f1)" />
         </linearGradient>
       </defs>
       <path
@@ -153,7 +159,7 @@ const DraggableFolder: React.FC<{
           <FolderIcon />
         </span>
         <span
-          className={`mt-0.5 whitespace-nowrap rounded-md text-center font-medium leading-tight text-slate-700 bg-white/85 backdrop-blur-sm border border-slate-200/60 shadow-2xs transition-colors duration-150 group-hover:bg-[#007aff] group-hover:text-white group-hover:border-[#007aff] ${isSm ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[12px]"
+          className={`mt-0.5 whitespace-nowrap rounded-md text-center font-medium leading-tight text-slate-700 bg-white/85 backdrop-blur-sm border border-slate-200/60 shadow-2xs transition-colors duration-150 group-hover:bg-[#0b0b0c] group-hover:text-white group-hover:border-[#0b0b0c] ${isSm ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[12px]"
             }`}
         >
           {label}
@@ -187,11 +193,11 @@ const Cursor: React.FC<{ color: string; name: string }> = ({ color, name }) => (
       width="20"
       height="24"
       viewBox="0 0 20 24"
-      className="block drop-shadow-[0_2px_3px_rgba(15,23,42,0.28)]"
+      className="block drop-shadow-[0_2px_3px_rgba(23,23,23,0.28)]"
     >
       <path
         d="M2 1.5v18.2l4.7-4.4 3.3 7.4 3.3-1.5-3.2-7.2h6.6L2 1.5Z"
-        fill={color}
+        style={{ fill: color }}
         stroke="#fff"
         strokeWidth="1.5"
         strokeLinejoin="round"
@@ -281,7 +287,7 @@ const BuildBlock: React.FC<{
             style={{
               height: size.h + 12,
               border: `1.5px solid ${color}`,
-              background: `${color}12`,
+              background: `color-mix(in srgb, ${color} 7%, transparent)`,
             }}
             initial={{ opacity: 0, width: 14 }}
             animate={{ opacity: [0, 1, 1, 0], width: size.w + 12 }}
@@ -429,51 +435,6 @@ const DecodeText: React.FC<{
   );
 };
 
-/**
- * Name / title text with a hover effect: each letter you touch turns into a
- * blurred, grainy smear (like the "web designer" inspo) and then resolves back
- * to sharp. Letters next to it soften a little, so it feels like a ripple.
- */
-const NoisyText: React.FC<{
-  text: string;
-  strength?: "lg" | "sm";
-  accentAmp?: boolean;
-  className?: string;
-}> = ({ text, strength = "lg", accentAmp = false, className }) => {
-  const words = useMemo(() => {
-    let i = 0;
-    return text.split(" ").map((w) => Array.from(w).map((ch) => ({ ch, i: i++ })));
-  }, [text]);
-
-  return (
-    <span className={className}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {words.map((word, wi) => (
-          <React.Fragment key={wi}>
-            <span className="inline-block whitespace-nowrap">
-              {word.map(({ ch, i }) => (
-                <span
-                  key={i}
-                  className={`hs-noisy relative inline-block ${accentAmp && ch === "&" ? "text-[#ec4899]" : ""}`}
-                >
-                  <span className="hs-noisy-base">{ch}</span>
-                  <span
-                    className={`hs-noisy-fx absolute left-0 top-0 ${strength === "lg" ? "hs-noisy-lg" : "hs-noisy-sm"}`}
-                  >
-                    {ch}
-                  </span>
-                </span>
-              ))}
-            </span>
-            {wi < words.length - 1 ? " " : null}
-          </React.Fragment>
-        ))}
-      </span>
-    </span>
-  );
-};
-
 /** Simple flicker-in for small HUD text. */
 const SwarmBlock: React.FC<{
   play: boolean;
@@ -511,6 +472,8 @@ type Cloud = {
   g: Uint8Array;
   b: Uint8Array;
   ink: Float32Array;
+  /** brightness 0..1 (stretched), used by the neutral theme */
+  lum: Float32Array;
   /** boot order: 0 = forms first (stem), 1 = forms last (petal tips) */
   ord: Float32Array;
   /** scatter vector used while the point is still assembling */
@@ -732,6 +695,7 @@ function buildFlower(isMobile = false): Cloud {
     g: new Uint8Array(n),
     b: new Uint8Array(n),
     ink: new Float32Array(n),
+    lum: new Float32Array(n),
     ord: new Float32Array(n),
     jx: new Float32Array(n),
     jy: new Float32Array(n),
@@ -747,6 +711,8 @@ function buildFlower(isMobile = false): Cloud {
     c.x[i] = p[0]; c.y[i] = p[1]; c.z[i] = p[2];
     c.r[i] = p[3]; c.g[i] = p[4]; c.b[i] = p[5];
     c.ink[i] = p[6];
+    const lum = (0.3 * p[3] + 0.59 * p[4] + 0.11 * p[5]) / 255;
+    c.lum[i] = Math.pow(sstep(0.16, 0.92, lum), 1.15);
     // Builds from the roots up (stem, leaves, then petals), with noise so it scatters in like a swarm
     c.ord[i] = ((p[1] - yMin) / (yMax - yMin)) * 0.62 + bootRnd() * 0.38;
     const theta = bootRnd() * Math.PI * 2;
@@ -758,6 +724,17 @@ function buildFlower(isMobile = false): Cloud {
   });
   return c;
 }
+
+/* Neutral theme: the flower in black, grey and white. Strings are prepared once (tone x opacity)
+   because thousands of characters are drawn every frame. */
+const TONES = 40;
+const grayRamp = (lo: number, hi: number) =>
+  Array.from({ length: TONES * 5 }, (_, i) => {
+    const v = Math.round(lo + ((hi - lo) * Math.floor(i / 5)) / (TONES - 1));
+    return `rgba(${v},${v},${Math.min(255, v + 4)},${(0.8 + (i % 5) * 0.05).toFixed(2)})`;
+  });
+const GRAY_LIGHT = grayRamp(6, 206);
+const GRAY_DARK = grayRamp(66, 255);
 
 /* Character ramp with solid visible glyphs */
 const RAMP = ".:+*x7S8WoW%#@";
@@ -891,7 +868,7 @@ const AsciiFlower: React.FC<{
       const el = statusRef.current;
       if (!el) return;
       if (el.textContent !== text) el.textContent = text;
-      el.style.color = online ? "#db2777" : "";
+      el.style.color = online ? "rgb(var(--pink-600))" : "";
     };
 
     const down = (e: PointerEvent) => {
@@ -943,6 +920,8 @@ const AsciiFlower: React.FC<{
       last = now;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const neutral = getAccent() === "neutral";
+      const darkBg = document.documentElement.classList.contains("dark");
 
       /* ---- Boot state: standby -> forming -> online ---- */
       let form = 1;
@@ -1045,9 +1024,13 @@ const AsciiFlower: React.FC<{
           const cr = cloud.r[i], cg = cloud.g[i], cb = cloud.b[i];
           const pink = cr > cg;
           const mix = pink ? 0.55 : 0.12;
-          const red = cr + ((pink ? 252 : 255) - cr) * mix;
-          const green = cg + ((pink ? 170 : 255) - cg) * mix;
-          const blue = cb + ((pink ? 200 : 255) - cb) * mix;
+          let red = cr + ((pink ? 252 : 255) - cr) * mix;
+          let green = cg + ((pink ? 170 : 255) - cg) * mix;
+          let blue = cb + ((pink ? 200 : 255) - cb) * mix;
+          if (neutral) {
+            const lum = cloud.lum[i];
+            red = green = blue = darkBg ? 90 + 165 * lum : 26 + 160 * lum;
+          }
           // each point draws two dots, the second one slightly offset, to fill the gaps
           const h2 = hash32(i);
           for (let twin = 0; twin < 2; twin++) {
@@ -1108,6 +1091,17 @@ const AsciiFlower: React.FC<{
         const ink = cloud.ink[i] * (0.6 + 0.4 * d);
         let ci = Math.min(RAMP.length - 1, (ink * RAMP.length) | 0);
         if ((idx * 31 + tick * 17) % 13 === 0) ci = Math.max(0, ci - 1);
+
+        if (neutral) {
+          // Near petals keep full contrast; far ones fade toward the page so layers stay readable
+          const far = (1 - d) * 0.3;
+          const tone = darkBg ? cloud.lum[i] * (1 - far) : cloud.lum[i] * (1 - far) + far;
+          const t = Math.max(0, Math.min(TONES - 1, (tone * TONES) | 0));
+          ctx.fillStyle = (darkBg ? GRAY_DARK : GRAY_LIGHT)[t * 5 + Math.min(4, (d * 5) | 0)];
+          const glyph = k < 1 ? GLITCH[(idx * 13 + gt * 7) % GLITCH.length] : RAMP[ci];
+          ctx.fillText(glyph, (idx % cols) * CW + CW / 2, ((idx / cols) | 0) * CH + CH / 2);
+          continue;
+        }
 
         // Depth shading: back petals darker, front petals brighter, so overlapping petals stay distinct
         const shade = 0.74 + 0.26 * d;
@@ -1222,7 +1216,7 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
   };
 
   return (
-    <section id="hero" ref={rootRef} className="relative overflow-hidden bg-[#f8f8fa]">
+    <section id="hero" ref={rootRef} className="relative overflow-hidden bg-[#f8f8f8]">
       <style>{`
         @keyframes hs-float {
           0%, 100% { transform: translateY(0); }
@@ -1239,40 +1233,10 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
           animation: hs-cursor 1s steps(1) infinite;
         }
 
-        /* Hover: a letter turns into a blurred, grainy smear, then resolves back */
-        .hs-noisy-base { transition: opacity 0.8s ease; }
-        .hs-noisy-fx {
-          opacity: 0;
-          pointer-events: none;
-          transition: opacity 0.8s ease;
-        }
-        .hs-noisy-lg { filter: url(#hs-noisy-lg); }
-        .hs-noisy-sm { filter: url(#hs-noisy-sm); }
-        .hs-noisy:hover .hs-noisy-base { opacity: 0; transition-duration: 0.12s; }
-        .hs-noisy:hover .hs-noisy-fx { opacity: 1; transition-duration: 0.12s; }
-        .hs-noisy:hover + .hs-noisy .hs-noisy-fx { opacity: 0.45; transition-duration: 0.2s; }
-
         @media (prefers-reduced-motion: reduce) {
           .hs-float, .hs-cursor { animation: none; }
-          .hs-noisy-base, .hs-noisy-fx { transition: none; }
         }
       `}</style>
-
-      {/* SVG filters used by the hover effect (blur + noise displacement) */}
-      <svg aria-hidden width="0" height="0" style={{ position: "absolute" }}>
-        <defs>
-          <filter id="hs-noisy-lg" x="-50%" y="-50%" width="200%" height="200%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" />
-            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
-            <feDisplacementMap in="blur" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <filter id="hs-noisy-sm" x="-50%" y="-50%" width="200%" height="200%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" />
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur" />
-            <feDisplacementMap in="blur" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
 
       <BootSplash phase={phase} progress={progress} fontClass={pixel.className} onSkip={skip} />
 
@@ -1282,43 +1246,17 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 72% 52%, rgba(254,205,226,0.26), transparent 46%), radial-gradient(rgba(15,23,42,0.12) 1.2px, transparent 1.3px)",
+            "radial-gradient(circle at 72% 52%, var(--glow), transparent 46%), radial-gradient(rgba(23,23,23,0.12) 1.2px, transparent 1.3px)",
           backgroundSize: "100% 100%, 36px 36px",
           WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
           maskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
         }}
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-16 sm:pt-14 pb-8 sm:pb-20">
-        {/* Pink scattered draggable folders across the desktop (large screens) */}
-        <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
-          {FOLDERS.map((f, i) => (
-            <div key={f.id} className={`absolute ${f.pos} pointer-events-auto`}>
-              <div
-                className="hs-float"
-                style={{ animationDelay: `${i * -1.1}s` }}
-              >
-                <DropIn
-                  play={play}
-                  delay={T.folders + i * 0.16}
-                  color={CURSOR_COLOR}
-                  name={CURSOR_NAMES[i % CURSOR_NAMES.length]}
-                  from={[i % 2 ? 140 : -140, i % 3 ? -170 : 170]}
-                >
-                  <DraggableFolder
-                    label={f.label}
-                    rot={f.rot}
-                    onOpen={() => openFolder(f.id)}
-                  />
-                </DropIn>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6 md:pt-14 lg:pb-14">
+        <div className="grid grid-cols-1 items-center gap-x-4 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-8">
           {/* Left Column: name > role > statement > location > actions */}
-          <div className="relative z-10 text-left lg:col-span-6 lg:pr-2">
+          <div className="relative z-10 flex min-w-0 flex-col items-center text-center md:block md:text-left">
             {/* 1. Name: plain black bold sans */}
             <BuildBlock
               play={play}
@@ -1328,7 +1266,7 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
               from={[-260, -120]}
               to={[280, -150]}
             >
-              <h1 className="text-[2.9rem] sm:text-7xl lg:text-[5.25rem] font-black leading-[0.95] tracking-[-0.045em] text-[#0a0a0a]">
+              <h1 className="text-[clamp(2.75rem,14.5vw,5rem)] md:text-[clamp(3rem,6.7vw,5.5rem)] font-black leading-[0.95] tracking-[-0.04em] text-[#0a0a0a]">
                 <NoisyText text="Mica Danah" strength="lg" className="block whitespace-nowrap" />
                 <span className="block whitespace-nowrap">
                   <NoisyText text="Paris" strength="lg" />
@@ -1346,10 +1284,17 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
               to={[240, -70]}
               className="mt-5 sm:mt-6"
             >
-              <p className="max-w-xl text-xl sm:text-2xl lg:text-[1.6rem] font-semibold leading-tight tracking-tight text-slate-800">
+              <p className="max-w-xl text-balance text-xl sm:text-2xl md:text-xl lg:text-[1.6rem] font-semibold leading-tight tracking-tight text-slate-800">
                 <NoisyText text={role} strength="sm" accentAmp />
               </p>
             </BuildBlock>
+
+            {/* What an employer gets, in one sentence */}
+            <SwarmBlock play={play} delay={T.location - 0.15} className="mt-3">
+              <p className="max-w-md text-pretty text-[15px] leading-relaxed text-slate-600 lg:text-base">
+                I learn how a business works, then design and build the software it needs.
+              </p>
+            </SwarmBlock>
 
             {/* 3. Location: quiet line */}
             <SwarmBlock play={play} delay={T.location} className="mt-3">
@@ -1360,7 +1305,7 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
             </SwarmBlock>
 
             {/* 5. Actions: macOS Aqua jelly + frosted glass buttons */}
-            <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+            <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3.5">
               {/* Pink Jelly Pill Button for Resume */}
               <BuildBlock
                 play={play}
@@ -1377,12 +1322,12 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                     playUiClick(true);
                     onResumeClick?.();
                   }}
-                  className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[#e0628f]/70 px-3.5 py-2 sm:px-6 sm:py-2.5 text-[11px] sm:text-sm font-semibold text-[#4a1230] transition hover:brightness-105 active:translate-y-px active:brightness-95 shadow-md"
+                  className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[var(--jelly-border)] px-3.5 py-2 sm:px-6 sm:py-2.5 text-[11px] sm:text-sm font-semibold text-[var(--jelly-ink)] transition hover:brightness-105 active:translate-y-px active:brightness-95 shadow-md"
                   style={{
                     background:
-                      "linear-gradient(180deg, #ffc9db 0%, #ff9bbd 48%, #fb7fa9 52%, #ffa8c6 100%)",
+                      "var(--jelly-bg)",
                     boxShadow:
-                      "inset 0 1px 1px rgba(255,255,255,0.9), inset 0 -1px 2px rgba(190,40,100,0.25), 0 8px 16px -6px rgba(244,114,182,0.6)",
+                      "var(--jelly-shadow)",
                     textShadow: "0 1px 0 rgba(255,255,255,0.55)",
                   }}
                 >
@@ -1408,12 +1353,12 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                     onClick={onScrollDown}
                     className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-slate-300/80 px-3.5 py-2 sm:px-5 sm:py-2.5 text-[11px] sm:text-sm font-medium text-slate-800 transition hover:bg-white active:translate-y-px active:brightness-95 shadow-xs"
                     style={{
-                      background: "linear-gradient(180deg, #ffffff 0%, #f1f2f5 100%)",
+                      background: "linear-gradient(180deg, #ffffff 0%, #f2f2f2 100%)",
                       boxShadow:
-                        "inset 0 1px 1px rgba(255,255,255,1), inset 0 -1px 2px rgba(15,23,42,0.08), 0 8px 16px -8px rgba(15,23,42,0.25)",
+                        "inset 0 1px 1px rgba(255,255,255,1), inset 0 -1px 2px rgba(23,23,23,0.08), 0 8px 16px -8px rgba(23,23,23,0.25)",
                     }}
                   >
-                    <span>See what I&apos;ve built</span>
+                    <span>See my work</span>
                     <ArrowDown className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-slate-500" />
                   </button>
                 </BuildBlock>
@@ -1422,58 +1367,36 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
             </div>
           </div>
 
-          {/* Pink Desktop Folders for Mobile / Tablet View (Compact Mini-Folders) */}
-          <div className="relative z-10 mt-2 sm:mt-4 lg:hidden">
-            <div className="flex items-center gap-3 overflow-x-auto px-2 py-2 no-scrollbar justify-start sm:justify-center">
-              {FOLDERS.map((f, i) => (
-                <div key={f.id} className="shrink-0">
-                  <DropIn
-                    play={play}
-                    delay={T.folders + i * 0.1}
-                    color={CURSOR_COLOR}
-                    name={CURSOR_NAMES[i % CURSOR_NAMES.length]}
-                    from={[0, 60]}
-                    showCursor={false}
-                  >
-                    <DraggableFolder
-                      label={f.label}
-                      rot={f.rot}
-                      size="sm"
-                      draggable={false}
-                      onOpen={() => openFolder(f.id)}
-                    />
-                  </DropIn>
-                </div>
-              ))}
-            </div>
-          </div>
-
           {/* Right Column: Free-Floating 3D Star Lily (forms itself on boot) */}
-          <div className={`relative lg:col-span-6 overflow-visible ${phase === "done" ? "z-10" : "z-[110]"}`}>
-            <div className="w-full lg:w-[124%] lg:-ml-[18%]">
+          <div className={`relative min-w-0 overflow-visible ${phase === "done" ? "z-10" : "z-[110]"}`}>
+            <div className="w-full">
               <div
-                className="relative h-[250px] sm:h-[380px] lg:h-[700px] w-full"
-                style={
-                  play
-                    ? {
-                      WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
-                      maskImage: "linear-gradient(to bottom, black 0%, black 80%, transparent 99%)",
-                    }
-                    : undefined
-                }
+                className="relative h-[clamp(280px,80vw,420px)] w-full md:h-[clamp(420px,56vw,560px)] lg:h-[clamp(540px,calc(100svh-110px),740px)]"
               >
-                <AsciiFlower play={phase !== "wait"} intro={phase} angleLabelRef={angleRef} statusRef={statusRef} />
+                <div
+                  className="absolute inset-0"
+                  style={
+                    play
+                      ? {
+                        WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 84%, transparent 99%)",
+                        maskImage: "linear-gradient(to bottom, black 0%, black 84%, transparent 99%)",
+                      }
+                      : undefined
+                  }
+                >
+                  <AsciiFlower play={phase !== "wait"} intro={phase} angleLabelRef={angleRef} statusRef={statusRef} />
+                </div>
 
                 {/* Floating editorial ASCII telemetry */}
                 <SwarmBlock
                   play={play}
                   delay={T.hud}
-                  className="pointer-events-none absolute left-3 top-2 sm:top-4"
+                  className="pointer-events-none absolute left-0 top-1 sm:top-4 lg:top-auto lg:bottom-0"
                 >
-                  <div className="font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-400 select-none">
+                  <div className="font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-500 select-none">
                     <p className="font-semibold tracking-wider text-slate-600">SUBJECT: STAR LILY</p>
                     <p className="hidden sm:block">CHARSET: 7 8 W S A</p>
-                    <p>PETALS: 06 &middot; DENSITY: ULTRA</p>
+                    <p className="hidden sm:block">PETALS: 06 &middot; DENSITY: ULTRA</p>
                     <p className="hidden sm:block">MODE: PIXEL TO TEXT</p>
                     <p className="font-semibold tracking-wider">
                       STATUS: <span ref={statusRef}>STANDBY</span>
@@ -1484,9 +1407,9 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                 <SwarmBlock
                   play={play}
                   delay={T.hud + 0.6}
-                  className="pointer-events-none absolute right-4 bottom-3 sm:bottom-12"
+                  className="pointer-events-none absolute bottom-0 right-0"
                 >
-                  <div className="text-right font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-400 select-none">
+                  <div className="text-right font-mono text-[9px] sm:text-[10px] leading-relaxed text-slate-500 select-none">
                     <p>
                       ROT: <span ref={angleRef} className="font-semibold text-pink-600">034°</span>
                     </p>
@@ -1494,8 +1417,52 @@ export const HeroStationery: React.FC<HeroStationeryProps> = ({
                   </div>
                 </SwarmBlock>
               </div>
+
+              {/* Folders scattered around the flower, draggable (large screens) */}
+              {phase === "done" && (
+                <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
+                  {FOLDERS.map((f, i) => (
+                    <div key={f.id} className={`absolute ${f.pos} pointer-events-auto`}>
+                      <div className="hs-float" style={{ animationDelay: `${i * -1.1}s` }}>
+                        <DropIn
+                          play={play}
+                          delay={T.folders + i * 0.14}
+                          color={CURSOR_COLOR}
+                          name={CURSOR_NAMES[i % CURSOR_NAMES.length]}
+                          from={[i % 2 ? 140 : -140, i % 3 ? -170 : 170]}
+                        >
+                          <DraggableFolder label={f.label} rot={f.rot} onOpen={() => openFolder(f.id)} />
+                        </DropIn>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
+        </div>
+
+        {/* Phones and tablets: every folder visible in an even grid, no sideways scrolling */}
+        <div className="relative z-10 mt-5 grid grid-cols-4 justify-items-center gap-y-4 md:grid-cols-8 lg:hidden">
+          {FOLDERS.map((f, i) => (
+            <DropIn
+              key={f.id}
+              play={play}
+              delay={0.6 + i * 0.06}
+              color={CURSOR_COLOR}
+              name={CURSOR_NAMES[i % CURSOR_NAMES.length]}
+              from={[0, 60]}
+              showCursor={false}
+            >
+              <DraggableFolder
+                label={f.label}
+                rot={f.rot}
+                size="sm"
+                draggable={false}
+                onOpen={() => openFolder(f.id)}
+              />
+            </DropIn>
+          ))}
         </div>
       </div>
     </section>

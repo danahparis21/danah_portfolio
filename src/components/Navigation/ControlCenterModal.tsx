@@ -25,6 +25,9 @@ import {
   Flower2,
   BookOpen,
   MousePointer2,
+  House,
+  FolderOpen,
+  Palette,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import {
@@ -34,6 +37,7 @@ import {
   setCursorTutorialEnabled,
   isCursorTutorialEnabled,
 } from "@/utils/sound";
+import { setAccent, useAccent } from "@/utils/accent";
 
 interface ControlCenterModalProps {
   isOpen: boolean;
@@ -47,18 +51,20 @@ interface ControlCenterModalProps {
   onToggleRecruiterMode: () => void;
 }
 
-const ICON = "h-6 w-6";
+const ICON = "h-5 w-5";
 const NAV = [
+  { id: "hero", label: "Home", icon: <House className={ICON} /> },
+  { id: "work", label: "Work", icon: <Briefcase className={ICON} /> },
+  { id: "projects", label: "Projects", icon: <FolderOpen className={ICON} /> },
   { id: "about", label: "About Me", icon: <User className={ICON} /> },
   { id: "tech-stack", label: "Tech Stack", icon: <Code2 className={ICON} /> },
-  { id: "projects", label: "Projects", icon: <Briefcase className={ICON} /> },
   { id: "certificates", label: "Certificates", icon: <Award className={ICON} /> },
-  { id: "achievements", label: "Achievements", icon: <Film className={ICON} /> },
-  { id: "contact", label: "Contact Me", icon: <Phone className={ICON} /> },
-  { id: "garden", label: "Secret Garden", icon: <Flower2 className={ICON} /> },
+  { id: "achievements", label: "Awards", icon: <Film className={ICON} /> },
+  { id: "contact", label: "Contact", icon: <Phone className={ICON} /> },
+  { id: "garden", label: "Garden", icon: <Flower2 className={ICON} /> },
 ];
 
-const INK = "#52525e"; // icons: neutral control-panel gray
+const INK = "#535353"; // icons: neutral control-panel gray
 
 export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
   isOpen,
@@ -75,6 +81,7 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
   const [wifiOn, setWifiOn] = useState(true);
   const [airDropOn, setAirDropOn] = useState(true);
   const [cursorTutorialOn, setCursorTutorialOn] = useState(isCursorTutorialEnabled());
+  const pinkOn = useAccent() === "pink";
   const [volume, setVolume] = useState(getUiVolume());
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -226,7 +233,7 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
         @keyframes cc-lift { to { opacity: 0; transform: translateY(-12px) scale(.95) } }
 
         /* dimmed & blurred backdrop so the control panel stands out clearly */
-        .cc-overlay { background: rgba(15, 23, 42, 0.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: cc-fade .25s ease both; overscroll-behavior: contain; }
+        .cc-overlay { background: rgba(23, 23, 23, 0.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: cc-fade .25s ease both; overscroll-behavior: contain; }
         .cc-overlay[data-closing="true"] { animation: cc-fade-out .24s ease both; }
 
         /* the glass container: only this area is blurred */
@@ -235,13 +242,13 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
           background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.32));
           -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6);
           border: 1px solid rgba(255,255,255,.65);
-          box-shadow: 0 24px 60px -22px rgba(40,40,60,.38), inset 0 1px 0 rgba(255,255,255,.85);
+          box-shadow: 0 24px 60px -22px rgba(42,42,42,.38), inset 0 1px 0 rgba(255,255,255,.85);
           animation: cc-pop .3s cubic-bezier(.2,.9,.25,1) backwards;
           transition: transform .25s cubic-bezier(.2,.9,.25,1);
         }
         .cc-overlay[data-closing="true"] .cc-glass { animation: cc-pop-out .22s ease forwards; }
         @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-          .cc-glass { background: rgba(247,247,250,.95); }
+          .cc-glass { background: rgba(247,247,247,.95); }
         }
 
         .cc-grid > * { animation: cc-drop .5s cubic-bezier(.2,.9,.25,1) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
@@ -252,25 +259,25 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
         .cc-circle {
           position: relative; width: 100%; aspect-ratio: 1; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
           color: ${INK}; background: rgba(255,255,255,.3); border: 1px solid rgba(255,255,255,.7);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 18px -14px rgba(40,40,60,.35);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 18px -14px rgba(42,42,42,.35);
           transition: transform .22s cubic-bezier(.34,1.56,.64,1), background .2s, box-shadow .2s;
         }
         .cc-item:hover .cc-circle { background: rgba(255,255,255,.5); transform: scale(1.06); }
         .cc-item:active .cc-circle { transform: scale(.94); }
-        .cc-item[data-active="true"] .cc-circle { background: rgba(255,255,255,.96); color: #3a3a44; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 10px 22px -12px rgba(40,40,60,.45); }
-        .cc-label { max-width: 100%; text-align: center; font-size: 11px; font-weight: 500; line-height: 1.15; color: #3a3a44; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+        .cc-item[data-active="true"] .cc-circle { background: rgba(255,255,255,.96); color: #3b3b3b; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 10px 22px -12px rgba(42,42,42,.45); }
+        .cc-label { max-width: 100%; text-align: center; white-space: nowrap; font-size: 10.5px; letter-spacing: -.01em; font-weight: 500; line-height: 1.15; color: #3b3b3b; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
 
         /* tiles */
         .cc-tile { border-radius: 26px; transition: transform .15s, background .2s; -webkit-tap-highlight-color: transparent; }
-        .cc-white { background: rgba(255,255,255,.42); border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 10px 22px -16px rgba(40,40,60,.35); }
+        .cc-white { background: rgba(255,255,255,.42); border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 10px 22px -16px rgba(42,42,42,.35); }
         .cc-gray { background: rgba(255,255,255,.26); border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
         button.cc-tile:active { transform: scale(.97); }
         .cc-mini { width: 100%; aspect-ratio: 1; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.7); transition: background .2s, transform .15s; }
         .cc-mini:active { transform: scale(.92); }
-        .cc-pill { border-radius: 9999px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 14px -10px rgba(40,40,60,.4); color: #3a3a44; transition: transform .15s, background .2s; }
+        .cc-pill { border-radius: 9999px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 14px -10px rgba(42,42,42,.4); color: #3b3b3b; transition: transform .15s, background .2s; }
         .cc-pill:hover { background: rgba(255,255,255,.7); }
         .cc-pill:active { transform: scale(.95); }
-        .cc-overlay button:focus-visible, .cc-overlay a:focus-visible { outline: 2px solid rgba(70,70,85,.6); outline-offset: 3px; }
+        .cc-overlay button:focus-visible, .cc-overlay a:focus-visible { outline: 2px solid rgba(72,72,72,.6); outline-offset: 3px; }
 
         @media (prefers-reduced-motion: reduce) {
           .cc-overlay, .cc-glass, .cc-grid > *, .cc-overlay[data-closing="true"] .cc-grid > * { animation-duration: .01s !important; animation-delay: 0s !important; }
@@ -287,6 +294,7 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
       >
         <div className="cc-grid grid grid-cols-4 gap-x-3 gap-y-3">
           {/* ── section shortcuts + email ── */}
+          <div className="col-span-4 grid grid-cols-5 gap-x-2.5 gap-y-3" style={idx(0)}>
           {NAV.map((item, i) => {
             const active = current === item.id;
             return (
@@ -315,6 +323,7 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
             </span>
             <span className="cc-label">Stories</span>
           </a>
+          </div>
 
           {/* ── connectivity (gray glass cluster) ── */}
           <div className="cc-tile cc-gray col-span-2 grid grid-cols-2 gap-2 p-2.5" style={idx(8)}>
@@ -341,7 +350,7 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
                 >
                   {b.icon}
                 </span>
-                <span className="text-[11px] font-medium leading-none text-[#3a3a44]">
+                <span className="text-[11px] font-medium leading-none text-[#3b3b3b]">
                   {b.label}
                 </span>
               </button>
@@ -361,14 +370,44 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
           >
             <span
               className="flex h-10 w-10 items-center justify-center rounded-full"
-              style={{ background: recruiterMode ? "rgba(120,120,135,.15)" : "rgba(255,255,255,.6)", color: INK }}
+              style={{ background: recruiterMode ? "rgba(122,122,122,.15)" : "rgba(255,255,255,.6)", color: INK }}
             >
               <Layers className="h-5 w-5" />
             </span>
             <span className="block">
-              <span className="block text-[14px] font-semibold leading-tight text-[#3a3a44]">Clean View</span>
-              <span className="block text-[11.5px] text-[#7b7b88]">{recruiterMode ? "On · tap to exit" : "One simple page"}</span>
+              <span className="block text-[14px] font-semibold leading-tight text-[#3b3b3b]">Clean View</span>
+              <span className="block text-[11.5px] text-[#7c7c7c]">{recruiterMode ? "On · tap to exit" : "One simple page"}</span>
             </span>
+          </button>
+
+          {/* ── pink mode: brings back the original look ── */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={pinkOn}
+            onClick={(e) => {
+              click();
+              const r = e.currentTarget.getBoundingClientRect();
+              setAccent(pinkOn ? "neutral" : "pink", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+            }}
+            className="cc-tile cc-white col-span-4 flex items-center justify-between px-4 py-3 text-left"
+            style={{ ...idx(10), ...(pinkOn ? { background: "rgba(255,255,255,.92)" } : {}) }}
+          >
+            <span className="flex items-center gap-3">
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-full"
+                style={{ background: "linear-gradient(180deg, #ffd3e0, #ff9dbd)", color: "#4a1230" }}
+              >
+                <Palette className="h-4 w-4" />
+              </span>
+              <span className="block">
+                <span className="block text-[13.5px] font-semibold leading-tight text-[#3b3b3b]">Pink Mode</span>
+                <span className="block text-[11.5px] text-[#606060]">
+                  {pinkOn ? "On · everything is pink" : "Turn the whole desktop pink"}
+                </span>
+              </span>
+            </span>
+            <span className="cc-pill px-3 py-1 text-[12px] font-semibold">{pinkOn ? "On" : "Off"}</span>
           </button>
 
           {/* ── cursor tutorial ── */}
@@ -387,13 +426,13 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
             <div className="flex items-center gap-3">
               <span
                 className="flex h-9 w-9 items-center justify-center rounded-full"
-                style={{ background: cursorTutorialOn ? "rgba(236,72,153,.14)" : "rgba(120,120,135,.12)", color: cursorTutorialOn ? "#ec4899" : INK }}
+                style={{ background: cursorTutorialOn ? "rgb(var(--pink-400) / .14)" : "rgba(122,122,122,.12)", color: cursorTutorialOn ? "rgb(var(--pink-500))" : INK }}
               >
                 <MousePointer2 className="h-4 w-4" />
               </span>
               <div>
-                <div className="text-[13.5px] font-semibold leading-tight text-[#3a3a44]">Cursor Tutorial</div>
-                <div className="text-[11.5px] text-[#7b7b88]">{cursorTutorialOn ? "On · interactive hints visible" : "Off · hints hidden"}</div>
+                <div className="text-[13.5px] font-semibold leading-tight text-[#3b3b3b]">Cursor Tutorial</div>
+                <div className="text-[11.5px] text-[#7c7c7c]">{cursorTutorialOn ? "On · interactive hints visible" : "Off · hints hidden"}</div>
               </div>
             </div>
             <span className="cc-pill px-3 py-1 text-[12px] font-semibold">
@@ -404,7 +443,7 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
           {/* ── sound ── */}
           <div className="cc-tile cc-white col-span-4 px-4 py-3.5" style={idx(11)}>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[13.5px] font-semibold text-[#3a3a44]">Sound effects</span>
+              <span className="text-[13.5px] font-semibold text-[#3b3b3b]">Sound effects</span>
               <button
                 type="button"
                 onClick={() => {
@@ -420,18 +459,18 @@ export const ControlCenterModal: React.FC<ControlCenterModalProps> = ({
                 {muted ? "Unmute" : "Mute"}
               </button>
             </div>
-            <div className="relative h-10 overflow-hidden rounded-full bg-[rgba(110,110,125,.2)] focus-within:ring-2 focus-within:ring-white/90">
+            <div className="relative h-10 overflow-hidden rounded-full bg-[rgba(112,112,112,.2)] focus-within:ring-2 focus-within:ring-white/90">
               <div
                 className="absolute inset-y-0 left-0 rounded-full"
                 style={{
                   width: `${Math.max(shown, 0)}%`,
                   minWidth: shown > 0 ? 40 : 0,
                   background: "rgba(255,255,255,.97)",
-                  boxShadow: "0 2px 8px rgba(40,40,60,.18)",
+                  boxShadow: "0 2px 8px rgba(42,42,42,.18)",
                   transition: "width .05s",
                 }}
               />
-              <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" style={{ color: muted ? "#8a8a96" : INK }}>
+              <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" style={{ color: muted ? "#8b8b8b" : INK }}>
                 {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
               </div>
               <input
