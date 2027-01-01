@@ -340,7 +340,7 @@ export const PORTFOLIO_DATA = {
         { label: "Reports", value: "PDF" },
       ],
       tags: ["Java", "JavaFX", "MySQL", "JDBC", "JavaMail", "iText PDF"],
-      screenUrl: "/assets/images/projects/andoks/menu.webp",
+      screenUrl: "/assets/images/projects/andoks/screen.webp",
       githubUrls: [
         { label: "Project Repository", url: "https://github.com/danahparis21/FoodDeliverySystem" },
       ],
@@ -440,7 +440,7 @@ export const PORTFOLIO_DATA = {
         { label: "Data", value: "Sample" },
       ],
       tags: ["Next.js", "TypeScript", "Recharts", "Python", "KPI Design", "Forecasting"],
-      screenUrl: "/assets/images/projects/spartalytics/dash.webp",
+      screenUrl: "/assets/images/projects/spartalytics/screen.webp",
       liveUrl: "https://analytics-dashboard-eta-two.vercel.app/",
       githubUrls: [
         { label: "Project Repository", url: "https://github.com/danahparis21/analytics_dashboard" },

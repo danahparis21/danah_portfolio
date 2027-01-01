@@ -266,12 +266,13 @@ html.dark .cs-chat i { background: #101828; }
 .cs-strip:focus-visible { box-shadow: 0 0 0 2px rgb(var(--pink-400) / 0.6); }
 .cs-strip > li { flex: none; scroll-snap-align: start; }
 .cs-phone-item { width: 156px; list-style: none; }
-.cs-web-item { width: min(480px, 82%); }
+/* same height for all, each picture at its own full width, so nothing is cut */
+.cs-web-item { width: auto; max-width: 100%; }
 .cs-phone, .cs-web { display: block; width: 100%; overflow: hidden; background: #0d0d0d; cursor: zoom-in; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .cs-phone { border-radius: 24px; padding: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 14px 22px -14px rgba(10, 16, 30, 0.6); }
 .cs-phone img { width: 100%; aspect-ratio: 560 / 1213; object-fit: cover; border-radius: 20px; }
 .cs-web { border-radius: 12px; box-shadow: 0 0 0 1px var(--pj-line), 0 14px 22px -14px rgba(10, 16, 30, 0.5); }
-.cs-web img { width: 100%; aspect-ratio: 1600 / 910; object-fit: cover; }
+.cs-web img { height: clamp(130px, 34vw, 264px); width: auto; min-width: 100px; max-width: none; }
 .cs-phone:focus-visible, .cs-web:focus-visible { outline: 2px solid rgb(var(--pink-500)); outline-offset: 2px; }
 @media (hover: hover) { .cs-phone:hover, .cs-web:hover { transform: translateY(-3px); } }
 
