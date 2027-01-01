@@ -37,6 +37,9 @@ export interface CaseStudy {
     title?: string;
     steps: { icon: IconName; title: string; text: string }[];
     loop?: string;
+    /** Optional boxes above the fixes: how the data was made */
+    datasetTitle?: string;
+    dataset?: { sign: string; fix: string }[];
     fixesTitle?: string;
     fixes?: { sign: string; fix: string }[];
   };
@@ -173,20 +176,20 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     summary: "An online makeup store that helps you find products for your skin. Scan your face or take a quiz, then try the lipstick on.",
     role: {
       title: "Team Leader, Data Scientist & Full-Stack Engineer",
-      team: { size: 5, text: "I led the team and built the AI features" },
+      team: { size: 5, text: "I led the team and built the dataset, recommender and face scan" },
       facts: [
         { icon: "bag", text: "For Beauty & Blessed" },
         { icon: "timer", text: "Sep to Dec 2025" },
       ],
       did: [
         { title: "Recommender", text: "Ranks products for your skin", visual: "phone", src: BL + "app-picks.webp" },
-        { title: "Face scan", text: "Finds your skin tone, undertone and skin type from one photo", visual: "face" },
+        { title: "Face scan", text: "Estimates your skin tone, undertone and skin type from one photo", visual: "face" },
         { title: "Lipstick try-on", text: "Shows the shade on your lips, with a match score", visual: "lips" },
         { title: "Store and database", text: "Products, cart and orders, built with my team", visual: "server" },
       ],
     },
     problems: [
-      { icon: "face", before: "Hard to know your skin tone and undertone", after: "A face scan or a 5-step quiz finds them" },
+      { icon: "face", before: "Hard to know your skin tone and undertone", after: "A face scan estimates them, or take a 5-step quiz" },
       { icon: "camera", before: "You can't try on makeup online", after: "See the lipstick on your own photo" },
       { icon: "levels", before: "Too many products to choose from", after: "A ranked list, with the reasons shown" },
       { icon: "bag", before: "Online and in-store sales are separate jobs", after: "One system, with QR pickup and a cashier mode" },
@@ -201,6 +204,12 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         { icon: "check", title: "Launch, fix", text: "To December" },
       ],
       loop: "Shoppers rate a match, and their next list changes",
+      datasetTitle: "How I labeled 237 product variants",
+      dataset: [
+        { sign: "Ask the owner", fix: "She already recommends products to shoppers" },
+        { sign: "Research each one", fix: "Key words from the product details" },
+        { sign: "Check the color", fix: "The shade's color code hints at its undertone" },
+      ],
       fixesTitle: "Each product is judged by what matters most",
       fixes: [
         { sign: "Skincare", fix: "Skin type and concerns" },
@@ -249,7 +258,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     },
     results: {
       facts: [
-        { icon: "bag", value: "About 238", label: "products and shades" },
+        { icon: "bag", value: "237 variants", label: "of 118 products, in 16 categories" },
         { icon: "face", value: "5 checks", label: "tone, undertone, type, concerns, finish" },
         { icon: "timer", value: "10 weeks", label: "of building, start to finish" },
       ],

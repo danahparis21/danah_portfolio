@@ -168,11 +168,12 @@ export const PORTFOLIO_DATA = {
     },
     {
       period: "Sep 2025 — Dec 2025",
-      role: "Team Leader, Data Scientist & Full-Stack Developer",
+      role: "Team Leader, Data Scientist & Full-Stack Engineer",
       company: "Blessence Beauty AI",
       bullets: [
-        "Implemented a hybrid recommendation pipeline combining rule-based compatibility scoring and Random Forest regression for personalized beauty product recommendations.",
-        "Built a face scan that reads skin tone and undertone with MediaPipe and OpenCV, plus a virtual lipstick try-on.",
+        "Built a dataset of 237 product variants in 16 categories, labeled from store owner interviews, product research and shade color codes.",
+        "Combined rule-based match scoring with a Random Forest model to recommend beauty products.",
+        "Built a face scan that estimates skin tone and undertone with MediaPipe and OpenCV, plus a virtual lipstick try-on.",
         "Designed QR-based ordering workflow, automated inventory management, and customer profiling.",
       ],
       tags: ["Python", "Random Forest", "Computer Vision", "QR Ordering"],
@@ -257,14 +258,15 @@ export const PORTFOLIO_DATA = {
       projectNumber: "PROJECT 02",
       title: "Blessence",
       subtitle: "Smart Beauty Recommendation System & Computer Vision",
-      badge: "Team Lead & ML Architect",
+      badge: "Team Lead & Data Scientist",
       period: "Sep 2025 – Dec 2025",
       role: "Team Leader, Data Scientist & Full-Stack Engineer",
       description:
         "An intelligent beauty recommendation and virtual try-on application utilizing Computer Vision and Machine Learning algorithms to match cosmetics to facial skin tones and undertones.",
       bullets: [
-        "Implemented a hybrid recommendation pipeline combining rule-based compatibility scoring and Random Forest regression for personalized beauty product recommendations.",
-        "Built a face scan that reads skin tone and undertone with MediaPipe and OpenCV, plus a virtual lipstick try-on.",
+        "Built a dataset of 237 product variants in 16 categories, labeled from store owner interviews, product research and shade color codes.",
+        "Combined rule-based match scoring with a Random Forest model to recommend beauty products.",
+        "Built a face scan that estimates skin tone and undertone with MediaPipe and OpenCV, plus a virtual lipstick try-on.",
         "Designed QR-based ordering workflow, customer profile tracking, and automated inventory management.",
       ],
       metrics: [

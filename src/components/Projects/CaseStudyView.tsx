@@ -310,6 +310,21 @@ const Ring: React.FC<{ value: number }> = ({ value }) => {
 
 /* ------------------------------ page ------------------------------ */
 
+/** A small heading with three short boxes under it */
+const NoteRow: React.FC<{ title?: string; notes: { sign: string; fix: string }[] }> = ({ title, notes }) => (
+  <>
+    <p data-in className="cs-up mb-2.5 mt-6 text-[13.5px] font-medium text-slate-600">{title}</p>
+    <dl className="grid gap-3 sm:grid-cols-3">
+      {notes.map((n, i) => (
+        <div key={n.sign} data-in style={delay(i)} className="cs-box px-4 py-3">
+          <dt className="text-[14px] font-bold text-slate-900">{n.sign}</dt>
+          <dd className="text-[13px] text-slate-600">{n.fix}</dd>
+        </div>
+      ))}
+    </dl>
+  </>
+);
+
 export const CaseStudyView: React.FC<{ project: Project }> = ({ project }) => {
   const study = CASE_STUDIES[project.id];
   const root = useRef<HTMLDivElement>(null);
@@ -388,15 +403,8 @@ export const CaseStudyView: React.FC<{ project: Project }> = ({ project }) => {
             {process.loop}
           </p>}
         </div>
-        {process.fixes && <><p data-in className="cs-up mb-2.5 mt-6 text-[13.5px] font-medium text-slate-600">{process.fixesTitle}</p>
-        <dl className="grid gap-3 sm:grid-cols-3">
-          {process.fixes.map((f, i) => (
-            <div key={f.sign} data-in style={delay(i)} className="cs-box px-4 py-3">
-              <dt className="text-[14px] font-bold text-slate-900">{f.sign}</dt>
-              <dd className="text-[13px] text-slate-600">{f.fix}</dd>
-            </div>
-          ))}
-        </dl></>}
+        {process.dataset && <NoteRow title={process.datasetTitle} notes={process.dataset} />}
+        {process.fixes && <NoteRow title={process.fixesTitle} notes={process.fixes} />}
       </Section>
 
       <Section title={flow.title}>
