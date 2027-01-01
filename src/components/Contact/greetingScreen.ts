@@ -12,7 +12,7 @@ const COLS = 92;
 const ROWS = 30;
 const CW = SCREEN_W / COLS;
 const CH = 432 / ROWS;
-const WORDS = ["hi!", "hello", "kumusta"];
+const WORDS = ["hi!", "hello", "kamusta"];
 const HOLD = 3.4; // seconds per word
 
 export interface ScreenColors {

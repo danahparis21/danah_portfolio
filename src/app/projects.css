@@ -11,26 +11,36 @@ html.dark #projects {
 }
 
 /* The window keeps one size; only its inside scrolls */
-.pj-win { height: min(720px, calc(100svh - 92px)); min-height: 520px; display: flex; flex-direction: column; }
+.pj-win { height: min(860px, calc(100svh - 58px)); min-height: 520px; display: flex; flex-direction: column; }
+/* phones: use almost the full width */
+@media (max-width: 639px) { .pj-wrap { margin-inline: -8px; } }
 @media (min-width: 1024px) {
-  .pj-win { display: grid; height: 650px; grid-template-rows: minmax(0, 1fr); }
+  .pj-win { display: grid; height: clamp(650px, calc(100svh - 96px), 740px); grid-template-rows: minmax(0, 1fr); }
 }
 .pj-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin-right: -12px; padding-right: 12px; scrollbar-width: thin; scrollbar-color: rgb(var(--pink-400) / 0.5) transparent; outline: none; }
 .pj-scroll:focus-visible { box-shadow: inset 0 0 0 2px rgb(var(--pink-400) / 0.5); border-radius: 12px; }
 
 /* ---------- laptops ---------- */
-.ld-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; min-height: 100%; align-content: space-evenly; padding: 8px 0; }
-.ld { display: flex; width: 100%; flex-direction: column; align-items: center; border-radius: 18px; padding: 16px 6px 9px; text-align: center; outline: none; transition: background-color 0.18s; -webkit-tap-highlight-color: transparent; }
+/* phones: one card per row, laptop on the left and the details beside it */
+.ld-grid { display: grid; gap: 10px; padding: 12px 0 16px; }
+.ld { display: grid; width: 100%; grid-template-columns: 38% minmax(0, 1fr); align-items: center; gap: 20px; border-radius: 20px; border: 1px solid var(--pj-line); background: var(--pj-card); padding: 15px 14px 15px 20px; text-align: left; outline: none; transition: background-color 0.18s; -webkit-tap-highlight-color: transparent; }
 @media (min-width: 640px) {
-  .ld-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px 0; }
-  .ld { padding: 20px 8px 12px; }
+  .ld-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 100%; align-content: space-evenly; padding: 12px 0; }
+  .ld { display: flex; height: 100%; flex-direction: column; gap: 14px; border-color: transparent; background: none; padding: 16px 6px 12px; text-align: center; }
 }
 @media (min-width: 1024px) {
   .ld-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 }
 .ld:focus-visible { box-shadow: 0 0 0 2px rgb(var(--pink-500)); }
 .ld.is-sel { background: rgb(var(--pink-400) / 0.14); }
-.ld-mac { display: block; width: min(196px, 90%); perspective: 700px; transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.ld-text { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+@media (min-width: 640px) { .ld-text { align-items: center; } }
+.ld-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; }
+.ld-tech { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+@media (min-width: 640px) { .ld-tech { justify-content: center; } }
+.ld-tech > span { border-radius: 99px; padding: 2px 7px; font-size: 10.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; color: rgb(var(--pink-700)); background: rgb(var(--pink-400) / 0.16); }
+html.dark .ld-tech > span { color: #e9edf5; }
+.ld-mac { display: block; width: min(184px, 100%); perspective: 700px; transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1); }
 .ld-lid { display: block; border-radius: 9px 9px 3px 3px; background: #121214; padding: 5px 5px 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 16px 24px -14px rgba(8, 14, 28, 0.7); transform-origin: bottom; }
 .ld-screen { position: relative; display: block; overflow: hidden; border-radius: 4px; background: #05070c; }
 .ld-screen img { display: block; width: 100%; height: auto; }
@@ -47,11 +57,12 @@ html.dark #projects {
 .is-in .ld-lid { animation: ld-open 0.75s cubic-bezier(0.2, 0.85, 0.25, 1) backwards; animation-delay: calc(0.1s + var(--i) * 0.08s); }
 @keyframes ld-open { from { transform: rotateX(-88deg); } to { transform: none; } }
 @keyframes cs-fade { from { opacity: 0; } }
-.ld-name { margin-top: 13px; border-radius: 7px; padding: 1px 8px; font-size: 14.5px; font-weight: 600; color: #171717; }
-.ld-about { margin-top: 1px; font-size: 12.5px; line-height: 1.35; }
+.ld-name { margin: 1px 0 1px -8px; border-radius: 7px; padding: 1px 8px; font-size: 16px; font-weight: 700; line-height: 1.3; color: #171717; }
+@media (min-width: 640px) { .ld-name { margin-left: 0; } .ld-mac { width: min(184px, 82%); } }
 html.dark .ld-name { color: #fafafa; }
 .ld.is-sel .ld-name { background: rgb(var(--pink-600)); color: #fff; }
 html.dark .ld.is-sel .ld-name { background: rgb(var(--pink-200)); color: #fff; }
+html.dark[data-accent="pink"] .ld.is-sel .ld-name { background: #be185d; }
 
 /* opening a laptop grows its page out of that laptop */
 .pj-slide-zoom { transform-origin: var(--zx, 50%) var(--zy, 40%); animation: pj-zoom 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
@@ -218,8 +229,18 @@ html.dark .cs-chat i { background: #101828; }
 .cs-problem { display: flex; gap: 14px; padding: 16px; }
 
 /* steps: the line draws itself, then a light keeps travelling along it */
-.cs-steps { position: relative; display: grid; gap: 15px; }
-.cs-steps > li { position: relative; z-index: 1; display: flex; align-items: center; gap: 13px; }
+/* phones: two centered boxes per row, numbered */
+.cs-steps { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
+.cs-steps > li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+@media (max-width: 639px) {
+  .cs-steps > li { counter-increment: step; border-radius: 18px; border: 1px solid var(--pj-line); background: var(--pj-card); padding: 20px 10px 16px; }
+  .cs-steps > li::before { content: counter(step); position: absolute; left: 13px; top: 9px; font-size: 12.5px; font-weight: 700; color: rgb(var(--pink-500)); }
+  .cs-steps::before, .cs-steps::after { display: none; }
+  .cs-sec h4, .cs-sec p.cs-up { text-align: center; }
+  .cs-sec { margin-top: 44px; }
+  .cs-team { align-items: center; text-align: center; }
+  .cs-team .cs-people { margin-bottom: 12px; padding-right: 9px; }
+}
 .cs-steps::before, .cs-steps::after { content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 2px; background: rgb(var(--pink-400) / 0.5); transform: scaleY(0); transform-origin: top; transition: transform 1.3s ease-in-out 0.15s; }
 .cs-steps::after { bottom: auto; height: 34px; border-radius: 2px; background: linear-gradient(180deg, transparent, rgb(var(--pink-500))); opacity: 0; transition: none; }
 .in .cs-steps::before { transform: none; }
@@ -227,13 +248,14 @@ html.dark .cs-chat i { background: #101828; }
 .cs-process:not(.in) .cs-steps > li { opacity: 0; }
 .live .cs-steps::after { animation: cs-run-y 3.6s linear 1.5s infinite; }
 @keyframes cs-run-y { 0% { opacity: 0; transform: none; } 10%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(260px); } }
+@media (max-width: 639px) { .cs-loop { margin-top: 14px !important; border: 1.5px dashed rgb(var(--pink-400) / 0.55) !important; border-radius: 14px !important; } }
 .cs-loop { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; padding: 9px 12px; border: 1.5px dashed rgb(var(--pink-400) / 0.55); border-top: 0; border-radius: 0 0 14px 14px; text-align: center; opacity: 0; transition: opacity 0.6s ease 1.2s; }
 .in .cs-loop { opacity: 1; }
 .live .cs-loop svg { animation: cs-spin 3.5s ease-in-out infinite; }
 @keyframes cs-spin { 0%, 45% { transform: none; } 100% { transform: rotate(-360deg); } }
 @media (min-width: 640px) {
   .cs-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .cs-steps > li { flex-direction: column; gap: 9px; text-align: center; }
+  .cs-steps > li { gap: 9px; }
   .cs-steps::before, .cs-steps::after { left: 8%; right: 8%; top: 19px; bottom: auto; width: auto; height: 2px; transform: scaleX(0); transform-origin: left; }
   .cs-steps::after { right: auto; width: 60px; height: 2px; background: linear-gradient(90deg, transparent, rgb(var(--pink-500))); }
   .live .cs-steps::after { animation-name: cs-run-x; }

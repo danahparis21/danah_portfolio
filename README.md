@@ -28,7 +28,7 @@ It combines two complete experiences in one codebase:
 - One paper folder with a steel clip: the demo on a laptop, a phone view, and one line each for the need, my role and the help. Content lives in `work` in `src/data/portfolioData.ts`.
 
 ### 2. Featured Work — Dual-Device Finder Window
-- **Projects window**: Opens on all projects as laptops (screens in `posters/screen-<id>.webp`). Double-click (or tap) one to open it, then scroll inside the window for its full story. The window keeps one size.
+- **Projects window**: Opens on all projects as laptops (screens in `posters/screen-<id>.webp`, type and tech stack in `LaptopDesktop.tsx`). Double-click (or tap) one to open it, then scroll inside the window for its full story. The window keeps one size.
 - **Case studies**: Text and numbers live in `src/data/caseStudies.ts` (every project except Secret Garden). A project without an entry shows its bullets from `portfolioData.ts`. Blur student names before adding SEÑAS screenshots.
 - **Dual-Device Demos**: Paired laptop + mobile phone mockups for **SEÑAS**, **Blessence**, **LAKBAY**, **AI Assisted Reviewer (GPT-OSS-120B)**, **Lazuli**, and **Danah's Secret Garden**.
 - **Interactive Phone Zoom**: Hovering (desktop) or tapping (mobile) the phone mockup smoothly centers and enlarges it (`scale(1.6)`) with audio playback.

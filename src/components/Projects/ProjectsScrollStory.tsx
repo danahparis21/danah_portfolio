@@ -635,7 +635,7 @@ export const ProjectsScrollStory: React.FC = () => {
             </aside>
 
             {/* ---------------- Main Content Area ---------------- */}
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col p-5 sm:p-6 lg:pl-7">
+            <div className={`flex min-h-0 min-w-0 flex-1 flex-col px-[18px] pt-4 sm:p-6 lg:pl-7 ${open && !isSecretGarden ? "" : "pb-3.5"}`}>
 
               {/* Window Toolbar */}
               <div className="flex items-center gap-3 pb-3 border-b border-slate-200/50">
@@ -1066,16 +1066,22 @@ export const ProjectsScrollStory: React.FC = () => {
                       )}
 
                       <CaseStudyView project={currentProject} />
+
+                      {/* Phones have no footer bar, so the next project waits at the end */}
+                      <button type="button" onClick={() => step(1)} className="pj-pill mb-6 w-full justify-center !py-3 text-[14px] sm:hidden">
+                        <span>Next: {nextProject.title}</span>
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Footer: what to do here, and the next project */}
-              <div className={`mt-3 flex min-h-[42px] shrink-0 items-center justify-between gap-3 border-t border-slate-200/50 pt-3 sm:flex-row ${open ? "flex-row-reverse" : ""}`}>
+              <div className={`mt-3 flex min-h-[42px] shrink-0 items-center justify-between gap-3 border-t border-slate-200/50 pt-3 ${open && !isSecretGarden ? "max-sm:hidden" : ""} sm:flex-row ${open ? "flex-row-reverse" : ""}`}>
                 <div className="flex min-w-0 items-center gap-2 text-[12.5px] font-medium text-slate-500">
                   {!open ? (
-                    <span className="truncate">{isTouch ? "Tap to open. Scroll for more." : "Double-click a project to open it"}</span>
+                    <span className="truncate">{isTouch ? "Tap a project to see the full story" : "Double-click a project to open it"}</span>
                   ) : !isSecretGarden && !scrolled ? (
                     <>
                       <svg width="14" height="20" viewBox="0 0 14 20" className="shrink-0" aria-hidden>
@@ -1097,7 +1103,7 @@ export const ProjectsScrollStory: React.FC = () => {
                     <ChevronRight className="h-3 w-3" />
                   </button>
                 ) : selected !== null ? (
-                  <button type="button" onClick={() => goTo(selected)} className="pj-pill pj-chip shrink-0">
+                  <button type="button" onClick={() => goTo(selected)} className="pj-pill pj-chip shrink-0 max-sm:hidden">
                     <span>Open {projects[selected].title}</span>
                     <ChevronRight className="h-3 w-3" />
                   </button>

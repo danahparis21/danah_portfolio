@@ -227,6 +227,11 @@ html.dark[data-accent="pink"] .ascii-art { color: #f9a8d4; }
   -webkit-tap-highlight-color: transparent;
   transition: scale 0.3s cubic-bezier(0.34, 1.5, 0.5, 1);
 }
+/* phones: small enough not to cover the text, but still a 46px area to tap */
+@media (max-width: 639px) {
+  .pink-fab { right: 6px; bottom: 6px; width: 36px; height: 36px; }
+  .pink-fab::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+}
 html[data-accent="pink"] .pink-fab {
   --orb-1: #dd7f9f; --orb-2: #e690ac; --orb-3: #f7ccd6; --orb-4: #fffaf0;
   --orb-rim: #e07fb2; --orb-film-1: #d65fc0; --orb-film-2: #f4a04e; --orb-film-3: #f3df7a;

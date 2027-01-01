@@ -5,8 +5,8 @@ import { setAccent, useAccent } from "@/utils/accent";
 import { setSiteIcon } from "@/utils/siteIcon";
 import { playUiClick } from "@/utils/sound";
 
-const SIZE = 60;
-const GAP = 12;
+/** Smaller and closer to the edge on phones; keep in step with .pink-fab in theme.css */
+const box = () => (window.matchMedia("(max-width: 639px)").matches ? { size: 36, gap: 6 } : { size: 60, gap: 12 });
 const TOP = 46; // stays below the menu bar
 const SPOT_KEY = "danah-sphere";
 
@@ -14,12 +14,15 @@ type Side = "left" | "right" | "top" | "bottom";
 /** Which edge it rests on, and how far along that edge (0 to 1), so it still fits when the window changes */
 type Spot = { side: Side; along: number };
 
-const limits = () => ({
-  left: GAP,
-  top: TOP,
-  right: document.documentElement.clientWidth - SIZE - GAP,
-  bottom: window.innerHeight - SIZE - GAP,
-});
+const limits = () => {
+  const { size, gap } = box();
+  return {
+    left: gap,
+    top: TOP,
+    right: document.documentElement.clientWidth - size - gap,
+    bottom: window.innerHeight - size - gap,
+  };
+};
 const between = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Floating glass sphere: click for Pink Mode (the colour spreads from it), or drag it to any side of the screen. */

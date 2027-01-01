@@ -281,6 +281,12 @@ html.dark .bg-\[\#fafafa\],
 html.dark .bg-\[\#fcfcfc\],
 html.dark .bg-\[\#fff\],
 html.dark .bg-slate-50\/50,
+/* soft pink labels: these stay light in dark pink mode unless told otherwise */
+html.dark .bg-pink-100\/90,
+html.dark .bg-pink-50\/80,
+html.dark .bg-pink-50\/70 {
+  background-color: rgb(var(--pink-400) / 0.2) !important;
+}
 html.dark .bg-pink-50\/50 {
   background-color: rgb(var(--n-1)) !important;
 }
