@@ -1,4 +1,5 @@
 @import "./theme.css";
+@import "./projects.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -111,17 +112,17 @@ body {
    ========================================================= */
 html.dark body {
   color: #fafafa;
-  background-color: #0b0b0b;
+  background-color: rgb(var(--n-0));
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
 }
 
 html.dark .notebook-ruled {
-  background-color: #0f0f0f;
+  background-color: rgb(var(--n-0));
   background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
 
 html.dark .glass-panel {
-  background: rgba(19, 19, 19, 0.85);
+  background: rgb(var(--n-1) / 0.85);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -129,14 +130,14 @@ html.dark .glass-panel {
 html.dark .bg-white,
 html.dark .bg-\[\#ffffff\],
 html.dark .bg-\[\#fbfbfb\] {
-  background-color: #131313 !important;
+  background-color: rgb(var(--n-1)) !important;
 }
 
 html.dark .bg-\[\#f8f8f8\],
 html.dark .bg-slate-50,
 html.dark .bg-slate-100,
 html.dark .bg-pink-50\/30 {
-  background-color: #0e0e0e !important;
+  background-color: rgb(var(--n-0)) !important;
 }
 
 html.dark .bg-white\/85,
@@ -144,22 +145,22 @@ html.dark .bg-white\/80,
 html.dark .bg-white\/70,
 html.dark .bg-white\/60,
 html.dark .bg-white\/40 {
-  background-color: rgba(23, 23, 23, 0.82) !important;
+  background-color: rgb(var(--n-1) / 0.82) !important;
 }
 
 html.dark .bg-slate-100\/90 {
-  background-color: rgba(31, 31, 31, 0.92) !important;
+  background-color: rgb(var(--n-2) / 0.92) !important;
 }
 
 html.dark .ha-tile,
 html.dark .qt-win {
-  background: linear-gradient(180deg, rgba(25, 25, 25, 0.96), rgba(17, 17, 17, 0.92)) !important;
+  background: linear-gradient(180deg, rgb(var(--n-2) / 0.96), rgb(var(--n-1) / 0.92)) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.6) !important;
 }
 
 html.dark .ha-pill {
-  background: linear-gradient(180deg, #1f1f1f, #151515) !important;
+  background: linear-gradient(180deg, rgb(var(--n-2)), rgb(var(--n-1))) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f4f4f4 !important;
 }
@@ -210,13 +211,13 @@ html.dark .bg-white\/95,
 html.dark .bg-\[\#f8f8f8\]\/80,
 html.dark .bg-\[\#f8f8f8\]\/90,
 html.dark footer {
-  background-color: rgba(19, 19, 19, 0.92) !important;
+  background-color: rgb(var(--n-1) / 0.92) !important;
 }
 
 html.dark .bg-slate-50\/80,
 html.dark .bg-slate-50\/90,
 html.dark .bg-slate-100\/80 {
-  background-color: rgba(27, 27, 27, 0.9) !important;
+  background-color: rgb(var(--n-2) / 0.9) !important;
 }
 
 html.dark h1,
@@ -235,25 +236,25 @@ html.dark .pj-grad {
 }
 
 html.dark .pj-win {
-  background: linear-gradient(180deg, rgba(21, 21, 21, 0.94), rgba(15, 15, 15, 0.9)) !important;
+  background: linear-gradient(180deg, rgb(var(--n-1) / 0.94), rgb(var(--n-0) / 0.9)) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75) !important;
 }
 
 html.dark .pj-nav {
-  background: linear-gradient(180deg, rgba(32, 32, 32, 0.95), rgba(23, 23, 23, 0.85)) !important;
+  background: linear-gradient(180deg, rgb(var(--n-2) / 0.95), rgb(var(--n-1) / 0.85)) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #f4f4f4 !important;
 }
 
 html.dark .pj-tile {
-  background: linear-gradient(180deg, rgba(29, 29, 29, 0.92), rgba(21, 21, 21, 0.85)) !important;
+  background: linear-gradient(180deg, rgb(var(--n-2) / 0.92), rgb(var(--n-1) / 0.85)) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6) !important;
 }
 
 html.dark .pj-pill {
-  background: linear-gradient(180deg, #1f1f1f, #151515) !important;
+  background: linear-gradient(180deg, rgb(var(--n-2)), rgb(var(--n-1))) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f4f4f4 !important;
 }
@@ -281,15 +282,15 @@ html.dark .bg-\[\#fcfcfc\],
 html.dark .bg-\[\#fff\],
 html.dark .bg-slate-50\/50,
 html.dark .bg-pink-50\/50 {
-  background-color: #151515 !important;
+  background-color: rgb(var(--n-1)) !important;
 }
 
 html.dark .bg-\[\#fafafa\] {
-  background-color: #0b0b0b !important;
+  background-color: rgb(var(--n-0)) !important;
 }
 
 html.dark .ct-pill {
-  background: linear-gradient(180deg, #1f1f1f, #151515) !important;
+  background: linear-gradient(180deg, rgb(var(--n-2)), rgb(var(--n-1))) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f4f4f4 !important;
 }
@@ -308,7 +309,7 @@ html.dark .cert-grad {
 
 /* Darken silver "See what I've built" button in Hero in Dark Mode */
 html.dark #hero button[type="button"]:not(.boot-loader-btn) {
-  background: linear-gradient(180deg, #292929 0%, #1c1c1c 100%) !important;
+  background: linear-gradient(180deg, rgb(var(--n-2)) 0%, rgb(var(--n-2)) 100%) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   color: #fafafa !important;
 }
@@ -343,7 +344,7 @@ html.dark .cf-word {
 }
 
 html.dark .pj-win aside {
-  background-color: rgba(19, 19, 19, 0.88) !important;
+  background-color: rgb(var(--n-1) / 0.88) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -399,7 +400,7 @@ html.dark section#tech-stack::before,
 html.dark section#certificates::before,
 html.dark section#achievements::before,
 html.dark .ct-section::before {
-  background: linear-gradient(to bottom, #0b0b0b, transparent);
+  background: linear-gradient(to bottom, rgb(var(--n-0)), transparent);
 }
 
 html.dark section#hero::after,
@@ -408,7 +409,7 @@ html.dark section#projects::after,
 html.dark section#tech-stack::after,
 html.dark section#certificates::after,
 html.dark section#achievements::after {
-  background: linear-gradient(to top, #0b0b0b, transparent);
+  background: linear-gradient(to top, rgb(var(--n-0)), transparent);
 }
 
 /* Desired Position role pills in Dark Mode */

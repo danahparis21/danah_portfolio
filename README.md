@@ -11,7 +11,7 @@
 **Danah OS** is an interactive, macOS-inspired developer portfolio built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, and **Three.js / React Three Fiber**.
 
 It combines two complete experiences in one codebase:
-- **Danah OS (Interactive Mode)** — A tactile desktop/mobile OS featuring a live Menu Bar, Control Center, Light & Dark mode, a 3D ASCII Star Lily, draggable folders, a scroll-driven dual-device project showcase, a collaborative Secret Garden, and a 3D mechanical numpad.
+- **Danah OS (Interactive Mode)** — A tactile desktop/mobile OS featuring a live Menu Bar, Control Center, Light & Dark mode, a 3D ASCII Star Lily, draggable folders, a laptop-based project window with scrollable case studies, a collaborative Secret Garden, and a 3D mechanical numpad.
 - **One Page View (Recruiter Mode)** — A clean, scannable executive resume layout for fast review and PDF download.
 
 ---
@@ -20,7 +20,7 @@ It combines two complete experiences in one codebase:
 
 ### 1. Hero — Danah OS & 3D ASCII Star Lily
 - **macOS Menu Bar & Control Center**: Quick section navigation, **One Page View** toggle, **Light / Dark Mode** switch (persisted in `localStorage` with a smooth `0.65s` fade), **Pink Mode** switch (black, white, grey and chrome is the default), **Cursor Tutorial** toggle, **Sound Effects** volume/mute, and a **Stories** shortcut.
-- **Floating bunny button**: turns Pink Mode on from anywhere; the colour spreads out from the button (View Transitions, with an instant change where unsupported).
+- **Floating glass sphere**: turns Pink Mode on from anywhere, and can be dragged to any side of the screen (the place is remembered); the colour spreads out from the button (View Transitions, with an instant change where unsupported).
 - **Interactive 3D ASCII Star Lily**: Rendered on an HTML5 `<canvas>` with pointer-drag rotation and live telemetry (`ROT`, `STATUS`).
 - **Draggable & Scrollable Folders**: Folders floating around the flower on desktop (`Framer Motion` drag) and an even grid on phones and tablets.
 
@@ -28,13 +28,14 @@ It combines two complete experiences in one codebase:
 - One paper folder with a steel clip: the demo on a laptop, a phone view, and one line each for the need, my role and the help. Content lives in `work` in `src/data/portfolioData.ts`.
 
 ### 2. Featured Work — Dual-Device Finder Window
-- **Unified macOS Finder**: Sidebar project switcher, pagination chevrons, live metrics, tech tags, and GitHub/Live links.
+- **Projects window**: Opens on all projects as laptops (screens in `posters/screen-<id>.webp`). Double-click (or tap) one to open it, then scroll inside the window for its full story. The window keeps one size.
+- **Case studies**: Text and numbers live in `src/data/caseStudies.ts` (every project except Secret Garden). A project without an entry shows its bullets from `portfolioData.ts`. Blur student names before adding SEÑAS screenshots.
 - **Dual-Device Demos**: Paired laptop + mobile phone mockups for **SEÑAS**, **Blessence**, **LAKBAY**, **AI Assisted Reviewer (GPT-OSS-120B)**, **Lazuli**, and **Danah's Secret Garden**.
 - **Interactive Phone Zoom**: Hovering (desktop) or tapping (mobile) the phone mockup smoothly centers and enlarges it (`scale(1.6)`) with audio playback.
 
 ### 3. About Me & Tech Stack
 - **Bento Grid**: Self-pitch video (hover-to-play on desktop, tap-to-play / tap-outside-to-stop on mobile), bio, **Desired Position** role pills, **Stories / Hobbies** swipeable card, and a scroll-scrubbed quote.
-- **Tech Stack**: Categorized into **AI & ML**, **Frameworks**, **Languages**, and **Tools**, each with `lucide-react` icons.
+- **Tech Stack**: Categorized into **AI & ML**, **Frameworks**, **Languages**, **Tools**, and **AI-Assisted Development**, each with `lucide-react` icons. The list is `skills` in `src/data/portfolioData.ts` and also feeds One Page View.
 
 ### 4. Official Certificates — Quick Look Deck
 - Staggered cardstock folder tabs with smooth cubic-bezier expansion, credential details, and PDF preview/download links.

@@ -52,33 +52,29 @@ const OFF_SCREEN = [
   { label: "Sketching", Icon: Pencil },
 ];
 
+const { skills } = PORTFOLIO_DATA;
 const STACK = [
-  {
-    key: "ai",
-    title: "AI & ML",
-    note: "The part I enjoy most.",
-    span: "md:col-span-4",
-    items: ["MediaPipe", "MobileNetV2", "LSTM", "TensorFlow", "scikit-learn", "Tesseract OCR"],
-  },
-  {
-    key: "frameworks",
-    title: "Frameworks",
-    span: "md:col-span-2",
-    items: ["Next.js", "React.js", "React Native", "Expo", "Laravel", "Tailwind CSS", "Three.js", "Leaflet.js"],
-  },
-  {
-    key: "languages",
-    title: "Languages",
-    span: "md:col-span-2",
-    items: ["Python", "TypeScript", "JavaScript", "PHP", "Java", "C++", "HTML/CSS"],
-  },
-  {
-    key: "tools",
-    title: "Tools",
-    span: "md:col-span-4",
-    items: ["Docker", "MySQL", "Supabase", "Git & GitHub", "Vercel", "Figma", "Canva", "XAMPP", "Odoo"],
-  },
-] as const;
+  { key: "ai", title: "AI & ML", note: "The part I enjoy most.", span: "md:col-span-3", items: skills.ai_ml },
+  { key: "frameworks", title: "Frameworks", span: "md:col-span-3", items: skills.frameworks },
+  { key: "languages", title: "Languages", span: "md:col-span-2", items: skills.programming },
+  { key: "tools", title: "Tools", span: "md:col-span-4", items: skills.tools },
+  { key: "assisted", title: "AI-Assisted Development", note: "Tools that help me build.", span: "md:col-span-6", items: skills.ai_assisted },
+];
+
+/** Icons for the pills; anything not listed gets the plain code icon */
+const STACK_ICONS: Record<string, typeof Code2> = {
+  MediaPipe: BrainCircuit, MobileNetV2: BrainCircuit, TensorFlow: BrainCircuit,
+  LSTM: Cpu, "scikit-learn": Cpu, "Groq API": Cpu,
+  "React Native": Smartphone, Expo: Smartphone,
+  "React.js": Layers, "Tailwind CSS": Layers,
+  Laravel: Server, XAMPP: Server,
+  Docker: Container, Figma: PenTool, Canva: Palette,
+  MySQL: Database, PostgreSQL: Database, Supabase: Database,
+  "Git & GitHub": GitBranch,
+  "HTML/CSS": Globe, "Cloudflare Pages": Globe,
+  Python: Terminal, JavaScript: Terminal, "Claude Code": Terminal, "OpenAI Codex": Terminal,
+  "Google Gemini": Sparkles, DeepSeek: Sparkles, "Google Antigravity": Sparkles,
+};
 
 /* ------------------------------------------------------------------ */
 /*  Small pieces                                                       */
@@ -463,7 +459,8 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
                 <video
                   ref={pitchVideoRef}
                   src="/assets/videos/achievements/self-pitch.mp4"
-                  preload="auto"
+                  poster="/assets/images/posters/self-pitch.jpg"
+                  preload="none" // downloads only when someone plays it
                   loop
                   muted
                   playsInline
@@ -738,39 +735,12 @@ export const HumanAbout: React.FC<HumanAboutProps> = ({ onFolderClick, section =
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold tracking-tight text-slate-900">{s.title}</h3>
-                  {"note" in s && <p className="text-sm text-slate-500">{s.note}</p>}
+                  {s.note && <p className="text-sm text-slate-500">{s.note}</p>}
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 {s.items.map((it, j) => {
-                  const Icon =
-                    it === "MediaPipe" || it === "MobileNetV2" || it === "TensorFlow"
-                      ? BrainCircuit
-                      : it === "LSTM" || it === "scikit-learn"
-                      ? Cpu
-                      : it === "React Native" || it === "Expo"
-                      ? Smartphone
-                      : it === "React.js" || it === "Tailwind CSS"
-                      ? Layers
-                      : it === "Laravel"
-                      ? Server
-                      : it === "Docker"
-                      ? Container
-                      : it === "Figma"
-                      ? PenTool
-                      : it === "Canva"
-                      ? Palette
-                      : it === "MySQL" || it === "Supabase"
-                      ? Database
-                      : it === "Git & GitHub"
-                      ? GitBranch
-                      : it === "XAMPP"
-                      ? Server
-                      : it === "HTML/CSS"
-                      ? Globe
-                      : it === "Python" || it === "JavaScript"
-                      ? Terminal
-                      : Code2;
+                  const Icon = STACK_ICONS[it] ?? Code2;
                   return (
                     <span
                       key={it}

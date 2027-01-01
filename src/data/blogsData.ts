@@ -22,7 +22,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "Nov 2026",
     readTime: "2 min read",
     tag: "Behind the Scenes",
-    image: "/assets/images/avatar/professional_image.png",
+    image: "/assets/images/avatar/professional_image.webp",
     summary: "A personal note on creating Danah OS — blending clean engineering, warmth, and software that feels fun to explore.",
     content: [
       "I'm a student, a developer, and someone who genuinely enjoys figuring out how things work.",
@@ -46,7 +46,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "Oct 2026",
     readTime: "3 min read",
     tag: "Field Research",
-    image: "/assets/images/blogs/senyas_blog.png",
+    image: "/assets/images/blogs/senyas_blog.webp",
     summary: "Taking our AI gesture recognition model to Special Needs Education classrooms in Batangas to test with deaf learners.",
     content: [
       "It started with a simple question: How do deaf students learn sign language? When we think about learning a new language, there are already countless applications, interactive exercises, videos, and learning platforms available. But what about deaf students learning Filipino Sign Language?",
@@ -71,7 +71,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "Sep 2026",
     readTime: "3 min read",
     tag: "Capstone",
-    image: "/assets/images/blogs/senyas_blog2.png",
+    image: "/assets/images/blogs/senyas_blog2.webp",
     summary: "How our student team engineered a real-time Filipino Sign Language platform and reached the SiKAPTala 2026 finals.",
     content: [
       "We knew how to build websites. But building an entire sign language learning platform? That was a different challenge altogether. Before SEÑAS, I had experience developing websites, creating basic applications, and experimenting with machine learning models such as Random Forest. Putting all those pieces together into one functioning learning platform, complete with real-time Filipino Sign Language gesture recognition, was something entirely new for our team.",
@@ -97,7 +97,7 @@ export const BLOG_POSTS: BlogPost[] = [
     readTime: "2 min read",
     tag: "Techno Fair 2026",
     image: "/assets/images/blogs/lazuli_blog.jpg",
-    secondaryImage: "/assets/images/blogs/lazuli_blog2.png",
+    secondaryImage: "/assets/images/blogs/lazuli_blog2.webp",
     summary: "An exciting and unexpected win for Team Orbyte — being recognized for our teamwork, product idea, and pitch.",
     content: [
       "It started with a simple question: How much water do we actually drink in a day?",

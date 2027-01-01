@@ -12,6 +12,8 @@ export interface Project {
   tags: string[];
   videoUrl?: string;
   imageUrl?: string;
+  /** Picture for the laptop when there is no demo video */
+  screenUrl?: string;
   mobileVideoUrl?: string;
   qrCodeUrl?: string;
   liveUrl?: string;
@@ -113,11 +115,13 @@ export const PORTFOLIO_DATA = {
     ],
   },
 
+  // Same groups and order as the resume. Shown in Tech Stack and One Page View.
   skills: {
-    programming: ["Python", "JavaScript", "TypeScript", "PHP", "Java", "C++", "HTML/CSS"],
-    frameworks: ["React Native", "Expo", "React.js", "Next.js", "Laravel", "Tailwind CSS"],
-    ai_ml: ["MediaPipe", "MobileNetV2", "LSTM", "TensorFlow", "Scikit-Learn", "Computer Vision"],
-    tools: ["Git & GitHub", "Docker", "Figma", "Canva", "MySQL", "Supabase", "XAMPP", "Vercel"],
+    programming: ["PHP", "Java", "Python", "C++", "JavaScript", "TypeScript", "HTML/CSS"],
+    frameworks: ["Laravel", "Next.js", "React.js", "Three.js", "React Native", "Expo", "Tailwind CSS", "Leaflet.js"],
+    ai_ml: ["MediaPipe", "MobileNetV2", "LSTM", "TensorFlow", "scikit-learn", "Tesseract OCR"],
+    tools: ["Docker", "Figma", "Canva", "XAMPP", "MySQL", "PostgreSQL", "Supabase", "Odoo", "Git & GitHub", "Vercel", "Cloudflare Pages", "Groq API"],
+    ai_assisted: ["Claude Code", "OpenAI Codex", "Google Gemini", "DeepSeek", "Google Antigravity"],
   },
 
   work: [
@@ -167,8 +171,8 @@ export const PORTFOLIO_DATA = {
       role: "Team Leader, Data Scientist & Full-Stack Developer",
       company: "Blessence Beauty AI",
       bullets: [
-        "Trained a Python-based Random Forest recommendation model for undertone and skin tone classification.",
-        "Integrated real-time computer vision facial detection for virtual lipstick try-on.",
+        "Implemented a hybrid recommendation pipeline combining rule-based compatibility scoring and Random Forest regression for personalized beauty product recommendations.",
+        "Built a face scan that reads skin tone and undertone with MediaPipe and OpenCV, plus a virtual lipstick try-on.",
         "Designed QR-based ordering workflow, automated inventory management, and customer profiling.",
       ],
       tags: ["Python", "Random Forest", "Computer Vision", "QR Ordering"],
@@ -183,7 +187,7 @@ export const PORTFOLIO_DATA = {
       tags: ["React Native", "Expo", "TypeScript"],
     },
     {
-      period: "2025 – 2026",
+      period: "2026",
       role: "Software Engineer & Backend Lead",
       company: "LAKBAY Hiking Platform",
       bullets: [
@@ -196,7 +200,7 @@ export const PORTFOLIO_DATA = {
       role: "Creator & AI Integration Engineer",
       company: "AI Assisted Reviewer",
       bullets: [
-        "Built an interactive technical exam reviewer with GPT-OSS-120B API-powered explanations and 300+ practice items.",
+        "Built an interactive technical exam reviewer with GPT-OSS-120B API-powered explanations and 700 practice questions.",
       ],
       tags: ["GPT-OSS-120B", "Vercel Functions", "JavaScript"],
     },
@@ -259,8 +263,8 @@ export const PORTFOLIO_DATA = {
       description:
         "An intelligent beauty recommendation and virtual try-on application utilizing Computer Vision and Machine Learning algorithms to match cosmetics to facial skin tones and undertones.",
       bullets: [
-        "Trained and evaluated a Python-based Random Forest recommendation model on diverse skin undertone datasets.",
-        "Engineered real-time facial feature and undertone detection alongside interactive virtual lipstick try-on.",
+        "Implemented a hybrid recommendation pipeline combining rule-based compatibility scoring and Random Forest regression for personalized beauty product recommendations.",
+        "Built a face scan that reads skin tone and undertone with MediaPipe and OpenCV, plus a virtual lipstick try-on.",
         "Designed QR-based ordering workflow, customer profile tracking, and automated inventory management.",
       ],
       metrics: [
@@ -286,7 +290,7 @@ export const PORTFOLIO_DATA = {
       title: "LAKBAY",
       subtitle: "Trail Discovery & Real-Time Hiking Management Platform",
       badge: "Software Engineer & Backend Lead",
-      period: "2025 – 2026",
+      period: "2026",
       role: "Software Engineer & Backend Developer",
       description:
         "A full-featured hiking management and eco-tourism platform built for the Municipality of Nasugbu, Batangas. Connects Hikers, Tour Guides, Mountain Managers, and the Municipal Tourism Office with real-time GPS tracking, Tesseract OCR guide verification, and automated GCash payments.",
@@ -305,7 +309,7 @@ export const PORTFOLIO_DATA = {
       tags: ["PHP 8.2", "MySQL", "Docker", "Leaflet.js", "Tesseract OCR", "REST APIs", "Apache", "ImageMagick"],
       videoUrl: "/assets/videos/projects/lakbay.mp4",
       githubUrls: [
-        { label: "Project Repository", url: "https://github.com/danahparis21" },
+        { label: "Project Repository", url: "https://github.com/danahparis21/lakbay" },
       ],
       colorTheme: {
         tabBg: "bg-emerald-600",
@@ -315,8 +319,41 @@ export const PORTFOLIO_DATA = {
       },
     },
     {
-      id: "ai-reviewer",
+      id: "andoks",
       projectNumber: "PROJECT 04",
+      title: "Andok's Ordering",
+      subtitle: "Food Ordering and Delivery System",
+      badge: "Solo Java Project",
+      period: "2025",
+      role: "Solo Developer",
+      description:
+        "A desktop ordering system made for a school final, with separate screens for customers, admins and riders. It covers the whole order, from menu to delivery.",
+      bullets: [
+        "Built a JavaFX desktop app with three roles: customer, admin and rider.",
+        "Designed the MySQL database with stored procedures, views, triggers and an audit trail.",
+        "Added GCash payment approval, order emails and PDF sales reports.",
+      ],
+      metrics: [
+        { label: "User Roles", value: "3" },
+        { label: "Java Code", value: "22,000 lines" },
+        { label: "Database", value: "MySQL" },
+        { label: "Reports", value: "PDF" },
+      ],
+      tags: ["Java", "JavaFX", "MySQL", "JDBC", "JavaMail", "iText PDF"],
+      screenUrl: "/assets/images/projects/andoks/menu.webp",
+      githubUrls: [
+        { label: "Project Repository", url: "https://github.com/danahparis21/FoodDeliverySystem" },
+      ],
+      colorTheme: {
+        tabBg: "bg-red-600",
+        cardBg: "bg-[#fef2f2]",
+        textColor: "text-slate-900",
+        accentColor: "text-red-700",
+      },
+    },
+    {
+      id: "ai-reviewer",
+      projectNumber: "PROJECT 05",
       title: "AI Assisted Reviewer",
       subtitle: "AI-Guided Interactive Technical Exam Reviewer",
       badge: "Creator & AI Engineer",
@@ -331,7 +368,7 @@ export const PORTFOLIO_DATA = {
         "Adopted by review cohorts with named session keys, JSON export/import progress synchronization, and dark mode tokens.",
       ],
       metrics: [
-        { label: "Questions", value: "300+ Items" },
+        { label: "Questions", value: "700" },
         { label: "AI Engine", value: "GPT-OSS-120B" },
         { label: "Framework", value: "Vanilla JS" },
         { label: "Status", value: "Live Vercel" },
@@ -340,7 +377,7 @@ export const PORTFOLIO_DATA = {
       videoUrl: "/assets/videos/projects/itpassport_reviewer.mp4",
       liveUrl: "https://itpassportreviewer.vercel.app/",
       githubUrls: [
-        { label: "Project Repository", url: "https://github.com/danahparis21" },
+        { label: "Project Repository", url: "https://github.com/danahparis21/ITPassportReviewer" },
       ],
       colorTheme: {
         tabBg: "bg-rose-500",
@@ -351,7 +388,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: "lazuli",
-      projectNumber: "PROJECT 05",
+      projectNumber: "PROJECT 06",
       title: "Lazuli",
       subtitle: "Smart Tumbler Companion App (Prototype)",
       badge: "Best Team Collaboration · Techno Fair 2026",
@@ -372,7 +409,7 @@ export const PORTFOLIO_DATA = {
       mobileVideoUrl: "/assets/images/projects/lazuli_demo.mp4",
       qrCodeUrl: "/assets/images/projects/lazuli_android_qr.png",
       githubUrls: [
-        { label: "Project Repository", url: "https://github.com/danahparis21" },
+        { label: "Project Repository", url: "https://github.com/danahparis21/lazuli_app" },
       ],
       colorTheme: {
         tabBg: "bg-sky-500",
@@ -382,8 +419,42 @@ export const PORTFOLIO_DATA = {
       },
     },
     {
+      id: "spartalytics",
+      projectNumber: "PROJECT 07",
+      title: "SPARTALYTICS",
+      subtitle: "Decision Dashboard for a Program Chair",
+      badge: "Business Analytics",
+      period: "2026",
+      role: "Business Analyst & Front-End Developer",
+      description:
+        "A one-page dashboard that helps a program chair see which classes need help and how many teachers to plan for. It runs on sample data.",
+      bullets: [
+        "Defined five KPIs, each with a formula, a goal and a next step.",
+        "Forecasted enrollment and turned it into the number of sections and teachers needed.",
+        "Designed the alerts and action plan in Next.js, TypeScript and Recharts.",
+      ],
+      metrics: [
+        { label: "KPIs", value: "5" },
+        { label: "Forecast", value: "Enrollment" },
+        { label: "Output", value: "Action plan" },
+        { label: "Data", value: "Sample" },
+      ],
+      tags: ["Next.js", "TypeScript", "Recharts", "Python", "KPI Design", "Forecasting"],
+      screenUrl: "/assets/images/projects/spartalytics/dash.webp",
+      liveUrl: "https://analytics-dashboard-eta-two.vercel.app/",
+      githubUrls: [
+        { label: "Project Repository", url: "https://github.com/danahparis21/analytics_dashboard" },
+      ],
+      colorTheme: {
+        tabBg: "bg-rose-800",
+        cardBg: "bg-[#fff1f2]",
+        textColor: "text-slate-900",
+        accentColor: "text-rose-800",
+      },
+    },
+    {
       id: "secret-garden",
-      projectNumber: "PROJECT 06",
+      projectNumber: "PROJECT 08",
       title: "Secret Garden",
       subtitle: "Interactive Botanical Drawing Canvas & Community Meadow",
       badge: "Creative Tech & Meadow",

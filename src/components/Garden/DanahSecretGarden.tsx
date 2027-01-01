@@ -3,7 +3,7 @@
 /**
  * Danah's Secret Garden — Soft Pastel Meadow
  * ------------------------------------------------------------------
- * - Atmospheric cloudscape background (garden-background2.png)
+ * - Atmospheric cloudscape background (garden-background2.webp)
  *   with milky white overlay and panoramic float animation.
  * - Perfectly synchronized drawing pad: 1:1 aspect ratio, rock-solid
  *   stable coordinates, zero cursor offset.
@@ -1057,7 +1057,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
           aria-hidden
           className={`garden-bg-anim pointer-events-none absolute inset-[-3%] bg-cover bg-center ${inView ? "" : "[animation-play-state:paused]"
             }`}
-          style={{ backgroundImage: "url('/assets/images/stickers/garden-background2.png')", opacity: isDark ? 0.06 : 0.22 }}
+          style={{ backgroundImage: "url('/assets/images/stickers/garden-background2.webp')", opacity: isDark ? 0.06 : 0.22 }}
         />
 
         {/* Milky wash overlay */}
@@ -1365,7 +1365,7 @@ export const DanahSecretGarden: React.FC<DanahSecretGardenProps> = ({ inWindow =
         aria-hidden
         className="garden-bg-anim pointer-events-none absolute inset-[-3%] bg-cover bg-center"
         style={{
-          backgroundImage: "url('/assets/images/stickers/garden-background2.png')",
+          backgroundImage: "url('/assets/images/stickers/garden-background2.webp')",
         }}
       />
 

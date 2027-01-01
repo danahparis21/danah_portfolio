@@ -1,7 +1,7 @@
 import { glyph, noise, sample, shapeMask, type ShapeName } from "@/utils/ascii";
 
 /**
- * The keyboard's little screen. At rest, a lily turns while greetings form out
+ * The keyboard's little screen. At rest, a lily turns (or a butterfly flaps) while greetings form out
  * of the noise. Press a key and the characters rearrange into that key's icon,
  * with its details typed beside it. Used by the 3D monitor and the phone screen.
  */
@@ -21,6 +21,8 @@ export interface ScreenColors {
   mid: string;
   bright: string;
   accent: string;
+  /** default theme: a butterfly beside the greeting instead of the lily */
+  butterfly?: boolean;
 }
 
 let masks: Float32Array[] | null = null;
@@ -107,6 +109,12 @@ export function drawScreen(
   const greeting = (x: number, y: number, seed: number): [number, string] => {
     const i = y * COLS + x;
     const word = seed < wordMix ? now[i] : last[i];
+    if (col.butterfly) {
+      const flap = 0.5 + 0.5 * Math.abs(Math.sin(t * 1.3));
+      const px = ((x - cx) * CW) / (ICON_ROWS * 0.9 * CH) / flap, py = (y - cy) / (ICON_ROWS * 0.9);
+      const wing = Math.abs(px) < 0.5 && Math.abs(py) < 0.5 ? sample(shapeMask("butterfly"), 0.5 + px, 0.5 + py, 0.01, 0.013) : 0;
+      return [Math.max(word, wing), word > 0.4 ? col.bright : wing > 0.6 ? col.accent : col.mid];
+    }
     // six-petal lily, turning slowly
     const dx = ((x - cx) * CW) / CH;
     const dy = y - cy;

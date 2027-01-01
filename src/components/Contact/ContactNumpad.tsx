@@ -7,6 +7,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { CONTACT_KEYS, type ContactKey } from "./contacts";
 import { getEffectiveVolume } from "@/utils/sound";
+import { Stars } from "@/components/UI/Stars";
 import { useAccent, type Accent } from "@/utils/accent";
 import { FrostHeading } from "@/components/UI/FrostText";
 import { drawScreen, SCREEN_H, SCREEN_W, type ScreenColors } from "./greetingScreen";
@@ -32,13 +33,13 @@ interface Palette {
 }
 const PALETTES: Record<Accent, Palette> = {
   neutral: {
-    caps: ["#f7f7f8", "#18181a", "#e9e9ec", "#ff8dbd", "#18181a", "#f7f7f8", "#f2579f"],
-    ink: ["#1c1c1e", "#fafafa", "#0c0c0d", "#1c1c1e", "#fafafa", "#1c1c1e", "#1c0610"],
+    caps: ["#f7f7f8", "#18181a", "#e9e9ec", "#86a9dc", "#18181a", "#f7f7f8", "#86a9dc"],
+    ink: ["#1c1c1e", "#fafafa", "#0c0c0d", "#1c1c1e", "#fafafa", "#1c1c1e", "#0a1830"],
     chrome: [2], steel: true,
-    heart: "#ffffff", glow: "#ff8fc0",
-    body: "#c4c5ca", plate: "#6e6f74", socket: "#2a2a2d", led: "#ff5fa2",
+    heart: "#ffffff", glow: "#8fb6ee",
+    body: "#c4c5ca", plate: "#6e6f74", socket: "#2a2a2d", led: "#7fb0f5",
     monitor: "#c4c5ca", stand: "#c4c5ca", shadow: "#3a3a3d", side: "#f4f4f6",
-    screen: { bg: "#0b0b0c", dim: "#3e3e41", mid: "#a9a9ad", bright: "#ffffff", accent: "#ff9cc6" },
+    screen: { bg: "#070d1a", dim: "#2f4364", mid: "#9db3d3", bright: "#ffffff", accent: "#9cc2f5", butterfly: true },
   },
   pink: {
     caps: ["#fbf7f5", "#fbd3e0", "#fdeaf1", "#ffc9da", "#f6c0d2", "#fbf7f5", "#f59dbc"],
@@ -119,17 +120,16 @@ function Key({ k, palette, active, reduced, onPress }: { k: Def; palette: Palett
   const glass = k.id === "heart";
   useEffect(() => () => tex.dispose(), [tex]);
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     const g = ref.current;
     if (!g) return;
     const dt = Math.min(delta, 1 / 30);
     const st = s.current;
-    const target = clock.elapsedTime < st.until ? -0.2 : st.hover ? -0.07 : 0;
+    const target = performance.now() < st.until ? -0.2 : st.hover ? -0.07 : 0;
     st.v += ((target - g.position.y) * 420 - st.v * (reduced ? 42 : 19)) * dt;
     g.position.y += st.v * dt;
     if (mat.current) mat.current.emissiveIntensity = THREE.MathUtils.damp(mat.current.emissiveIntensity, active ? 0.08 : st.hover ? 0.05 : 0, 10, dt);
   });
-  const clock = useThree((state) => state.clock);
 
   return (
     <group position={[k.x, 0, k.z]}>
@@ -153,7 +153,7 @@ function Key({ k, palette, active, reduced, onPress }: { k: Def; palette: Palett
         }}
         onClick={(e) => {
           e.stopPropagation();
-          s.current.until = clock.elapsedTime + 0.12;
+          s.current.until = performance.now() + 120;
           onPress(k);
         }}
       >
@@ -231,7 +231,9 @@ function MonitorScreen({ k, palette, reduced }: { k: Def | null; palette: Palett
     t.minFilter = THREE.LinearFilter;
     return { ctx: c.getContext("2d")!, tex: t };
   }, []);
-  const last = useRef(-1);
+  // own running time: the 3D clock restarts at zero whenever the section scrolls back into view
+  const time = useRef(0);
+  const wait = useRef(0);
   const draw = useScreen(k, palette.screen, reduced);
 
   useEffect(() => () => tex.dispose(), [tex]);
@@ -241,10 +243,14 @@ function MonitorScreen({ k, palette, reduced }: { k: Def | null; palette: Palett
     tex.needsUpdate = true;
   }, [draw, reduced, ctx, tex]);
 
-  useFrame(({ clock }) => {
-    if (reduced || clock.elapsedTime - last.current < FRAME) return;
-    last.current = clock.elapsedTime;
-    draw(ctx, clock.elapsedTime);
+  useFrame((_, delta) => {
+    if (reduced) return;
+    const dt = Math.min(delta, 0.1);
+    time.current += dt;
+    wait.current -= dt;
+    if (wait.current > 0) return;
+    wait.current = FRAME;
+    draw(ctx, time.current);
     tex.needsUpdate = true;
   });
 
@@ -365,8 +371,9 @@ export function ContactNumpad() {
 
   return (
     <section ref={sectionRef} className="ct-section relative overflow-hidden bg-white py-16 sm:py-24 lg:pt-8">
+      <Stars seed={29} />
       <div aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(circle at 50% 62%, var(--glow), transparent 55%)" }} />
+        style={{ background: "radial-gradient(50% 42% at 50% 54%, var(--glow), transparent)" }} />
 
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-12">
         <div className="space-y-5 text-center lg:col-span-5 lg:self-start lg:pt-10 lg:text-left">

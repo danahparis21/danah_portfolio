@@ -48,15 +48,22 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
     "Tailwind CSS": "tailwindcss",
     MediaPipe: "mediapipe",
     TensorFlow: "tensorflow",
-    "Scikit-Learn": "scikitlearn",
+    "scikit-learn": "scikitlearn",
     "Git & GitHub": "github",
     Docker: "docker",
     Figma: "figma",
-    Canva: "canva",
     MySQL: "mysql",
     Supabase: "supabase",
     XAMPP: "xampp",
     Vercel: "vercel",
+    "Three.js": "threedotjs",
+    "Leaflet.js": "leaflet",
+    PostgreSQL: "postgresql",
+    Odoo: "odoo",
+    "Cloudflare Pages": "cloudflarepages",
+    "Claude Code": "claude",
+    "Google Gemini": "googlegemini",
+    DeepSeek: "deepseek",
   };
 
   return (
@@ -402,7 +409,7 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                           </div>
                           <div className="flex-1 text-right">
                             <div className="font-mono text-[10px] text-slate-400">OpenAI</div>
-                            <div className="font-mono text-xs font-semibold text-slate-800">300+ Items</div>
+                            <div className="font-mono text-xs font-semibold text-slate-800">700 Items</div>
                           </div>
                         </div>
                         <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-[10px] font-mono text-slate-400">
@@ -496,8 +503,9 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
               { title: "Frameworks & Mobile", items: skills.frameworks, Icon: Smartphone, dot: "bg-slate-400" },
               { title: "AI & Computer Vision", items: skills.ai_ml, Icon: Sparkles, dot: "bg-slate-400" },
               { title: "Developer Tools & Cloud", items: skills.tools, Icon: Layers, dot: "bg-emerald-400" },
+              { title: "AI-Assisted Development", items: skills.ai_assisted, Icon: Sparkles, dot: "bg-slate-400" },
             ].map(({ title, items, Icon, dot }) => (
-              <div key={title} className="p-4 rounded-2xl border border-slate-200/80 bg-white space-y-2.5 shadow-2xs">
+              <div key={title} className="p-4 rounded-2xl border border-slate-200/80 bg-white space-y-2.5 shadow-2xs sm:last:odd:col-span-2">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-50 border border-slate-200/80 text-slate-700">
                     <Icon className="h-3.5 w-3.5" />
@@ -518,7 +526,8 @@ export const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({ onExit
                           <img
                             src={`https://cdn.simpleicons.org/${slug}`}
                             alt=""
-                            className="h-3.5 w-3.5 shrink-0"
+                            // black logos turn white in dark mode
+                            className={`h-3.5 w-3.5 shrink-0 ${/^(openjdk|nextdotjs|threedotjs|expo|github|vercel)$/.test(slug) ? "dark:brightness-0 dark:invert" : ""}`}
                             loading="lazy"
                           />
                         ) : (

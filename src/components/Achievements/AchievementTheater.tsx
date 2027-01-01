@@ -65,7 +65,7 @@ const AWARD_VIDEOS: AwardVideo[] = [
   {
     id: "sikaptala2026-entry",
     filename: "sikaptala2026-entry.png",
-    imageUrl: "/assets/videos/achievements/SikapTala-presentation.png",
+    imageUrl: "/assets/videos/achievements/SikapTala-presentation.webp",
     badge: "NATIONAL RESEARCH PRESENTATION",
     tagLabel: "SiKAPTala 2026",
     tagColor: "text-pink-300",
@@ -435,7 +435,8 @@ export const AchievementTheater: React.FC = () => {
                             videoRefs.current[v.id] = el;
                           }}
                           src={v.videoUrl}
-                          preload="metadata"
+                          poster="/assets/images/posters/sdg_advocacyvideo.jpg"
+                          preload="none"
                           loop
                           muted={mutedStates[v.id]}
                           playsInline
@@ -466,6 +467,7 @@ export const AchievementTheater: React.FC = () => {
                     ) : v.imageUrl ? (
                       <img
                         src={v.imageUrl}
+                        loading="lazy"
                         alt={v.title}
                         className="w-full h-full object-cover"
                       />

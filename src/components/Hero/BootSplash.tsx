@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 
 export type BootPhase = "wait" | "load" | "move" | "done";
 
-/** wait -> load (flower forms, % climbs) -> move (flower glides home) -> done */
-export function useBootIntro(start: boolean, loadMs: number) {
+/** wait -> load (dust gathers, % climbs) -> move (ripple, then it glides home) -> done */
+export function useBootIntro(start: boolean, loadMs: number, moveMs: number) {
     const [phase, setPhase] = useState<BootPhase>("wait");
     const [progress, setProgress] = useState(0);
 
@@ -35,10 +35,10 @@ export function useBootIntro(start: boolean, loadMs: number) {
             };
         }
         if (phase === "move") {
-            const t = setTimeout(() => setPhase("done"), 850);
+            const t = setTimeout(() => setPhase("done"), moveMs);
             return () => clearTimeout(t);
         }
-    }, [phase, loadMs]);
+    }, [phase, loadMs, moveMs]);
 
     useEffect(() => {
         if (phase === "done") return;
@@ -67,7 +67,7 @@ export const BootSplash: React.FC<{
                     aria-hidden
                     className="fixed inset-0 z-[100] bg-[#f8f8f8]"
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.65, ease: "easeInOut" }}
+                    transition={{ duration: 0.05 }} // the ripple opens the page, so this leaves at once
                 />
             )}
             {show && (

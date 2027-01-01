@@ -1,86 +1,90 @@
 /*
   Accent themes.
-  Default  = neutral: black, white, grey and high-shine metal, no blue.
+  Default  = night blue: black, white and high-shine metal, tinted with one muted blue.
   data-accent="pink" on <html> = the original pink look (switch is in the Control Center).
   Tailwind's `pink-*` classes read --pink-* below, so they follow the theme too.
 */
 :root {
-  --pink-50: 247 247 248;
-  --pink-100: 236 236 238;
-  --pink-200: 216 216 219;
-  --pink-300: 176 177 181;
-  --pink-400: 128 129 134;
-  --pink-500: 78 79 83;
-  --pink-600: 34 34 37;
-  --pink-700: 20 20 22;
-  --pink-800: 14 14 16;
-  --pink-900: 8 8 9;
-  --rose-400: 150 151 156;
-  --rose-600: 34 34 37;
+  --pink-50: 243 246 251;
+  --pink-100: 228 235 245;
+  --pink-200: 201 214 233;
+  --pink-300: 155 179 212;
+  --pink-400: 106 138 184;
+  --pink-500: 70 104 155;
+  --pink-600: 38 66 110;
+  --pink-700: 27 49 84;
+  --pink-800: 18 34 60;
+  --pink-900: 11 22 41;
+  --rose-400: 126 156 199;
+  --rose-600: 38 66 110;
 
-  --cursor: #111112;
+  --cursor: #26426e;
 
   /* brushed steel folders: light, dark band, light again */
-  --folder-b1: #a5a6ab;
-  --folder-b2: #77787d;
-  --folder-f1: #fbfbfc;
-  --folder-f2: #b9babf;
-  --folder-shine: #8f9095;
-  --folder-shadow: rgba(20, 20, 22, 0.26);
+  --folder-b1: #8fa5c4;
+  --folder-b2: #617a9f;
+  --folder-f1: #f5f8fc;
+  --folder-f2: #adc0db;
+  --folder-shine: #7f98bd;
+  --folder-shadow: rgba(20, 36, 64, 0.28);
 
-  --grad-text: linear-gradient(180deg, #050506 18%, #6f7075 46%, #17171a 54%, #55565b 88%);
-  --grad-text-dark: linear-gradient(180deg, #ffffff 18%, #9c9da2 47%, #f4f4f5 54%, #b4b5ba 88%);
+  --grad-text: linear-gradient(180deg, #0a1526 18%, #5d7fb0 46%, #14243f 54%, #46689a 88%);
+  --grad-text-dark: linear-gradient(180deg, #ffffff 18%, #86a8d6 47%, #eaf2fc 54%, #9dbbe2 88%);
 
   /* chrome buttons */
-  --jelly-bg: linear-gradient(180deg, #ffffff 0%, #e9e9eb 48%, #cfd0d3 52%, #e2e2e5 78%, #b9babf 100%);
-  --jelly-bg-dark: linear-gradient(180deg, #7b7c81 0%, #3a3a3e 52%, #56575c 100%);
+  --jelly-bg: linear-gradient(180deg, #ffffff 0%, #e3ebf6 48%, #bccde5 52%, #d7e3f3 78%, #a3b8d6 100%);
+  --jelly-bg-dark: linear-gradient(180deg, #6f8fbc 0%, #2b4268 52%, #4a6997 100%);
   --jelly-ink: #09090a;
-  --jelly-border: rgba(60, 60, 64, 0.65);
+  --jelly-border: rgba(52, 78, 120, 0.6);
   --jelly-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(0, 0, 0, 0.28), 0 8px 16px -7px rgba(0, 0, 0, 0.45);
 
-  --blob-1: #dfdfe1;
-  --blob-2: #e6e6e8;
-  --blob-3: #d9d9dc;
-  --blob-4: #ececed;
-  --glow: rgba(170, 170, 175, 0.26);
-  --glow-soft: rgba(180, 180, 185, 0.2);
+  --blob-1: #cbdaee;
+  --blob-2: #d8e3f2;
+  --blob-3: #c3d4eb;
+  --blob-4: #dfe8f4;
+  --glow: rgba(120, 156, 208, 0.26);
+  --glow-soft: rgba(140, 172, 216, 0.2);
 
-  --ribbon: #cfcfd2;
-  --ribbon-edge: #a8a9ad;
+  --ribbon: #bccbe0;
+  --ribbon-edge: #8fa5c4;
 
-  --garden-mid: #f4f4f5;
+  --garden-mid: #eff4fa;
   --garden-glass: rgba(248, 248, 249, 0.88);
-  --garden-ring: rgba(130, 130, 136, 0.2);
+  --garden-ring: rgba(106, 138, 184, 0.2);
 
   /* certificate folders: back, front, ink */
-  --c1-back: #c6c6c9; --c1-front: #ebebed; --c1-ink: #29292c;
-  --c2-back: #96979c; --c2-front: #c4c5c9; --c2-ink: #1d1d20;
-  --c3-back: #dadadc; --c3-front: #f7f7f8; --c3-ink: #333336;
-  --c4-back: #7f8085; --c4-front: #acadb2; --c4-ink: #151517;
-  --c5-back: #babbbf; --c5-front: #dfdfe2; --c5-ink: #29292c;
-  --c6-back: #a7a8ad; --c6-front: #d2d3d6; --c6-ink: #1d1d20;
-  --cert-blob-1: #dededf;
-  --cert-blob-2: #e4e4e6;
+  --c1-back: #b9c8dd; --c1-front: #e6edf6; --c1-ink: #29292c;
+  --c2-back: #7f97ba; --c2-front: #b5c6de; --c2-ink: #1d1d20;
+  --c3-back: #d3dde9; --c3-front: #f5f8fb; --c3-ink: #333336;
+  --c4-back: #5f7aa3; --c4-front: #95aed0; --c4-ink: #151517;
+  --c5-back: #a9bbd4; --c5-front: #d8e2ef; --c5-ink: #29292c;
+  --c6-back: #90a7c8; --c6-front: #c8d6e8; --c6-ink: #1d1d20;
+  --cert-blob-1: #cbdaee;
+  --cert-blob-2: #dae4f1;
 }
 
 html.dark {
-  --pink-50: 25 25 27;
-  --pink-100: 38 38 41;
-  --pink-200: 62 62 66;
-  --pink-500: 190 191 195;
-  --pink-600: 226 226 229;
-  --pink-700: 240 240 242;
-  --pink-900: 250 250 251;
-  --rose-600: 210 210 213;
-  --cursor: #6a6b70;
-  --glow: rgba(190, 190, 196, 0.1);
-  --glow-soft: rgba(190, 190, 196, 0.07);
-  --blob-1: #2c2c2f;
-  --blob-2: #262629;
-  --blob-3: #303033;
-  --blob-4: #28282a;
-  --cert-blob-1: #2c2c2f;
-  --cert-blob-2: #262629;
+  /* dark surfaces, deepest first */
+  --n-0: 7 11 20;
+  --n-1: 14 20 33;
+  --n-2: 25 34 53;
+  --pink-50: 18 26 42;
+  --pink-100: 28 40 63;
+  --pink-200: 46 65 98;
+  --pink-500: 143 179 224;
+  --pink-600: 184 209 240;
+  --pink-700: 216 230 248;
+  --pink-900: 242 247 253;
+  --rose-600: 166 196 234;
+  --cursor: #4f74a8;
+  --glow: rgba(96, 142, 208, 0.2);
+  --glow-soft: rgba(96, 142, 208, 0.12);
+  --blob-1: #223a61;
+  --blob-2: #1b2f50;
+  --blob-3: #284470;
+  --blob-4: #1e3458;
+  --cert-blob-1: #223a61;
+  --cert-blob-2: #1b2f50;
 }
 
 html[data-accent="pink"] {
@@ -139,6 +143,15 @@ html[data-accent="pink"] {
   --cert-blob-2: #ead8c4;
 }
 
+html.dark[data-accent="pink"] {
+  --n-0: 12 12 12;
+  --n-1: 19 19 19;
+  --n-2: 30 30 30;
+  /* pink text has to be light to read on dark */
+  --pink-600: 249 148 198;
+  --pink-700: 252 211 232;
+}
+
 /* ---------- frosted letters ---------- */
 .hs-noisy-base { transition: opacity 0.8s ease; }
 .hs-noisy-fx { opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
@@ -195,44 +208,50 @@ html.dark[data-accent="pink"] .ascii-art { color: #f9a8d4; }
   .frost-h.is-in :is(.hs-noisy-base, .hs-noisy-fx, .chrome-script) { animation: none; }
 }
 
-/* ---------- floating Pink Mode bunny: chrome, or pink when on ---------- */
+/* ---------- floating theme sphere: clear glass, or a pink bubble when Pink Mode is on ---------- */
 .pink-fab {
+  --orb-1: #a9b3cb; --orb-2: #c3cadb; --orb-3: #eff2fa; --orb-4: #ffffff;
+  --orb-rim: #7f8cab; --orb-film-1: #8fa0c4; --orb-film-2: #a8d8f0; --orb-film-3: #6c7893;
   position: fixed;
-  right: max(10px, env(safe-area-inset-right));
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  right: 12px;
+  bottom: 12px;
   z-index: 45;
-  width: 76px;
-  height: 76px;
-  border-radius: 24px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.3s cubic-bezier(0.34, 1.5, 0.5, 1);
+  transition: scale 0.3s cubic-bezier(0.34, 1.5, 0.5, 1);
 }
-.pink-fab-bunny {
+html[data-accent="pink"] .pink-fab {
+  --orb-1: #dd7f9f; --orb-2: #e690ac; --orb-3: #f7ccd6; --orb-4: #fffaf0;
+  --orb-rim: #e07fb2; --orb-film-1: #d65fc0; --orb-film-2: #f4a04e; --orb-film-3: #f3df7a;
+}
+.pink-fab[data-placed] { transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), scale 0.3s cubic-bezier(0.34, 1.5, 0.5, 1); }
+.pink-fab[data-dragging] { cursor: grabbing; scale: 1.1; transition: scale 0.2s ease; }
+.pink-fab-sphere {
   display: block;
   width: 100%;
   height: 100%;
-  background: url("/assets/images/ui/bunny-chrome.webp") center / contain no-repeat;
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.22));
-  animation: bunny-float 3.6s ease-in-out infinite;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 7px rgba(20, 24, 40, 0.24));
+  animation: orb-float 4s ease-in-out infinite;
 }
-/* the pink bunny is loaded early (but not drawn) so the first click never flashes empty */
-.pink-fab::after {
-  content: "";
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  background: url("/assets/images/ui/bunny-pink.webp") no-repeat;
+@keyframes orb-float {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-3px); }
 }
-html[data-accent="pink"] .pink-fab-bunny { background-image: url("/assets/images/ui/bunny-pink.webp"); }
-@keyframes bunny-float {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-6px) rotate(3deg); }
+.pink-fab:focus-visible { outline: 3px solid #ff4f93; outline-offset: 3px; }
+@media (hover: hover) { .pink-fab:hover:not([data-dragging]) { scale: 1.08; } }
+.pink-fab:active:not([data-dragging]) { scale: 0.94; }
+@media (prefers-reduced-motion: reduce) {
+  .pink-fab, .pink-fab[data-placed] { transition: none; }
+  .pink-fab-sphere { animation: none; }
 }
-.pink-fab:focus-visible { outline: 3px solid #ff4f93; outline-offset: 2px; }
-@media (hover: hover) { .pink-fab:hover { transform: scale(1.12); } }
-.pink-fab:active { transform: scale(0.9); }
-@media (prefers-reduced-motion: reduce) { .pink-fab-bunny { animation: none; } }
 
 /* ---------- colour spreading over the page when Pink Mode changes ---------- */
 @keyframes accent-spread {
@@ -243,3 +262,178 @@ html[data-spread] *, html[data-spread] *::before, html[data-spread] *::after { t
 html[data-spread]::view-transition-old(root),
 html[data-spread]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-spread]::view-transition-new(root) { animation: accent-spread 0.95s cubic-bezier(0.45, 0, 0.2, 1) both; }
+
+/* ---------- section backgrounds: each has its own light, and all scroll with the page ----------
+   Every one starts and ends on --base, so neighbours meet without a seam. Light Pink Mode keeps its plain pages. */
+:root {
+  --base: 246 249 253;
+  --deep: 232 239 249;
+  --lav: 176 184 238;
+  --blue: 122 158 218;
+  --ice: 204 216 248;
+  --mauve: 214 190 226;
+  --grain-mix: multiply;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-.7'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-.7'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-.7'/%3E%3CfeFuncA type='linear' slope='0' intercept='.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.dark {
+  --base: 5 8 16;
+  --deep: 9 15 29;
+  --lav: 158 164 232;
+  --blue: 64 102 178;
+  --ice: 184 196 250;
+  --mauve: 132 104 176;
+  --grain-mix: overlay;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-.7'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-.7'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-.7'/%3E%3CfeFuncA type='linear' slope='0' intercept='.55'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-accent="pink"] { --base: 248 248 248; }
+html.dark[data-accent="pink"] {
+  --base: 14 8 12;
+  --deep: 26 14 21;
+  --lav: 214 118 164;
+  --blue: 132 42 88;
+  --ice: 246 178 208;
+  --mauve: 138 70 128;
+}
+html:is(.dark, :not([data-accent="pink"])) main > #hero {
+  background:
+    var(--grain),
+    linear-gradient(0deg, rgb(var(--base)) 60px, transparent 320px),
+    radial-gradient(58% 92% at 104% 78%, transparent 54%, rgb(var(--blue) / 0.3) 66%, rgb(var(--lav) / 0.62) 78%, rgb(var(--ice) / 0.72) 84%, rgb(var(--lav) / 0.4) 91%, rgb(var(--blue) / 0.2) 101%, transparent 118%),
+    radial-gradient(44% 52% at 0% 104%, rgb(var(--blue) / 0.42), transparent),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+/* Phones: the text is centred, so the band starts below it, behind the butterfly */
+@media (max-width: 639px) {
+  html:is(.dark, :not([data-accent="pink"])) main > #hero {
+    background:
+      var(--grain),
+      linear-gradient(0deg, rgb(var(--base)) 60px, transparent 260px),
+      radial-gradient(130% 44% at 88% 98%, transparent 54%, rgb(var(--blue) / 0.3) 66%, rgb(var(--lav) / 0.55) 78%, rgb(var(--ice) / 0.6) 84%, rgb(var(--lav) / 0.34) 91%, rgb(var(--blue) / 0.16) 101%, transparent 116%),
+      radial-gradient(90% 30% at 0% 0%, rgb(var(--blue) / 0.3), transparent),
+      rgb(var(--base)) !important;
+  }
+}
+html:is(.dark, :not([data-accent="pink"])) main > #work {
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(var(--base)), transparent 130px calc(100% - 130px), rgb(var(--base))),
+    radial-gradient(70% 46% at 50% 102%, rgb(var(--blue) / 0.34), rgb(var(--mauve) / 0.12) 60%, transparent),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+html:is(.dark, :not([data-accent="pink"])) main > div:has(> #projects) {
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(var(--base)), transparent 130px calc(100% - 130px), rgb(var(--base))),
+    radial-gradient(60% 34% at 8% 16%, rgb(var(--lav) / 0.4), rgb(var(--blue) / 0.24) 46%, transparent),
+    radial-gradient(74% 30% at 96% 44%, rgb(var(--blue) / 0.5), rgb(var(--mauve) / 0.16) 58%, transparent),
+    radial-gradient(56% 30% at 16% 84%, rgb(var(--mauve) / 0.34), rgb(var(--blue) / 0.16) 56%, transparent),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+html:is(.dark, :not([data-accent="pink"])) main #about {
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(var(--base)), transparent 130px calc(100% - 130px), rgb(var(--base))),
+    radial-gradient(80% 64% at -14% 92%, transparent 56%, rgb(var(--blue) / 0.26) 68%, rgb(var(--lav) / 0.44) 80%, rgb(var(--blue) / 0.2) 92%, transparent 108%),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+html:is(.dark, :not([data-accent="pink"])) main #about:has(#tech-stack) {
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(var(--base)), transparent 130px calc(100% - 130px), rgb(var(--base))),
+    linear-gradient(105deg, transparent 20%, rgb(var(--blue) / 0.26) 46%, rgb(var(--lav) / 0.24) 54%, transparent 78%),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+html:is(.dark, :not([data-accent="pink"])) main #certificates {
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(var(--base)), transparent 130px calc(100% - 130px), rgb(var(--base))),
+    radial-gradient(46% 62% at 78% 30%, transparent 34%, rgb(var(--lav) / 0.16) 50%, rgb(var(--ice) / 0.42) 66%, rgb(var(--blue) / 0.3) 78%, transparent 100%),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+html:is(.dark, :not([data-accent="pink"])) main #achievements {
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(var(--base)), transparent 130px calc(100% - 130px), rgb(var(--base))),
+    radial-gradient(52% 78% at 50% 0%, rgb(var(--lav) / 0.34), rgb(var(--blue) / 0.2) 48%, transparent),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+html:is(.dark, :not([data-accent="pink"])) main section.ct-section {
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(var(--base)), transparent 130px),
+    radial-gradient(92% 62% at 50% 124%, rgb(var(--base) / 1) 66%, rgb(var(--ice) / 0.7) 70%, rgb(var(--lav) / 0.46) 77%, rgb(var(--blue) / 0.28) 88%, transparent 106%),
+    rgb(var(--base)) !important;
+  background-blend-mode: var(--grain-mix), normal, normal, normal, normal, normal !important;
+  background-size: 280px 280px, auto, auto, auto, auto, auto !important;
+}
+html:is(.dark, :not([data-accent="pink"])) main > div:has(> #projects) { border-color: transparent !important; }
+html:is(.dark, :not([data-accent="pink"])) main:has(> #hero) { background-color: rgb(var(--base)) !important; }
+html:is(.dark, :not([data-accent="pink"])) #projects { background: none !important; }
+html:is(.dark, :not([data-accent="pink"])) main section::before,
+html:is(.dark, :not([data-accent="pink"])) main section::after { display: none; }
+
+/* ---------- a few stars, only in the first and last sections ---------- */
+.stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+html:not(.dark) .stars, html[data-accent="pink"] .stars { display: none; }
+.stars svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #dfe8fb; }
+
+/* a glowing star: soft halo plus two thin rays */
+.sky-star {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  background:
+    radial-gradient(circle, #fff 0 3%, rgba(190, 214, 248, 0.6) 7%, rgba(110, 156, 222, 0.22) 22%, transparent 55%),
+    radial-gradient(50% 1.2px at center, rgba(214, 230, 252, 0.85), transparent),
+    radial-gradient(1.2px 50% at center, rgba(214, 230, 252, 0.85), transparent);
+  animation: sky-twinkle var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes sky-twinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.72); }
+}
+.sky-comet {
+  position: absolute;
+  left: 72%;
+  top: 4%;
+  width: 190px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, rgba(128, 172, 232, 0.6) 22%, transparent);
+  opacity: 0;
+  animation: sky-comet 15s linear 5s infinite;
+}
+@keyframes sky-comet {
+  0% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+  1.5% { opacity: 1; }
+  7% { opacity: 0; transform: rotate(-32deg) translateX(-760px); }
+  100% { opacity: 0; transform: rotate(-32deg) translateX(-760px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-star { animation: none; }
+  .sky-comet { display: none; }
+}
+
+html.dark[data-accent="pink"] #hero .font-mono p { color: #ecc8d8 !important; }
+html.dark[data-accent="pink"] main header.fixed { background-color: rgba(22, 11, 17, 0.62); border-color: rgba(246, 178, 208, 0.14); }
+html.dark:not([data-accent="pink"]) #hero .font-mono p { color: #c3d2ec !important; }
+html.dark:not([data-accent="pink"]) main header.fixed { background-color: rgba(9, 15, 28, 0.62); border-color: rgba(160, 190, 232, 0.14); }
+html.dark:not([data-accent="pink"]) #work .we-paper { background-color: #18233a; }
+html.dark:not([data-accent="pink"]) #work .we-back { background-color: #33496f; }
+html:not(.dark):not([data-accent="pink"]) #work .we-paper { background-color: #e7edf6; }
+html:not(.dark):not([data-accent="pink"]) #work .we-back { background-color: #93a9c9; }
